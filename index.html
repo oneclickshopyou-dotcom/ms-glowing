@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Bag Store Orders</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #eff6ff;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--gray-100);
+  color: var(--gray-800);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 76px;
+  max-width: 520px;
+  margin: 0 auto;
+  position: relative;
+  min-height: 100vh;
+}
+
+.header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  padding: 18px 18px 22px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-md);
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  margin-bottom: 16px;
+}
+.header-top { display: flex; justify-content: space-between; align-items: center; }
+.header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+.header-subtitle { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+.refresh-btn {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.refresh-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.3); }
+.refresh-btn.spinning { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.screen { display: none; padding: 0 16px; animation: fadeIn 0.25s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.card { background: white; border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.card-title { font-size: 15px; font-weight: 600; color: var(--gray-800); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.stat-card { background: white; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; transition: transform 0.15s; }
+.stat-card:active { transform: scale(0.98); }
+.stat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.stat-icon.pending { background: var(--warning-light); }
+.stat-icon.ready { background: var(--success-light); }
+.stat-icon.cod { background: var(--primary-light); }
+.stat-icon.value { background: #f3e8ff; }
+.stat-num { font-size: 22px; font-weight: 700; color: var(--gray-800); letter-spacing: -0.5px; }
+.stat-label { font-size: 12px; color: var(--gray-500); font-weight: 500; }
+
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
+.form-label .req { color: var(--danger); }
+.form-input, .form-textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 15px; background: white; color: var(--gray-800); transition: all 0.15s; font-family: inherit; }
+.form-input:focus, .form-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.form-input[readonly] { background: var(--gray-50); color: var(--gray-500); cursor: not-allowed; }
+.form-textarea { resize: vertical; min-height: 60px; }
+.form-hint { font-size: 11px; color: var(--gray-500); margin-top: 4px; }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-success { background: var(--success); color: white; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-outline { background: white; color: var(--gray-700); border: 1.5px solid var(--gray-200); }
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn { flex: 1; }
+
+.order-card { background: white; border-radius: var(--radius); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); cursor: pointer; transition: all 0.15s; display: flex; gap: 12px; align-items: center; }
+.order-card:active { transform: scale(0.98); background: var(--gray-50); }
+.order-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+.order-info { flex: 1; min-width: 0; }
+.order-name { font-weight: 600; font-size: 15px; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.order-desc { font-size: 13px; color: var(--gray-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.order-meta { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+.order-right { text-align: right; flex-shrink: 0; }
+
+.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+.badge-pending { background: var(--warning-light); color: var(--warning); }
+.badge-ready { background: var(--success-light); color: var(--success); }
+.order-cod { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+
+.search-box { position: relative; margin-bottom: 12px; }
+.search-box input { width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 15px; background: white; font-family: inherit; }
+.search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--gray-400); }
+
+.filter-tabs { display: flex; gap: 8px; margin-bottom: 14px; background: var(--gray-100); padding: 4px; border-radius: var(--radius-sm); }
+.filter-tabs button { flex: 1; padding: 9px 12px; border: none; background: transparent; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--gray-600); transition: all 0.15s; font-family: inherit; }
+.filter-tabs button.active { background: white; color: var(--primary); box-shadow: var(--shadow-sm); }
+
+.detail-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.detail-avatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0; }
+.detail-name { font-size: 18px; font-weight: 700; color: var(--gray-800); }
+.detail-order-num { font-size: 13px; color: var(--gray-500); margin-top: 2px; }
+
+.detail-row { display: flex; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 14px; }
+.detail-row:last-child { border-bottom: none; }
+.detail-label { color: var(--gray-500); font-weight: 500; min-width: 110px; flex-shrink: 0; }
+.detail-value { color: var(--gray-800); font-weight: 500; word-break: break-word; flex: 1; }
+.detail-value.copyable { cursor: pointer; color: var(--primary); }
+.detail-value.copyable:active { opacity: 0.7; }
+
+.action-group { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+.empty-state { text-align: center; padding: 50px 20px; color: var(--gray-400); }
+.empty-icon { font-size: 56px; margin-bottom: 12px; opacity: 0.6; }
+.empty-title { font-size: 16px; font-weight: 600; color: var(--gray-600); margin-bottom: 4px; }
+.empty-text { font-size: 13px; }
+
+.nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid var(--gray-200); z-index: 90; max-width: 520px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); }
+.nav button { flex: 1; padding: 10px 4px; background: none; border: none; font-size: 10px; font-weight: 600; cursor: pointer; color: var(--gray-400); display: flex; flex-direction: column; align-items: center; gap: 3px; transition: color 0.15s; font-family: inherit; }
+.nav button .nav-icon { font-size: 20px; }
+.nav button.active { color: var(--primary); }
+
+.fab { position: fixed; bottom: 84px; right: 20px; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; border: none; font-size: 28px; box-shadow: var(--shadow-lg); cursor: pointer; z-index: 85; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.fab:active { transform: scale(0.92); }
+.fab.hidden { display: none; }
+
+.toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--gray-800); color: white; padding: 12px 20px; border-radius: 24px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); opacity: 0; transition: all 0.3s; z-index: 1000; pointer-events: none; max-width: 85%; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+
+.loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.85); display: none; align-items: center; justify-content: center; z-index: 999; backdrop-filter: blur(2px); }
+.loading-overlay.show { display: flex; }
+.spinner { width: 40px; height: 40px; border: 3px solid var(--gray-200); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+.ready-item { padding: 10px 0; border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+.ready-item:last-child { border-bottom: none; }
+.ready-name { font-weight: 600; color: var(--gray-800); }
+.ready-desc { color: var(--gray-600); font-size: 12px; margin-top: 2px; }
+.ready-cod { color: var(--primary); font-weight: 700; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1 id="headerTitle">Bag Store</h1>
+      <div class="header-subtitle" id="headerSubtitle">Order Management</div>
+    </div>
+    <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">↻</button>
+  </div>
+</div>
+
+<div id="screen-dashboard" class="screen active">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon pending">⏳</div><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending Orders</div></div>
+    <div class="stat-card"><div class="stat-icon ready">✅</div><div class="stat-num" id="statReady">0</div><div class="stat-label">Ready to Send</div></div>
+    <div class="stat-card"><div class="stat-icon cod">💰</div><div class="stat-num" id="statCod">Rs 0</div><div class="stat-label">Ready COD</div></div>
+    <div class="stat-card"><div class="stat-icon value">📦</div><div class="stat-num" id="statValue">Rs 0</div><div class="stat-label">Ready Value</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🚚 Ready to Dispatch</div>
+    <div id="readyList"></div>
+  </div>
+</div>
+
+<div id="screen-form" class="screen">
+  <div class="card">
+    <div class="card-title" id="formTitle">➕ Add New Order</div>
+    <div class="form-group"><label class="form-label">Order Number <span class="form-hint" style="display:inline;font-weight:400;">(auto)</span></label><input id="f_orderNumber" class="form-input" readonly placeholder="Enter phone number first"></div>
+    <div class="form-group"><label class="form-label">Waybill ID</label><input id="f_waybillId" class="form-input" placeholder="e.g. WB123456789"></div>
+    <div class="form-group"><label class="form-label">Receiver Name <span class="req">*</span></label><input id="f_receiverName" class="form-input" placeholder="Full name"></div>
+    <div class="form-group"><label class="form-label">Receiver Phone <span class="req">*</span></label><input id="f_receiverPhone" class="form-input" type="tel" placeholder="07XXXXXXXX"></div>
+    <div class="form-group"><label class="form-label">Delivery Address</label><textarea id="f_deliveryAddress" class="form-textarea" rows="2" placeholder="Full address"></textarea></div>
+    <div class="form-group"><label class="form-label">District</label><input id="f_district" class="form-input" placeholder="e.g. Colombo"></div>
+    <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input" placeholder="e.g. Maharagama"></div>
+    <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2" placeholder="e.g. 1x Ladies Handbag (Black)"></textarea></div>
+    <div class="form-group"><label class="form-label">COD (Rs.)</label><input id="f_cod" class="form-input" type="number" inputmode="numeric" placeholder="0"></div>
+    <div class="form-group"><label class="form-label">Actual Value (Rs.)</label><input id="f_actualValue" class="form-input" type="number" inputmode="numeric" placeholder="0"></div>
+    <div class="action-group">
+      <button class="btn btn-primary" id="saveBtn" onclick="saveOrder()">💾 Save Order</button>
+      <button class="btn btn-outline" onclick="cancelForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-orders" class="screen">
+  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search name, phone, order #..." oninput="renderOrders()"></div>
+  <div class="filter-tabs">
+    <button class="active" data-filter="all" onclick="setFilter('all', this)">All</button>
+    <button data-filter="pending" onclick="setFilter('pending', this)">Pending</button>
+    <button data-filter="ready" onclick="setFilter('ready', this)">Ready</button>
+  </div>
+  <div id="ordersList"></div>
+</div>
+
+<div id="screen-detail" class="screen"><div id="detailContent"></div></div>
+
+<div id="screen-export" class="screen">
+  <div class="card">
+    <div class="card-title">📊 Export to Excel</div>
+    <p style="font-size:13px;color:var(--gray-500);margin-bottom:16px;">Download කරලා delivery company එකට update කරන්න පුළුවන්.</p>
+    <div class="action-group">
+      <button class="btn btn-primary" onclick="exportExcel('all')">📥 All Orders</button>
+      <button class="btn btn-success" onclick="exportExcel('ready')">✅ Ready Only</button>
+      <button class="btn btn-outline" onclick="exportExcel('pending')">⏳ Pending Only</button>
+      <button class="btn btn-outline" onclick="exportExcel('today')">📅 Today Only</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">ℹ️ Info</div>
+    <p style="font-size:13px;color:var(--gray-600);line-height:1.7;">Data ඔක්කොම ඔයාගේ <b>Google Sheet</b> එකේ save වෙනවා.<br>Sheet එකේ <b>Extensions → Apps Script</b> එකෙන් backend එක බලාගන්න.</p>
+  </div>
+</div>
+
+<div class="nav">
+  <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Home</button>
+  <button data-screen="form" onclick="startAdd()"><span class="nav-icon">➕</span>Add</button>
+  <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders</button>
+  <button data-screen="export" onclick="showScreen('export')"><span class="nav-icon">📊</span>Export</button>
+</div>
+
+<button class="fab" id="fab" onclick="startAdd()">+</button>
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loading"><div class="spinner"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+// ========== CONFIGURATION ==========
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2c3CXrcYausqBSh14dyIScY1KiBpsuVzcF22y-HcxOZP3YitCwea-E5ZVS7ceoIUU/exec';
+// ====================================
+
+let orders = [];
+let currentFilter = 'all';
+let editingId = null;
+let isLoading = false;
+
+async function api(action, params = {}) {
+  const body = JSON.stringify({ action, ...params });
+  const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
+  let json;
+  try { json = await res.json(); } catch (err) { throw new Error('Server response error. Check Apps Script deployment.'); }
+  if (!json.ok) throw new Error(json.error || 'Unknown error');
+  return json.data;
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+function toast(msg, type = 'success') { const el = document.getElementById('toast'); el.textContent = msg; el.className = `toast show ${type}`; clearTimeout(el._t); el._t = setTimeout(() => { el.className = 'toast'; }, 2500); }
+function setLoading(show) { isLoading = show; document.getElementById('loading').classList.toggle('show', show); }
+function formatDate(iso) { if (!iso) return '-'; const d = new Date(iso); if (isNaN(d)) return '-'; return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+function formatRs(n) { n = Number(n) || 0; return 'Rs ' + n.toLocaleString('en-US'); }
+function generateOrderNumber(phone) { const last4 = (phone || '0000').replace(/\D/g, '').slice(-4).padStart(4, '0'); const now = new Date(); const dd = String(now.getDate()).padStart(2, '0'); const mm = String(now.getMonth() + 1).padStart(2, '0'); const yy = String(now.getFullYear()).slice(-2); const rand = Math.floor(Math.random() * 9000 + 1000); return `${last4}-${dd}${mm}${yy}-${rand}`; }
+function initials(name) { if (!name) return '?'; const parts = name.trim().split(/\s+/); return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase(); }
+
+async function loadOrders(silent = false) {
+  if (!silent) setLoading(true);
+  try { orders = await api('list'); renderAll(); }
+  catch (e) { if (!silent) toast('Load error: ' + e.message, 'error'); console.error(e); }
+  finally { if (!silent) setLoading(false); }
+}
+
+async function refreshData() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  try { await loadOrders(true); toast('✅ Refreshed'); }
+  catch (e) { toast('Error: ' + e.message, 'error'); }
+  finally { setTimeout(() => btn.classList.remove('spinning'), 500); }
+}
+
+function renderAll() { renderDashboard(); renderOrders(); }
+
+function renderDashboard() {
+  const pending = orders.filter(o => o.status === 'pending');
+  const ready = orders.filter(o => o.status === 'ready');
+  const totalCod = ready.reduce((s, o) => s + (Number(o.cod) || 0), 0);
+  const totalValue = ready.reduce((s, o) => s + (Number(o.actual_value) || 0), 0);
+  document.getElementById('statPending').textContent = pending.length;
+  document.getElementById('statReady').textContent = ready.length;
+  document.getElementById('statCod').textContent = formatRs(totalCod);
+  document.getElementById('statValue').textContent = formatRs(totalValue);
+  const el = document.getElementById('readyList');
+  if (ready.length === 0) { el.innerHTML = '<div style="padding:20px 0;text-align:center;color:var(--gray-400);font-size:13px;">No ready orders yet</div>'; }
+  else {
+    el.innerHTML = ready.slice(0, 15).map(o => `<div class="ready-item"><div style="flex:1;min-width:0;"><div class="ready-name">${esc(o.receiver_name)}</div><div class="ready-desc">${esc(o.description)}</div></div><div class="ready-cod">${formatRs(o.cod)}</div></div>`).join('');
+    if (ready.length > 15) el.innerHTML += `<div style="padding:10px 0;text-align:center;color:var(--gray-500);font-size:12px;">+ ${ready.length - 15} more</div>`;
+  }
+}
+
+function renderOrders() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  let list = orders;
+  if (currentFilter !== 'all') list = list.filter(o => o.status === currentFilter);
+  if (q) list = list.filter(o => (o.receiver_name || '').toLowerCase().includes(q) || (o.receiver_phone || '').toLowerCase().includes(q) || (o.order_number || '').toLowerCase().includes(q) || (o.description || '').toLowerCase().includes(q) || (o.waybill_id || '').toLowerCase().includes(q) || (o.city || '').toLowerCase().includes(q));
+  const el = document.getElementById('ordersList');
+  if (list.length === 0) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">${q ? 'No matches' : 'No orders'}</div><div class="empty-text">${q ? 'Try different search' : 'Tap + to add your first order'}</div></div>`; return; }
+  el.innerHTML = list.map(o => `<div class="order-card" onclick="openDetail('${o.id}')"><div class="order-avatar">${esc(initials(o.receiver_name))}</div><div class="order-info"><div class="order-name">${esc(o.receiver_name)}</div><div class="order-desc">${esc(o.description)}</div><div class="order-meta">${esc(o.order_number)} ${o.city ? '• ' + esc(o.city) : ''}</div></div><div class="order-right"><span class="badge badge-${o.status}">${o.status}</span><div class="order-cod">${formatRs(o.cod)}</div></div></div>`).join('');
+}
+
+function setFilter(f, btn) { currentFilter = f; document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderOrders(); }
+
+function openDetail(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  document.getElementById('detailContent').innerHTML = `<div class="card"><div class="detail-header"><div class="detail-avatar">${esc(initials(o.receiver_name))}</div><div style="flex:1;min-width:0;"><div class="detail-name">${esc(o.receiver_name)}</div><div class="detail-order-num">${esc(o.order_number)}</div></div><span class="badge badge-${o.status}">${o.status}</span></div><div class="detail-row"><div class="detail-label">Waybill ID</div><div class="detail-value">${esc(o.waybill_id) || '-'}</div></div><div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText('${esc(o.receiver_phone)}')">${esc(o.receiver_phone)} 📋</div></div><div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">${esc(o.delivery_address) || '-'}</div></div><div class="detail-row"><div class="detail-label">District</div><div class="detail-value">${esc(o.district) || '-'}</div></div><div class="detail-row"><div class="detail-label">City</div><div class="detail-value">${esc(o.city) || '-'}</div></div><div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">${esc(o.description)}</div></div><div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700;">${formatRs(o.cod)}</div></div><div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">${formatRs(o.actual_value)}</div></div><div class="detail-row"><div class="detail-label">Created</div><div class="detail-value" style="font-size:12px;color:var(--gray-500);">${formatDate(o.created_at)}</div></div>${o.ready_at ? `<div class="detail-row"><div class="detail-label">Ready at</div><div class="detail-value" style="font-size:12px;color:var(--gray-500);">${formatDate(o.ready_at)}</div></div>` : ''}</div><div class="action-group">${o.status === 'pending' ? `<button class="btn btn-success" onclick="markReady('${o.id}')">✅ Mark as Ready</button>` : `<button class="btn btn-outline" onclick="markPending('${o.id}')">↩ Back to Pending</button>`}<div class="btn-row"><button class="btn btn-outline" onclick="startEdit('${o.id}')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder('${o.id}')">🗑 Delete</button></div><button class="btn btn-outline" onclick="showScreen('orders')">← Back to Orders</button></div>`;
+  showScreen('detail');
+}
+
+function copyText(text) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('📋 Copied: ' + text)); }
+
+function clearForm() { ['f_orderNumber','f_waybillId','f_receiverName','f_deliveryAddress','f_district','f_city','f_receiverPhone','f_cod','f_description','f_actualValue'].forEach(id => document.getElementById(id).value = ''); }
+
+function populateForm(id) {
+  const o = orders.find(x => x.id === id); if (!o) return;
+  document.getElementById('f_orderNumber').value = o.order_number || '';
+  document.getElementById('f_waybillId').value = o.waybill_id || '';
+  document.getElementById('f_receiverName').value = o.receiver_name || '';
+  document.getElementById('f_receiverPhone').value = o.receiver_phone || '';
+  document.getElementById('f_deliveryAddress').value = o.delivery_address || '';
+  document.getElementById('f_district').value = o.district || '';
+  document.getElementById('f_city').value = o.city || '';
+  document.getElementById('f_description').value = o.description || '';
+  document.getElementById('f_cod').value = o.cod || '';
+  document.getElementById('f_actualValue').value = o.actual_value || '';
+}
+
+function startAdd() { editingId = null; clearForm(); document.getElementById('formTitle').textContent = '➕ Add New Order'; document.getElementById('saveBtn').textContent = '💾 Save Order'; showScreen('form'); setTimeout(() => document.getElementById('f_receiverName').focus(), 200); }
+function startEdit(id) { editingId = id; populateForm(id); document.getElementById('formTitle').textContent = '✏️ Edit Order'; document.getElementById('saveBtn').textContent = '💾 Update Order'; showScreen('form'); }
+function cancelForm() { if (editingId) openDetail(editingId); else showScreen('dashboard'); }
+
+document.getElementById('f_receiverPhone').addEventListener('input', (e) => {
+  if (editingId) return;
+  const digits = e.target.value.replace(/\D/g, '');
+  document.getElementById('f_orderNumber').value = digits.length >= 4 ? generateOrderNumber(e.target.value) : '';
+});
+
+async function saveOrder() {
+  if (isLoading) return;
+  const phone = document.getElementById('f_receiverPhone').value.trim();
+  const name = document.getElementById('f_receiverName').value.trim();
+  const desc = document.getElementById('f_description').value.trim();
+  const orderNum = document.getElementById('f_orderNumber').value.trim();
+  if (!name) { toast('⚠️ Receiver name required', 'error'); return; }
+  if (!phone) { toast('⚠️ Phone number required', 'error'); return; }
+  if (!desc) { toast('⚠️ Description required', 'error'); return; }
+  const data = { order_number: orderNum || generateOrderNumber(phone), waybill_id: document.getElementById('f_waybillId').value.trim(), receiver_name: name, delivery_address: document.getElementById('f_deliveryAddress').value.trim(), district: document.getElementById('f_district').value.trim(), city: document.getElementById('f_city').value.trim(), receiver_phone: phone, cod: parseFloat(document.getElementById('f_cod').value) || 0, description: desc, actual_value: parseFloat(document.getElementById('f_actualValue').value) || 0 };
+  const wasEditing = editingId;
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true; setLoading(true);
+  try {
+    if (wasEditing) { await api('update', { id: wasEditing, data }); toast('✅ Order updated'); }
+    else { await api('create', { data }); toast('✅ Order saved'); }
+    await loadOrders(true);
+    if (wasEditing) openDetail(wasEditing);
+    else { clearForm(); showScreen('dashboard'); }
+  } catch (e) { toast('❌ ' + e.message, 'error'); console.error(e); }
+  finally { btn.disabled = false; setLoading(false); }
+}
+
+async function markReady(id) {
+  setLoading(true);
+  try { await api('update', { id, data: { status: 'ready', ready_at: new Date().toISOString() } }); await loadOrders(true); openDetail(id); toast('✅ Marked as ready'); }
+  catch (e) { toast('❌ ' + e.message, 'error'); } finally { setLoading(false); }
+}
+
+async function markPending(id) {
+  setLoading(true);
+  try { await api('update', { id, data: { status: 'pending', ready_at: '' } }); await loadOrders(true); openDetail(id); toast('↩ Back to pending'); }
+  catch (e) { toast('❌ ' + e.message, 'error'); } finally { setLoading(false); }
+}
+
+async function deleteOrder(id) {
+  if (!confirm('Delete this order?\n\nThis cannot be undone.')) return;
+  setLoading(true);
+  try { await api('delete', { id }); await loadOrders(true); showScreen('orders'); toast('🗑 Order deleted'); }
+  catch (e) { toast('❌ ' + e.message, 'error'); } finally { setLoading(false); }
+}
+
+function exportExcel(scope) {
+  let list = orders;
+  if (scope === 'ready') list = orders.filter(o => o.status === 'ready');
+  if (scope === 'pending') list = orders.filter(o => o.status === 'pending');
+  if (scope === 'today') { const today = new Date().toDateString(); list = orders.filter(o => new Date(o.created_at).toDateString() === today); }
+  if (list.length === 0) { toast('⚠️ No orders to export', 'error'); return; }
+  const data = list.map(o => ({ 'Waybill ID': o.waybill_id || '', 'Order Number': o.order_number || '', 'Receiver Name': o.receiver_name || '', 'Delivery Address': o.delivery_address || '', 'District Name': o.district || '', 'City': o.city || '', 'Receiver Phone': o.receiver_phone || '', 'COD': Number(o.cod) || 0, 'Description': o.description || '', 'Actual Value': Number(o.actual_value) || 0 }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [{ wch: 15 }, { wch: 20 }, { wch: 20 }, { wch: 30 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 28 }, { wch: 12 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Orders');
+  const date = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `orders-${scope}-${date}.xlsx`);
+  toast(`📥 Exported ${list.length} orders`);
+}
+
+const SCREEN_CONFIG = { dashboard: { title: 'Bag Store', subtitle: 'Order Management', fab: true }, form: { title: 'Order Form', subtitle: '', fab: false }, orders: { title: 'All Orders', subtitle: '', fab: true }, detail: { title: 'Order Details', subtitle: '', fab: false }, export: { title: 'Export', subtitle: '', fab: false } };
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + name); if (el) el.classList.add('active');
+  const cfg = SCREEN_CONFIG[name] || { title: 'Bag Store', subtitle: '' };
+  document.getElementById('headerTitle').textContent = cfg.title;
+  document.getElementById('headerSubtitle').textContent = cfg.subtitle || '';
+  document.getElementById('fab').classList.toggle('hidden', !cfg.fab);
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === name || (name === 'detail' && b.dataset.screen === 'orders')));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'dashboard' || name === 'orders') loadOrders(true);
+}
+
+if (APPS_SCRIPT_URL.includes('PASTE_YOUR')) {
+  document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;"><h2>⚠️ Setup Required</h2><p style="margin-top:12px;">Open the HTML file and paste your Apps Script URL in the CONFIGURATION section.</p></div>';
+} else {
+  loadOrders();
+  setInterval(() => { if (document.visibilityState === 'visible' && !isLoading) loadOrders(true); }, 20000);
+}
+</script>
+</body>
+</html>
