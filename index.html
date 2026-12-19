@@ -35,7 +35,7 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--gray-100); color: var(--gray-800); font-size: 15px; line-height: 1.5;
-  padding-bottom: 96px; max-width: 520px; margin: 0 auto; min-height: 100vh;
+  padding-bottom: 128px; max-width: 520px; margin: 0 auto; min-height: 100vh;
 }
 .header {
   background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
@@ -117,13 +117,31 @@ body {
 .action-group { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .empty-state { text-align: center; padding: 40px 20px; color: var(--gray-400); }
 .empty-icon { font-size: 48px; margin-bottom: 10px; }
-.nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid var(--gray-200); z-index: 90; max-width: 520px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); }
-.nav button { flex: 1; padding: 8px 2px; background: none; border: none; font-size: 10px; font-weight: 600; color: var(--gray-400); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+
+/* Fixed Bottom Bar with Nav + Credit */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  max-width: 520px; margin: 0 auto; z-index: 90;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+}
+.nav {
+  background: white; display: flex; border-top: 1px solid var(--gray-200);
+}
+.nav button {
+  flex: 1; padding: 8px 2px; background: none; border: none; font-size: 10px; font-weight: 600;
+  color: var(--gray-400); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+}
 .nav button .nav-icon { font-size: 19px; }
 .nav button.active { color: var(--primary); }
-.fab { position: fixed; bottom: 80px; right: 18px; width: 54px; height: 54px; border-radius: 50%; background: var(--primary); color: white; border: none; font-size: 26px; box-shadow: var(--shadow-lg); cursor: pointer; z-index: 85; }
+.credit-bar {
+  background: #111827; color: #9ca3af; text-align: center; font-size: 11px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  letter-spacing: 0.2px;
+}
+
+.fab { position: fixed; bottom: 118px; right: 18px; width: 54px; height: 54px; border-radius: 50%; background: var(--primary); color: white; border: none; font-size: 26px; box-shadow: var(--shadow-lg); cursor: pointer; z-index: 85; }
 .fab.hidden { display: none; }
-.toast { position: fixed; bottom: 95px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--gray-800); color: white; padding: 10px 18px; border-radius: 22px; font-size: 13px; opacity: 0; transition: all 0.3s; z-index: 1000; pointer-events: none; max-width: 85%; text-align: center; }
+.toast { position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--gray-800); color: white; padding: 10px 18px; border-radius: 22px; font-size: 13px; opacity: 0; transition: all 0.3s; z-index: 1000; pointer-events: none; max-width: 85%; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.error { background: var(--danger); }
 .toast.success { background: var(--success); }
@@ -131,20 +149,33 @@ body {
 .loading-overlay.show { display: flex; }
 .spinner { width: 38px; height: 38px; border: 3px solid var(--gray-200); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.small-credit { text-align: center; font-size: 11px; color: var(--gray-400); padding: 12px 16px 84px; }
 .ready-item { padding: 9px 0; border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
 .ready-item:last-child { border-bottom: none; }
 .ready-name { font-weight: 600; }
 .ready-desc { font-size: 11.5px; color: var(--gray-600); }
 .ready-cod { color: var(--primary); font-weight: 700; }
+.summary-item { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--gray-200); font-size: 13.5px; }
+.summary-item:last-child { border-bottom: none; }
+.summary-qty { font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 9px; border-radius: 12px; font-size: 12px; }
 
-/* Login */
-#screen-login { display: flex; flex-direction: column; justify-content: center; min-height: 85vh; padding-top: 40px; }
+/* Login screen FIX: only visible when .active */
+#screen-login {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 88vh;
+  padding-top: 30px;
+}
+#screen-login.active { display: flex; }
 .login-card { max-width: 400px; margin: 0 auto; width: 100%; }
+
 .admin-tab-row { display: flex; gap: 6px; margin-bottom: 12px; }
 .admin-tab-row button { flex: 1; padding: 8px; border: 1px solid var(--gray-200); background: white; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
 .admin-tab-row button.active { background: var(--primary); color: white; border-color: var(--primary); }
-.list-mini-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; }
+.list-mini-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; gap: 6px; }
+.list-mini-item:last-child { border-bottom: none; }
+.preview-order-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--gray-100); font-size: 12.5px; gap: 8px; }
+.preview-order-item:last-child { border-bottom: none; }
 </style>
 </head>
 <body>
@@ -162,7 +193,7 @@ body {
   </div>
 </div>
 
-<!-- LOGIN SCREEN -->
+<!-- LOGIN -->
 <div id="screen-login" class="screen active">
   <div class="card login-card">
     <div style="text-align:center; margin-bottom:16px;">
@@ -194,6 +225,12 @@ body {
     <div class="stat-card"><div class="stat-icon done">📦</div><div class="stat-num" id="statCompleted">0</div><div class="stat-label">Completed</div></div>
     <div class="stat-card"><div class="stat-icon cod">💰</div><div class="stat-num" id="statCod">Rs 0</div><div class="stat-label">Ready COD</div></div>
   </div>
+
+  <div class="card">
+    <div class="card-title">📦 Active Items Summary (Pending & Ready)</div>
+    <div id="itemSummaryList"></div>
+  </div>
+
   <div class="card">
     <div class="card-title">🚚 Ready to Dispatch</div>
     <div id="readyList"></div>
@@ -224,17 +261,51 @@ body {
       <label class="form-label">Delivery Address</label>
       <textarea id="f_deliveryAddress" class="form-textarea" rows="2"></textarea>
     </div>
-    <div class="form-group"><label class="form-label">District</label><input id="f_district" class="form-input"></div>
+    <div class="form-group">
+      <label class="form-label">District</label>
+      <input id="f_district" class="form-input" list="districtList" placeholder="Select or type district">
+      <datalist id="districtList">
+        <option value="Colombo">
+        <option value="Gampaha">
+        <option value="Kalutara">
+        <option value="Kandy">
+        <option value="Matale">
+        <option value="Nuwara Eliya">
+        <option value="Galle">
+        <option value="Matara">
+        <option value="Hambantota">
+        <option value="Jaffna">
+        <option value="Kilinochchi">
+        <option value="Mannar">
+        <option value="Mullaitivu">
+        <option value="Vavuniya">
+        <option value="Batticaloa">
+        <option value="Ampara">
+        <option value="Trincomalee">
+        <option value="Kurunegala">
+        <option value="Puttalam">
+        <option value="Anuradhapura">
+        <option value="Polonnaruwa">
+        <option value="Badulla">
+        <option value="Monaragala">
+        <option value="Ratnapura">
+        <option value="Kegalle">
+      </datalist>
+    </div>
     <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
     <div class="form-group">
-      <label class="form-label">Quick Item (from Admin list)</label>
+      <label class="form-label">Item (from Stock List)</label>
       <select id="f_itemSelect" class="form-select" onchange="applyQuickItem()">
         <option value="">-- Choose item --</option>
       </select>
     </div>
     <div class="form-group">
       <label class="form-label">Description *</label>
-      <textarea id="f_description" class="form-textarea" rows="2" placeholder="Type or choose above"></textarea>
+      <textarea id="f_description" class="form-textarea" rows="2" placeholder="Type or choose item above"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Quantity *</label>
+      <input id="f_quantity" class="form-input" type="number" inputmode="numeric" min="1" value="1">
     </div>
     <div class="form-group"><label class="form-label">COD (Rs.)</label><input id="f_cod" class="form-input" type="number" inputmode="numeric"></div>
     <div class="form-group"><label class="form-label">Actual Value (Rs.)</label><input id="f_actualValue" class="form-input" type="number" inputmode="numeric"></div>
@@ -247,7 +318,7 @@ body {
 
 <!-- ORDERS -->
 <div id="screen-orders" class="screen">
-  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search name, phone, waybill..." oninput="renderOrders()"></div>
+  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search name, phone, waybill, item..." oninput="renderOrders()"></div>
   <div class="filter-tabs">
     <button class="active" data-filter="all" onclick="setFilter('all', this)">All</button>
     <button data-filter="pending" onclick="setFilter('pending', this)">Pending</button>
@@ -264,44 +335,57 @@ body {
 <div id="screen-export" class="screen">
   <div class="card">
     <div class="card-title">📊 Export by Date / Waybill Range</div>
-    <div class="form-group"><label class="form-label">Date From</label><input id="expDateFrom" class="form-input" type="date"></div>
-    <div class="form-group"><label class="form-label">Date To</label><input id="expDateTo" class="form-input" type="date"></div>
-    <div class="form-group"><label class="form-label">Waybill From</label><input id="expWbFrom" class="form-input" placeholder="e.g. WB1001"></div>
-    <div class="form-group"><label class="form-label">Waybill To</label><input id="expWbTo" class="form-input" placeholder="e.g. WB1050"></div>
+    <div class="form-group"><label class="form-label">Date From</label><input id="expDateFrom" class="form-input" type="date" onchange="renderExportPreview()"></div>
+    <div class="form-group"><label class="form-label">Date To</label><input id="expDateTo" class="form-input" type="date" onchange="renderExportPreview()"></div>
+    <div class="form-group"><label class="form-label">Waybill From</label><input id="expWbFrom" class="form-input" placeholder="e.g. WB1001" oninput="renderExportPreview()"></div>
+    <div class="form-group"><label class="form-label">Waybill To</label><input id="expWbTo" class="form-input" placeholder="e.g. WB1050" oninput="renderExportPreview()"></div>
     <div class="form-group">
-      <label class="form-label">Or Select Saved Waybill Range</label>
-      <select id="expRangeSelect" class="form-select" onchange="applyExportRange()"><option value="">-- Select range --</option></select>
+      <label class="form-label">Saved Waybill Range</label>
+      <select id="expRangeSelect" class="form-select" onchange="applyExportRange(); renderExportPreview()"><option value="">-- Select range --</option></select>
     </div>
     <div class="form-group">
       <label class="form-label">Status</label>
-      <select id="expStatus" class="form-select">
+      <select id="expStatus" class="form-select" onchange="renderExportPreview()">
         <option value="all">All</option>
         <option value="pending">Pending</option>
         <option value="ready">Ready</option>
         <option value="completed">Completed</option>
       </select>
     </div>
+    <div class="form-group">
+      <label class="form-label">Sort by Date</label>
+      <select id="expSort" class="form-select" onchange="renderExportPreview()">
+        <option value="desc">Newest First</option>
+        <option value="asc">Oldest First</option>
+      </select>
+    </div>
     <button class="btn btn-primary" onclick="exportFiltered()">📥 Export Filtered Excel</button>
     <button class="btn btn-outline" style="margin-top:8px;" onclick="exportAll()">Export All</button>
   </div>
+
+  <div class="card">
+    <div class="card-title">👁 Export Preview (<span id="previewCount">0</span>)</div>
+    <div id="exportPreview"></div>
+  </div>
 </div>
 
-<!-- ADMIN -->
+<!-- ADMIN / STOCK -->
 <div id="screen-admin" class="screen">
   <div class="admin-tab-row">
-    <button class="active" id="atab-items" onclick="switchAdminTab('items')">📦 Items</button>
+    <button class="active" id="atab-items" onclick="switchAdminTab('items')">📦 Items / Stock</button>
     <button id="atab-ranges" onclick="switchAdminTab('ranges')">🚚 Waybill</button>
     <button id="atab-users" onclick="switchAdminTab('users')">👥 Users</button>
   </div>
 
-  <!-- Items -->
+  <!-- Items & Stock -->
   <div id="admin-items">
     <div class="card">
-      <div class="card-title">Add Item</div>
+      <div class="card-title">Add New Item & Stock</div>
       <div class="form-group"><input id="newItemName" class="form-input" placeholder="Item name (e.g. Ladies Handbag)"></div>
+      <div class="form-group"><input id="newItemStock" class="form-input" type="number" placeholder="Initial stock (e.g. 10)"></div>
       <button class="btn btn-primary" onclick="addItem()">➕ Add Item</button>
     </div>
-    <div class="card"><div class="card-title">Items List</div><div id="adminItemsList"></div></div>
+    <div class="card"><div class="card-title">Items & Stock List</div><div id="adminItemsList"></div></div>
   </div>
 
   <!-- Waybill Ranges -->
@@ -335,14 +419,16 @@ body {
   </div>
 </div>
 
-<div class="small-credit">Develop by Prabhath Sudarsha - 071 3422529</div>
-
-<div class="nav" id="bottomNav" style="display:none;">
-  <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Home</button>
-  <button data-screen="form" onclick="startAdd()"><span class="nav-icon">➕</span>Add</button>
-  <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders</button>
-  <button data-screen="export" onclick="showScreen('export')"><span class="nav-icon">📊</span>Export</button>
-  <button data-screen="admin" id="navAdminBtn" onclick="showScreen('admin')" style="display:none;"><span class="nav-icon">⚙️</span>Admin</button>
+<!-- FIXED BOTTOM BAR WITH CREDIT BELOW NAV -->
+<div class="bottom-bar" id="bottomBar" style="display:none;">
+  <div class="nav">
+    <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Home</button>
+    <button data-screen="form" onclick="startAdd()"><span class="nav-icon">➕</span>Add</button>
+    <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders</button>
+    <button data-screen="export" onclick="showScreen('export')"><span class="nav-icon">📊</span>Export</button>
+    <button data-screen="admin" id="navAdminBtn" onclick="showScreen('admin')"><span class="nav-icon">⚙️</span>Admin</button>
+  </div>
+  <div class="credit-bar">Develop by Prabhath Sudarsha - 071 3422529</div>
 </div>
 
 <button class="fab hidden" id="fab" onclick="startAdd()">+</button>
@@ -352,7 +438,7 @@ body {
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 // ========== CONFIGURATION ==========
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2c3CXrcYausqBSh14dyIScY1KiBpsuVzcF22y-HcxOZP3YitCwea-E5ZVS7ceoIUU/exec';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/library/d/1oChyV6M7U9Y2Gy1DL1lbekRW-0cQdASms5tTkk1bixVOukOL7bfMy3rZ/3';
 // ====================================
 
 let orders = [];
@@ -408,10 +494,17 @@ function logout() {
 }
 
 async function initApp() {
+  // Hide login strictly
   document.getElementById('screen-login').classList.remove('active');
   document.getElementById('mainHeader').style.display = 'block';
-  document.getElementById('bottomNav').style.display = 'flex';
-  document.getElementById('navAdminBtn').style.display = currentUser.role === 'admin' ? 'flex' : 'none';
+  document.getElementById('bottomBar').style.display = 'block';
+
+  const isAdmin = currentUser.role === 'admin';
+  document.getElementById('atab-ranges').style.display = isAdmin ? '' : 'none';
+  document.getElementById('atab-users').style.display = isAdmin ? '' : 'none';
+  document.getElementById('navAdminBtn').innerHTML =
+    `<span class="nav-icon">${isAdmin ? '⚙️' : '📦'}</span>${isAdmin ? 'Admin' : 'Stock'}`;
+
   document.getElementById('headerSubtitle').textContent = `${currentUser.name} (${currentUser.role})`;
   await loadReferenceData();
   await loadOrders();
@@ -431,8 +524,10 @@ async function loadReferenceData() {
 
 function populateItemSelect() {
   const sel = document.getElementById('f_itemSelect');
+  const cur = sel.value;
   sel.innerHTML = '<option value="">-- Choose item --</option>' +
-    items.map(i => `<option value="${esc(i.name)}">${esc(i.name)}</option>`).join('');
+    items.map(i => `<option value="${esc(i.name)}">${esc(i.name)} (Stock: ${i.stock||0})</option>`).join('');
+  if (cur) sel.value = cur;
 }
 
 function populateRangeSelect() {
@@ -461,7 +556,7 @@ async function refreshData() {
   finally { setLoading(false); }
 }
 
-function renderAll() { renderDashboard(); renderOrders(); }
+function renderAll() { renderDashboard(); renderOrders(); if (document.getElementById('screen-export').classList.contains('active')) renderExportPreview(); }
 
 function renderDashboard() {
   const pending = orders.filter(o => o.status === 'pending');
@@ -472,9 +567,27 @@ function renderDashboard() {
   document.getElementById('statReady').textContent = ready.length;
   document.getElementById('statCompleted').textContent = completed.length;
   document.getElementById('statCod').textContent = formatRs(totalCod);
+
+  // Active items summary (pending + ready)
+  const map = {};
+  orders.filter(o => o.status !== 'completed').forEach(o => {
+    const key = (o.description || 'Unknown Item').trim();
+    const q = Number(o.quantity) || 1;
+    map[key] = (map[key] || 0) + q;
+  });
+  const sumEl = document.getElementById('itemSummaryList');
+  const keys = Object.keys(map);
+  if (keys.length === 0) {
+    sumEl.innerHTML = '<div style="text-align:center;padding:10px;color:var(--gray-400);font-size:13px;">No active orders</div>';
+  } else {
+    sumEl.innerHTML = keys.map(k =>
+      `<div class="summary-item"><span>${esc(k)}</span><span class="summary-qty">${map[k]} pcs</span></div>`
+    ).join('');
+  }
+
   const el = document.getElementById('readyList');
   if (ready.length === 0) el.innerHTML = '<div style="text-align:center;padding:16px;color:var(--gray-400);font-size:13px;">No ready orders</div>';
-  else el.innerHTML = ready.slice(0,15).map(o => `<div class="ready-item"><div><div class="ready-name">${esc(o.receiver_name)}</div><div class="ready-desc">${esc(o.description)} • ${esc(o.waybill_id||'-')}</div></div><div class="ready-cod">${formatRs(o.cod)}</div></div>`).join('');
+  else el.innerHTML = ready.slice(0,15).map(o => `<div class="ready-item"><div><div class="ready-name">${esc(o.receiver_name)} (${esc(o.quantity||1)}x)</div><div class="ready-desc">${esc(o.description)} • ${esc(o.waybill_id||'-')}</div></div><div class="ready-cod">${formatRs(o.cod)}</div></div>`).join('');
 }
 
 function renderOrders() {
@@ -490,7 +603,7 @@ function renderOrders() {
   );
   const el = document.getElementById('ordersList');
   if (list.length === 0) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; return; }
-  el.innerHTML = list.map(o => `<div class="order-card" onclick="openDetail('${o.id}')"><div class="order-avatar">${esc(initials(o.receiver_name))}</div><div class="order-info"><div class="order-name">${esc(o.receiver_name)}</div><div class="order-desc">${esc(o.description)}</div><div class="order-meta">${esc(o.order_number)} • ${esc(o.waybill_id||'No WB')}</div></div><div class="order-right"><span class="badge badge-${o.status}">${o.status}</span><div class="order-cod">${formatRs(o.cod)}</div></div></div>`).join('');
+  el.innerHTML = list.map(o => `<div class="order-card" onclick="openDetail('${o.id}')"><div class="order-avatar">${esc(initials(o.receiver_name))}</div><div class="order-info"><div class="order-name">${esc(o.receiver_name)}</div><div class="order-desc">${esc(o.quantity||1)}x ${esc(o.description)}</div><div class="order-meta">${esc(o.order_number)} • ${esc(o.waybill_id||'No WB')}</div></div><div class="order-right"><span class="badge badge-${o.status}">${o.status}</span><div class="order-cod">${formatRs(o.cod)}</div></div></div>`).join('');
 }
 
 function setFilter(f, btn) {
@@ -515,13 +628,14 @@ function openDetail(id) {
       <div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">${esc(o.delivery_address)||'-'}</div></div>
       <div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">${esc(o.district)||'-'} / ${esc(o.city)||'-'}</div></div>
       <div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">${esc(o.description)}</div></div>
+      <div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>${esc(o.quantity||1)}</b></div></div>
       <div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700;">${formatRs(o.cod)}</div></div>
       <div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">${formatRs(o.actual_value)}</div></div>
       <div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">${formatDate(o.created_at)}</div></div>
     </div>
     <div class="action-group">
       ${o.status === 'pending' ? `<button class="btn btn-success" onclick="updateStatus('${o.id}','ready')">✅ Mark as Ready</button>` : ''}
-      ${o.status !== 'completed' ? `<button class="btn btn-purple" onclick="updateStatus('${o.id}','completed')">📦 Mark as Completed</button>` : `<button class="btn btn-outline" onclick="updateStatus('${o.id}','pending')">↩ Back to Pending</button>`}
+      ${o.status !== 'completed' ? `<button class="btn btn-purple" onclick="updateStatus('${o.id}','completed')">📦 Mark as Completed (Deduct Stock)</button>` : `<button class="btn btn-outline" onclick="updateStatus('${o.id}','pending')">↩ Back to Pending (Restore Stock)</button>`}
       <div class="btn-row">
         <button class="btn btn-outline" onclick="startEdit('${o.id}')">✏️ Edit</button>
         <button class="btn btn-danger" onclick="deleteOrder('${o.id}')">🗑 Delete</button>
@@ -539,6 +653,7 @@ async function updateStatus(id, status) {
     const data = { status };
     if (status === 'ready') data.ready_at = new Date().toISOString();
     await api('update', { id, data });
+    await loadReferenceData(); // refresh stock
     await loadOrders(true);
     openDetail(id);
     toast('✅ Status updated');
@@ -555,7 +670,11 @@ async function deleteOrder(id) {
 }
 
 // ===== FORM =====
-function clearForm() { ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_district','f_city','f_description','f_cod','f_actualValue'].forEach(id=>document.getElementById(id).value=''); document.getElementById('f_itemSelect').value=''; }
+function clearForm() {
+  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_district','f_city','f_description','f_cod','f_actualValue'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f_itemSelect').value='';
+  document.getElementById('f_quantity').value = '1';
+}
 function startAdd() {
   editingId = null; clearForm();
   document.getElementById('formTitle').textContent = '➕ Add New Order';
@@ -574,8 +693,11 @@ function startEdit(id) {
   document.getElementById('f_district').value = o.district||'';
   document.getElementById('f_city').value = o.city||'';
   document.getElementById('f_description').value = o.description||'';
+  document.getElementById('f_quantity').value = o.quantity||1;
   document.getElementById('f_cod').value = o.cod||'';
   document.getElementById('f_actualValue').value = o.actual_value||'';
+  const matched = items.find(i => (i.name||'').trim().toLowerCase() === (o.description||'').trim().toLowerCase());
+  document.getElementById('f_itemSelect').value = matched ? matched.name : '';
   document.getElementById('formTitle').textContent = '✏️ Edit Order';
   document.getElementById('saveBtn').textContent = '💾 Update Order';
   showScreen('form');
@@ -593,6 +715,7 @@ async function saveOrder() {
   const phone = document.getElementById('f_receiverPhone').value.trim();
   const name = document.getElementById('f_receiverName').value.trim();
   const desc = document.getElementById('f_description').value.trim();
+  const qty = parseInt(document.getElementById('f_quantity').value,10) || 1;
   if (!name || !phone || !desc) { toast('⚠️ Name, Phone, Description required', 'error'); return; }
   const data = {
     order_number: document.getElementById('f_orderNumber').value.trim() || generateOrderNumber(phone),
@@ -603,6 +726,7 @@ async function saveOrder() {
     district: document.getElementById('f_district').value.trim(),
     city: document.getElementById('f_city').value.trim(),
     description: desc,
+    quantity: qty,
     cod: parseFloat(document.getElementById('f_cod').value)||0,
     actual_value: parseFloat(document.getElementById('f_actualValue').value)||0
   };
@@ -617,8 +741,9 @@ async function saveOrder() {
   finally { setLoading(false); }
 }
 
-// ===== ADMIN =====
+// ===== ADMIN / STOCK =====
 function switchAdminTab(tab) {
+  if ((tab === 'ranges' || tab === 'users') && currentUser.role !== 'admin') return;
   ['items','ranges','users'].forEach(t => {
     document.getElementById('admin-' + t).style.display = t === tab ? 'block' : 'none';
     document.getElementById('atab-' + t).classList.toggle('active', t === tab);
@@ -626,26 +751,55 @@ function switchAdminTab(tab) {
 }
 
 function renderAdmin() {
-  if (!currentUser || currentUser.role !== 'admin') return;
-  // Items
+  if (!currentUser) return;
+  // Items & Stock
   const il = document.getElementById('adminItemsList');
+  if (!il) return;
   il.innerHTML = items.length === 0 ? '<div style="color:var(--gray-400);font-size:13px;">No items</div>' :
-    items.map(i => `<div class="list-mini-item"><span>${esc(i.name)}</span><button class="btn btn-danger" style="width:auto;padding:4px 10px;font-size:11px;" onclick="deleteItem('${i.id}')">Delete</button></div>`).join('');
-  // Ranges
-  const rl = document.getElementById('adminRangesList');
-  rl.innerHTML = ranges.length === 0 ? '<div style="color:var(--gray-400);font-size:13px;">No ranges</div>' :
-    ranges.map(r => `<div class="list-mini-item"><span><b>${esc(r.label)}</b><br><small>${esc(r.start_code)} → ${esc(r.end_code)}</small></span><button class="btn btn-danger" style="width:auto;padding:4px 10px;font-size:11px;" onclick="deleteRange('${r.id}')">Delete</button></div>`).join('');
-  // Users
-  const ul = document.getElementById('adminUsersList');
-  ul.innerHTML = users.map(u => `<div class="list-mini-item"><span><b>${esc(u.username)}</b> (${esc(u.role)}) - ${esc(u.name||'')}</span>${u.username!=='admin'?`<button class="btn btn-danger" style="width:auto;padding:4px 10px;font-size:11px;" onclick="deleteUser('${esc(u.username)}')">Delete</button>`:''}</div>`).join('');
+    items.map(i => `
+      <div class="list-mini-item">
+        <div style="flex:1;">
+          <b>${esc(i.name)}</b>
+          <div style="font-size:11px;color:var(--gray-500);">Current Stock: <b>${i.stock||0}</b></div>
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <input type="number" id="stock_${i.id}" value="${i.stock||0}" style="width:62px;padding:5px;border:1px solid #ddd;border-radius:6px;font-size:12px;">
+          <button class="btn btn-primary" style="width:auto;padding:5px 8px;font-size:11px;" onclick="updateStock('${i.id}')">Save</button>
+          <button class="btn btn-danger" style="width:auto;padding:5px 8px;font-size:11px;" onclick="deleteItem('${i.id}')">✕</button>
+        </div>
+      </div>`).join('');
+
+  if (currentUser.role === 'admin') {
+    const rl = document.getElementById('adminRangesList');
+    rl.innerHTML = ranges.length === 0 ? '<div style="color:var(--gray-400);font-size:13px;">No ranges</div>' :
+      ranges.map(r => `<div class="list-mini-item"><span><b>${esc(r.label)}</b><br><small>${esc(r.start_code)} → ${esc(r.end_code)}</small></span><button class="btn btn-danger" style="width:auto;padding:4px 10px;font-size:11px;" onclick="deleteRange('${r.id}')">Delete</button></div>`).join('');
+    const ul = document.getElementById('adminUsersList');
+    ul.innerHTML = users.map(u => `<div class="list-mini-item"><span><b>${esc(u.username)}</b> (${esc(u.role)}) - ${esc(u.name||'')}</span>${u.username!=='admin'?`<button class="btn btn-danger" style="width:auto;padding:4px 10px;font-size:11px;" onclick="deleteUser('${esc(u.username)}')">Delete</button>`:''}</div>`).join('');
+  }
 }
 
 async function addItem() {
   const name = document.getElementById('newItemName').value.trim();
-  if (!name) return;
-  try { await api('createItem', { name }); document.getElementById('newItemName').value=''; await loadReferenceData(); toast('✅ Item added'); }
-  catch(e) { toast(e.message, 'error'); }
+  const stock = Number(document.getElementById('newItemStock').value) || 0;
+  if (!name) { toast('Item name required', 'error'); return; }
+  try {
+    await api('createItem', { name, stock });
+    document.getElementById('newItemName').value='';
+    document.getElementById('newItemStock').value='';
+    await loadReferenceData();
+    toast('✅ Item added');
+  } catch(e) { toast(e.message, 'error'); }
 }
+
+async function updateStock(id) {
+  const val = Number(document.getElementById('stock_' + id).value) || 0;
+  try {
+    await api('updateItemStock', { id, stock: val });
+    await loadReferenceData();
+    toast('✅ Stock updated');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
 async function deleteItem(id) {
   if (!confirm('Delete item?')) return;
   try { await api('deleteItem', { id }); await loadReferenceData(); toast('🗑 Deleted'); }
@@ -695,10 +849,10 @@ function extractNum(s) {
 }
 
 function filterForExport() {
-  let list = orders;
+  let list = orders.slice();
   const status = document.getElementById('expStatus').value;
   if (status !== 'all') list = list.filter(o => o.status === status);
-  
+
   const dFrom = document.getElementById('expDateFrom').value;
   const dTo = document.getElementById('expDateTo').value;
   if (dFrom) {
@@ -709,7 +863,7 @@ function filterForExport() {
     const to = new Date(dTo + 'T23:59:59');
     list = list.filter(o => new Date(o.created_at) <= to);
   }
-  
+
   const wbFrom = document.getElementById('expWbFrom').value.trim();
   const wbTo = document.getElementById('expWbTo').value.trim();
   if (wbFrom) {
@@ -730,7 +884,32 @@ function filterForExport() {
       return String(o.waybill_id).toLowerCase() <= wbTo.toLowerCase();
     });
   }
+
+  const sort = document.getElementById('expSort').value;
+  list.sort((a,b) => {
+    const da = new Date(a.created_at), db = new Date(b.created_at);
+    return sort === 'asc' ? da - db : db - da;
+  });
   return list;
+}
+
+function renderExportPreview() {
+  const list = filterForExport();
+  document.getElementById('previewCount').textContent = list.length;
+  const el = document.getElementById('exportPreview');
+  if (list.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:16px;color:var(--gray-400);font-size:13px;">No matching orders</div>';
+    return;
+  }
+  el.innerHTML = list.slice(0, 50).map(o => `
+    <div class="preview-order-item">
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(o.receiver_name)} <span style="color:var(--gray-500);font-weight:400;">(${esc(o.quantity||1)}x ${esc(o.description)})</span></div>
+        <div style="font-size:11px;color:var(--gray-500);">${esc(o.waybill_id||'No WB')} • ${formatDate(o.created_at)} • ${esc(o.status)}</div>
+      </div>
+      <div style="font-weight:700;color:var(--primary);font-size:12px;">${formatRs(o.cod)}</div>
+    </div>
+  `).join('') + (list.length > 50 ? `<div style="text-align:center;font-size:11px;color:var(--gray-500);padding-top:8px;">+ ${list.length - 50} more (Export to see all)</div>` : '');
 }
 
 function downloadExcel(list, filename) {
@@ -740,8 +919,8 @@ function downloadExcel(list, filename) {
     'Receiver Name': o.receiver_name||'', 'Delivery Address': o.delivery_address||'',
     'District Name': o.district||'', 'City': o.city||'',
     'Receiver Phone': o.receiver_phone||'', 'COD': Number(o.cod)||0,
-    'Description': o.description||'', 'Actual Value': Number(o.actual_value)||0,
-    'Status': o.status||''
+    'Description': o.description||'', 'Quantity': Number(o.quantity)||1,
+    'Actual Value': Number(o.actual_value)||0, 'Status': o.status||''
   }));
   const ws = XLSX.utils.json_to_sheet(data);
   const wb = XLSX.utils.book_new();
@@ -755,21 +934,28 @@ function exportFiltered() {
   downloadExcel(list, `orders-filtered-${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 function exportAll() {
-  downloadExcel(orders, `orders-all-${new Date().toISOString().slice(0,10)}.xlsx`);
+  const list = orders.slice().sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+  downloadExcel(list, `orders-all-${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 
 // ===== NAV =====
-const TITLES = { dashboard:'Bag Store', form:'Order Form', orders:'All Orders', detail:'Order Details', export:'Export', admin:'Admin Panel' };
+const TITLES = { dashboard:'Bag Store', form:'Order Form', orders:'All Orders', detail:'Order Details', export:'Export', admin:'Items & Stock' };
 function showScreen(name) {
-  if (name === 'admin' && (!currentUser || currentUser.role !== 'admin')) return;
+  if (name === 'admin') {
+    document.getElementById('headerTitle').textContent = currentUser.role === 'admin' ? 'Admin Panel' : 'Items & Stock';
+  } else {
+    document.getElementById('headerTitle').textContent = TITLES[name] || 'Bag Store';
+  }
+  if (name === 'admin' && !currentUser) return;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const el = document.getElementById('screen-' + name);
   if (el) el.classList.add('active');
-  document.getElementById('headerTitle').textContent = TITLES[name] || 'Bag Store';
   document.getElementById('fab').classList.toggle('hidden', !(name === 'dashboard' || name === 'orders'));
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === name || (name==='detail' && b.dataset.screen==='orders')));
   window.scrollTo({top:0, behavior:'smooth'});
   if (name === 'dashboard' || name === 'orders') loadOrders(true);
+  if (name === 'export') renderExportPreview();
+  if (name === 'admin') renderAdmin();
 }
 
 // ===== START =====
