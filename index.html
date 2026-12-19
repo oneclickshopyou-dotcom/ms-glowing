@@ -780,4 +780,482 @@ function openDetail(id){
   const btns = [];
   if (o.status==='pending'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>'); }
   if (o.status==='ready'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>'); }
-  if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="
+  if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed (Deduct Stock)</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
+  if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned (Restore Stock)</button>'); }
+  if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open as Pending</button>'); }
+
+  el('detailContent').innerHTML =
+    '<div class="card">'
+    +'<div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status+'</span></div>'
+    +'<div class="detail-row"><div class="detail-label">Waybill ID</div><div class="detail-value">'+esc(o.waybill_id||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">'+esc(o.courier||'-')+(o.courier_charge?' ('+fmtRs(o.courier_charge)+')':'')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText(\''+esc(o.receiver_phone)+'\')">'+esc(o.receiver_phone)+' 📋</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">'+esc(o.delivery_address||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">'+esc(o.district||'-')+' / '+esc(o.city||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Postal Code</div><div class="detail-value">'+esc(o.postal_code||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">'+esc(o.description)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
+    +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">'+fmtRs(o.actual_value)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
+    +(o.dispatched_at?'<div class="detail-row"><div class="detail-label">Dispatched</div><div class="detail-value">'+fmtDateTime(o.dispatched_at)+'</div></div>':'')
+    +(o.completed_at?'<div class="detail-row"><div class="detail-label">Completed</div><div class="detail-value">'+fmtDateTime(o.completed_at)+'</div></div>':'')
+    +'</div>'
+    +(o.receiver_phone? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm Message</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, dispatchMsg)+'">🚚 Send Dispatched + Waybill</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered Message</a>'
+      +'</div></div>' : '')
+    +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
+    + btns.join('') + statusSelect
+    +'<div class="btn-row"><button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder(\''+o.id+'\')">🗑 Delete</button></div>'
+    +'<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
+    +'</div></div>';
+  showScreen('detail');
+}
+function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
+
+// ===== OPTIMISTIC UPDATES (FAST) =====
+async function updateStatus(id, status){
+  if (String(id).startsWith('temp-')){ toast('Not synced yet'); return; }
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  const data = {status:status};
+  if (status==='ready') data.ready_at = new Date().toISOString();
+  if (status==='dispatched') data.dispatched_at = new Date().toISOString();
+  if (status==='completed') data.completed_at = new Date().toISOString();
+  setLoading(true,'Updating...');
+  try {
+    const r = await api('update', {id:id, data:data});
+    if (r && r.order){
+      const idx = state.orders.findIndex(x=>x.id===id);
+      if (idx !== -1) state.orders[idx] = r.order;
+      cacheSet('orders', state.orders);
+      // If completed/returned, stock changed - refresh items silently
+      if (status==='completed' || status==='returned' || status==='pending'){
+        api('bootstrap').then(data=>{ applyBootstrap(data); populateAllSelects(); renderAll(); if(state.currentScreen==='export') renderExportPreview(); if(state.currentScreen==='admin') renderAdmin(); }).catch(()=>{});
+      }
+    }
+    renderAll();
+    openDetail(id);
+    toast('✅ Status: '+status);
+  } catch(e){
+    if (e.message==='OFFLINE'){
+      Object.assign(o, data); enqueue('update', {id:id, data:data});
+      cacheSet('orders', state.orders); renderAll(); openDetail(id);
+      toast('📴 Queued offline');
+    } else toast(e.message,'error');
+  } finally { setLoading(false); }
+}
+
+async function deleteOrder(id){
+  if (!confirm('Delete this order permanently?')) return;
+  const o = state.orders.find(x=>x.id===id);
+  if (String(id).startsWith('temp-')){
+    if (o && o.client_request_id){ state.queue = state.queue.filter(q => !(q.action==='create' && q.params && q.params.data && q.params.data.client_request_id===o.client_request_id)); saveQueue(); }
+    state.orders = state.orders.filter(x=>x.id!==id);
+    cacheSet('orders', state.orders); renderAll(); showScreen('orders'); toast('Removed local order'); return;
+  }
+  setLoading(true,'Deleting...');
+  try {
+    await api('delete', {id:id});
+    state.orders = state.orders.filter(x=>x.id!==id);
+    cacheSet('orders', state.orders);
+    renderAll(); showScreen('orders'); toast('🗑 Deleted');
+  } catch(e){
+    if (e.message==='OFFLINE'){
+      state.orders = state.orders.filter(x=>x.id!==id);
+      cacheSet('orders', state.orders); enqueue('delete', {id:id});
+      renderAll(); showScreen('orders'); toast('📴 Delete queued');
+    } else toast(e.message,'error');
+  } finally { setLoading(false); }
+}
+
+function clearForm(){
+  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_district','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge'].forEach(id=>el(id).value='');
+  el('f_itemSelect').value=''; el('f_quantity').value='1';
+}
+function startAdd(){
+  state.editingId = null; clearForm();
+  el('formTitle').textContent = '➕ Add New Order';
+  el('saveBtn').textContent = '💾 Save Order';
+  showScreen('form');
+  setTimeout(()=>el('f_receiverName').focus(), 200);
+}
+function startEdit(id){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  state.editingId = id;
+  el('f_orderNumber').value = o.order_number||'';
+  el('f_waybillId').value = o.waybill_id||'';
+  el('f_receiverName').value = o.receiver_name||'';
+  el('f_receiverPhone').value = o.receiver_phone||'';
+  el('f_deliveryAddress').value = o.delivery_address||'';
+  el('f_district').value = o.district||'';
+  el('f_city').value = o.city||'';
+  el('f_postalCode').value = o.postal_code||'';
+  el('f_description').value = o.description||'';
+  el('f_quantity').value = o.quantity||1;
+  el('f_courier').value = o.courier||'';
+  el('f_courierCharge').value = o.courier_charge||'';
+  el('f_cod').value = o.cod||'';
+  el('f_actualValue').value = o.actual_value||'';
+  populateAllSelects();
+  el('f_itemSelect').value = o.item_id||'';
+  el('formTitle').textContent = '✏️ Edit Order';
+  el('saveBtn').textContent = '💾 Update Order';
+  showScreen('form');
+}
+function cancelForm(){ if(state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
+
+el('f_receiverPhone').addEventListener('input', e=>{
+  if (state.editingId) return;
+  const digits = e.target.value.replace(/\D/g,'');
+  el('f_orderNumber').value = digits.length>=4 ? genOrderNum(e.target.value) : '';
+});
+
+function collectForm(){
+  return {
+    order_number: el('f_orderNumber').value.trim() || genOrderNum(el('f_receiverPhone').value),
+    waybill_id: el('f_waybillId').value.trim(),
+    receiver_name: el('f_receiverName').value.trim(),
+    receiver_phone: el('f_receiverPhone').value.trim(),
+    delivery_address: el('f_deliveryAddress').value.trim(),
+    district: el('f_district').value.trim(),
+    city: el('f_city').value.trim(),
+    postal_code: el('f_postalCode').value.trim(),
+    item_id: el('f_itemSelect').value,
+    description: el('f_description').value.trim(),
+    quantity: Math.max(1, parseInt(el('f_quantity').value,10)||1),
+    courier: el('f_courier').value.trim(),
+    courier_charge: parseFloat(el('f_courierCharge').value)||0,
+    cod: parseFloat(el('f_cod').value)||0,
+    actual_value: parseFloat(el('f_actualValue').value)||0
+  };
+}
+
+async function saveOrder(){
+  if (state.loading) return;
+  const data = collectForm();
+  if (!data.receiver_name || !data.receiver_phone || !data.description){ toast('⚠️ Name, Phone, Description required','error'); return; }
+  if (data.item_id){
+    const it = state.items.find(i=>String(i.id)===String(data.item_id));
+    if (it && it.stock < data.quantity && !confirm('⚠️ Low stock ('+it.stock+' available, '+data.quantity+' needed). Continue?')) return;
+  }
+  const editing = state.editingId;
+  setLoading(true, editing?'Updating...':'Saving...');
+  try {
+    if (editing){
+      const r = await api('update', {id:editing, data:data});
+      if (r && r.order){
+        const idx = state.orders.findIndex(x=>x.id===editing);
+        if (idx !== -1) state.orders[idx] = r.order;
+        cacheSet('orders', state.orders);
+      }
+      renderAll(); openDetail(editing);
+      toast('✅ Updated');
+    } else {
+      data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+      const r = await api('create', {data:data});
+      if (r && r.order){
+        state.orders.unshift(r.order);
+        cacheSet('orders', state.orders);
+        // Update customers cache
+        const phone = normPhone(data.receiver_phone);
+        const existingCust = state.customers.find(c=>normPhone(c.phone)===phone);
+        if (!existingCust) state.customers.unshift({phone:data.receiver_phone, name:data.receiver_name, address:data.delivery_address, district:data.district, city:data.city, updated_at:new Date().toISOString()});
+        cacheSet('customers', state.customers);
+      }
+      renderAll();
+      clearForm(); showScreen('dashboard');
+      toast('✅ Saved');
+    }
+  } catch(e){
+    if (e.message==='OFFLINE'){
+      if (editing){
+        const o = state.orders.find(x=>x.id===editing);
+        if (o) Object.assign(o, data);
+        enqueue('update', {id:editing, data:data});
+        cacheSet('orders', state.orders); renderAll(); openDetail(editing);
+        toast('📴 Saved offline — will sync');
+      } else {
+        data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+        const local = Object.assign({id:'temp-'+Date.now(), status:'pending', created_at:new Date().toISOString(), quantity:data.quantity, stock_deducted:false, courier_charge:data.courier_charge}, data);
+        state.orders.unshift(local);
+        enqueue('create', {data:data});
+        cacheSet('orders', state.orders); renderAll();
+        clearForm(); showScreen('dashboard');
+        toast('📴 Saved offline — will sync');
+      }
+    } else toast(e.message,'error');
+  } finally { setLoading(false); }
+}
+
+function switchAdminTab(tab){
+  if (['ranges','couriers','users','customers','logs'].indexOf(tab)!==-1 && state.user.role!=='admin') return;
+  ['items','ranges','couriers','users','customers','logs'].forEach(t=>{ el('admin-'+t).hidden = t!==tab; el('atab-'+t).classList.toggle('active', t===tab); });
+  renderAdmin();
+}
+
+function renderAdmin(){
+  if (!state.user) return;
+  el('adminItemsList').innerHTML = state.items.length ? state.items.map(i=>
+    '<div class="list-mini-item">'
+    +'<div style="flex:1;min-width:120px"><b>'+esc(i.name)+'</b><div class="mini-sub">Price: '+fmtRs(i.price)+' · Low alert: '+i.low_stock+'</div></div>'
+    +'<div class="row-inline">'
+    +'<input type="number" class="mini-input" id="stock_'+i.id+'" value="'+i.stock+'">'
+    +'<button class="mini-btn primary" onclick="updateStock(\''+i.id+'\')">Save Stock</button>'
+    +'<button class="mini-btn" onclick="editItem(\''+i.id+'\')">✏️</button>'
+    +'<button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button>'
+    +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No items</div>';
+
+  if (state.user.role==='admin'){
+    el('adminRangesList').innerHTML = state.ranges.length ? state.ranges.map(r=>
+      '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span><button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">Delete</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
+
+    el('adminCouriersList').innerHTML = state.couriers.length ? state.couriers.map(c=>
+      '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+'</span><button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">Delete</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
+
+    el('adminUsersList').innerHTML = state.users.map(u=>
+      '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.name||'')+'</span></span>'
+      +(u.username!=='admin'?'<button class="mini-btn danger" onclick="deleteUser(\''+esc(u.username)+'\')">Delete</button>':'')+'</div>').join('');
+
+    renderCustomers();
+    el('logList').innerHTML = state.logs.length ? state.logs.slice(0,50).map(l=>
+      '<div class="list-mini-item" style="align-items:flex-start"><div style="flex:1"><div style="font-size:12px"><b>'+esc(l.action)+'</b> <span class="mini-sub">'+esc(l.username)+'</span></div><div class="mini-sub">'+esc(l.details)+'</div></div><div class="mini-sub" style="white-space:nowrap">'+fmtDateTime(l.timestamp)+'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No logs</div>';
+  }
+}
+
+function renderCustomers(){
+  const q = (el('custSearch').value||'').toLowerCase();
+  const list = state.customers.filter(c=> !q || String(c.phone||'').toLowerCase().includes(q) || String(c.name||'').toLowerCase().includes(q));
+  el('custList').innerHTML = list.slice(0,100).map(c=>
+    '<div class="list-mini-item"><div style="flex:1"><b>'+esc(c.name||'-')+'</b><div class="mini-sub">'+esc(c.phone)+' • '+esc(c.city||'')+'</div></div><button class="mini-btn danger" onclick="deleteCustomer(\''+esc(c.phone)+'\')">✕</button></div>').join('') || '<div style="color:var(--faint);font-size:13px">No customers</div>';
+}
+
+async function addItem(){
+  const name = el('newItemName').value.trim();
+  const stock = Number(el('newItemStock').value)||0;
+  const price = Number(el('newItemPrice').value)||0;
+  const low = Number(el('newItemLow').value)||0;
+  if (!name){ toast('Item name required','error'); return; }
+  try {
+    await api('createItem', {name:name, stock:stock, price:price, low_stock:low});
+    ['newItemName','newItemStock','newItemPrice','newItemLow'].forEach(i=>el(i).value='');
+    // Update local state (no full reload)
+    state.items.push({id:'temp-'+Date.now(), name, stock, price, low_stock:low});
+    cacheSet('items', state.items);
+    populateAllSelects(); renderAdmin();
+    toast('✅ Item added');
+    loadAll(true); // background sync
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function updateStock(id){
+  const val = Number(el('stock_'+id).value)||0;
+  try {
+    await api('updateItem', {id:id, stock:val});
+    const it = state.items.find(x=>String(x.id)===String(id));
+    if (it) it.stock = val;
+    cacheSet('items', state.items);
+    renderAll(); renderAdmin();
+    toast('✅ Stock updated');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function editItem(id){
+  const it = state.items.find(x=>String(x.id)===String(id)); if(!it) return;
+  const name = prompt('Item Name:', it.name||''); if (name===null) return;
+  const price = prompt('Price (Rs):', it.price||0); if (price===null) return;
+  const low = prompt('Low Stock Alert:', it.low_stock||0); if (low===null) return;
+  try {
+    await api('updateItem', {id:id, name:name.trim(), price:Number(price)||0, low_stock:Number(low)||0});
+    it.name = name.trim();
+    it.price = Number(price)||0;
+    it.low_stock = Number(low)||0;
+    cacheSet('items', state.items);
+    populateAllSelects(); renderAll(); renderAdmin();
+    toast('✅ Item updated');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function deleteItem(id){
+  if (!confirm('Delete item?')) return;
+  try {
+    await api('deleteItem',{id:id});
+    state.items = state.items.filter(x=>String(x.id)!==String(id));
+    cacheSet('items', state.items);
+    populateAllSelects(); renderAll(); renderAdmin();
+    toast('🗑 Deleted');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function addRange(){
+  const label=el('newRangeLabel').value.trim(), start_code=el('newRangeStart').value.trim(), end_code=el('newRangeEnd').value.trim();
+  if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
+  try{ await api('createRange',{label:label,start_code:start_code,end_code:end_code}); ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ Range added'); }catch(e){ toast(e.message,'error'); }
+}
+async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await api('deleteRange',{id:id}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function addCourier(){
+  const name=el('newCourierName').value.trim(), phone=el('newCourierPhone').value.trim();
+  if (!name){ toast('Courier name required','error'); return; }
+  try{ await api('createCourier',{name:name,phone:phone}); ['newCourierName','newCourierPhone'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ Courier added'); }catch(e){ toast(e.message,'error'); }
+}
+async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await api('deleteCourier',{id:id}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function addUser(){
+  const username=el('newUserName').value.trim(), password=el('newUserPass').value.trim(), name=el('newUserFull').value.trim(), role=el('newUserRole').value;
+  if (!username||!password){ toast('Username & password required','error'); return; }
+  try{ await api('createUser',{data:{username:username,password:password,name:name,role:role}}); ['newUserName','newUserPass','newUserFull'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ User added'); }catch(e){ toast(e.message,'error'); }
+}
+async function deleteUser(username){ if(!confirm('Delete user '+username+'?')) return; try{ await api('deleteUser',{username:username}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function deleteCustomer(phone){ if(!confirm('Delete customer '+phone+'?')) return; try{ await api('deleteCustomer',{phone:phone}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+
+async function runBackupNow(){
+  setLoading(true,'Creating backup...');
+  try{ const r = await api('runBackup'); toast('✅ Backup: '+r.file); }
+  catch(e){ toast(e.message,'error'); }
+  finally{ setLoading(false); }
+}
+
+// ===== EXPORT (SIMPLIFIED) =====
+function filterForExport(){
+  let list = state.orders.slice();
+  const status = el('expStatus').value;
+  if (status!=='all') list = list.filter(o=>o.status===status);
+  const dFrom = el('expDateFrom').value, dTo = el('expDateTo').value;
+  if (dFrom){ const f = new Date(dFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
+  if (dTo){ const t = new Date(dTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
+  const sort = el('expSort').value;
+  list.sort((a,b)=> sort==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
+  return list;
+}
+
+function renderExportPreview(){
+  const list = filterForExport();
+  el('previewCount').textContent = list.length;
+
+  const readyInFilter = list.filter(o => o.status === 'ready');
+  const bulkCard = el('bulkCompleteCard');
+  if (readyInFilter.length > 0) {
+    bulkCard.hidden = false;
+    el('bulkReadyInfo').innerHTML = '✅ Ready orders in this filter: <b>' + readyInFilter.length + '</b>';
+    el('bulkCompleteBtn').textContent = '📦 Complete ' + readyInFilter.length + ' Ready Order' + (readyInFilter.length !== 1 ? 's' : '');
+  } else {
+    bulkCard.hidden = true;
+  }
+
+  const box = el('exportPreview');
+  if (!list.length){ box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--faint);font-size:13px">No matching orders</div>'; return; }
+  box.innerHTML = list.slice(0,50).map(o=>
+    '<div class="preview-order-item"><div style="flex:1;min-width:0">'
+    +'<div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.receiver_name)+' <span style="color:var(--muted);font-weight:400">('+(o.quantity||1)+'x '+esc(o.description)+')</span></div>'
+    +'<div class="mini-sub">'+esc(o.waybill_id||'No WB')+' • '+fmtDate(o.created_at)+' • '+esc(o.status)+'</div>'
+    +'</div><div style="font-weight:700;color:var(--primary);font-size:12px">'+fmtRs(o.cod)+'</div></div>'
+  ).join('') + (list.length>50 ? '<div style="text-align:center;font-size:11px;color:var(--muted);padding-top:8px">+ '+(list.length-50)+' more (export to see all)</div>' : '');
+}
+
+async function bulkCompleteExported(){
+  const list = filterForExport().filter(o => o.status === 'ready');
+  if (!list.length) { toast('No ready orders in filter', 'error'); return; }
+  if (!confirm('Mark ' + list.length + ' Ready orders as COMPLETED?\n\n✅ Stock will be deducted')) return;
+  const ids = list.map(o => o.id);
+  setLoading(true, 'Completing ' + ids.length + ' orders...');
+  try {
+    const r = await api('bulkComplete', { ids: ids });
+    if (r && r.orders){
+      r.orders.forEach(uo => {
+        const idx = state.orders.findIndex(o=>o.id===uo.id);
+        if (idx !== -1) state.orders[idx] = uo;
+      });
+      cacheSet('orders', state.orders);
+    }
+    renderAll(); renderExportPreview();
+    toast('✅ ' + (r.completed || 0) + ' orders completed');
+    // Background sync for stock
+    api('bootstrap').then(data=>{ applyBootstrap(data); populateAllSelects(); renderAll(); renderExportPreview(); }).catch(()=>{});
+  } catch(e) {
+    toast(e.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+function downloadExcel(list, filename){
+  if (!list.length){ toast('⚠️ No orders match','error'); return; }
+  // EXACT headers user requested
+  const data = list.map(o=>({
+    'Waybill Id': o.waybill_id||'',
+    'Order Number': o.order_number||'',
+    'Receiver Name': o.receiver_name||'',
+    'Delivery Address': o.delivery_address||'',
+    'Postal Code': o.postal_code||'',
+    'District Name': o.district||'',
+    'City': o.city||'',
+    'Receiver Phone': o.receiver_phone||'',
+    'COD': num(o.cod),
+    'Description': o.description||'',
+    'Actual Value': num(o.actual_value)
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Orders');
+  XLSX.writeFile(wb, filename);
+  toast('📥 Exported '+list.length+' orders');
+}
+
+function exportFiltered(){
+  const list = filterForExport();
+  const status = el('expStatus').value;
+  downloadExcel(list, 'MS-Glowing-'+status+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
+}
+
+function showScreen(name){
+  if (name==='admin' && !state.user) return;
+  state.currentScreen = name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const s = el('screen-'+name); if (s) s.classList.add('active');
+  if (name==='admin') el('headerTitle').textContent = state.user && state.user.role==='admin' ? 'Admin Panel' : 'Items & Stock';
+  else el('headerTitle').textContent = ({dashboard:SHOP, form:'Order Form', orders:'All Orders', detail:'Order Details', export:'Export'})[name] || SHOP;
+  const fab = el('fab');
+  fab.hidden = !(name==='dashboard' || name==='orders');
+  document.querySelectorAll('.nav button').forEach(b=>{
+    const ds = b.dataset.screen;
+    b.classList.toggle('active', ds===name || (name==='detail' && ds==='orders'));
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (name==='export') renderExportPreview();
+  if (name==='admin') renderAdmin();
+  if ((name==='dashboard' || name==='orders') && navigator.onLine && shouldRefresh()) loadAll(true);
+}
+
+(function boot(){
+  if (APPS_SCRIPT_URL.indexOf('PASTE_YOUR')!==-1){
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p style="margin-top:10px">Open index.html and paste your Apps Script URL.</p></div>';
+    return;
+  }
+  if (localStorage.getItem(LS.dark)==='1') document.documentElement.setAttribute('data-theme','dark');
+  updateThemeBtn();
+  state.queue = JSON.parse(localStorage.getItem(LS.queue)||'[]');
+  updateQueueBadge();
+  const saved = JSON.parse(localStorage.getItem(LS.session)||'null');
+  if (saved && saved.token){
+    state.token = saved.token;
+    state.user = {username:saved.username, role:saved.role, name:saved.name};
+    api('me').then(u=>{ state.user = u; initApp(); }).catch(err=>{
+      if (err.message==='AUTH_EXPIRED'){ clearSession(); showLogin(); }
+      else initApp();
+    });
+  } else {
+    showLogin();
+  }
+  window.addEventListener('online', ()=>{ toast('🌐 Online'); processQueue(); });
+  window.addEventListener('offline', ()=>{ toast('📴 Offline mode'); });
+  setInterval(()=>{
+    if (document.visibilityState==='visible' && state.token && !state.loading && navigator.onLine && state.currentScreen !== 'form' && state.currentScreen !== 'detail'){
+      loadAll(true);
+    }
+  }, AUTO_REFRESH_MS);
+  setInterval(updateSyncBadge, 10000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
