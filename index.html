@@ -38,6 +38,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .form-group{margin-bottom:12px}
 .form-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .form-label .req{color:var(--danger)}
+.auto-badge{display:inline-block;background:var(--success-light);color:var(--success);padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-left:5px;vertical-align:middle}
+.form-hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
 .form-input,.form-textarea,.form-select{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:15px;background:var(--input);color:var(--text);font-family:inherit}
 .form-input:focus,.form-textarea:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
 .form-input[readonly]{background:var(--soft);color:var(--muted)}
@@ -128,8 +130,44 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .low-stock-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px}
 .low-stock-badge{background:var(--danger-light);color:var(--danger);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
 .scan-modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
-.scan-modal .qr-reader{width:100%;max-width:360px;border-radius:12px;overflow:hidden;background:#000}
 .scan-modal h3{color:#fff;margin-bottom:16px;font-size:16px}
+.scan-modal .qr-reader{width:100%;max-width:360px;border-radius:12px;overflow:hidden;background:#000}
+
+/* ===== DESKTOP RESPONSIVE (>= 768px) ===== */
+@media (min-width: 768px){
+  body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
+  .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
+  .header h1{font-size:22px}
+  .header-subtitle{font-size:12px}
+  .screen{padding:0 24px;max-width:1280px;margin:0 auto}
+  .stats-grid{grid-template-columns:repeat(4,1fr);gap:14px}
+  .money-grid{grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{padding:20px;border-radius:16px;margin-bottom:16px}
+  .card-title{font-size:16px}
+  .stat-card{padding:18px}
+  .stat-num{font-size:24px}
+  .stat-label{font-size:12px}
+  .m-val{font-size:18px}
+  #ordersList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  #ordersList .order-card{margin-bottom:0}
+  #ordersList .empty-state{grid-column:1 / -1}
+  #loadMoreBtn{margin-top:14px}
+  .fab{display:none}
+  #exportPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .preview-order-item{border:1px solid var(--border);border-radius:8px;padding:10px;border-bottom:1px solid var(--border)}
+  #screen-form .card{max-width:800px;margin-left:auto;margin-right:auto}
+  .bottom-bar{position:fixed;left:0;top:0;bottom:0;right:auto;width:240px;max-width:240px;margin:0;box-shadow:4px 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:95}
+  .nav{flex:1;flex-direction:column;padding-top:20px;border-top:none;border-bottom:1px solid var(--border);overflow-y:auto}
+  .nav button{flex:0 0 auto;flex-direction:row;padding:14px 22px;font-size:14px;gap:12px;justify-content:flex-start;text-align:left;border-left:3px solid transparent;border-radius:0;transition:all .15s}
+  .nav button:hover{background:var(--soft)}
+  .nav button.active{background:var(--primary-light);border-left-color:var(--primary)}
+  .nav button .nav-icon{font-size:22px}
+  .credit-bar{padding:14px 18px;font-size:11px;text-align:center;letter-spacing:.1px}
+  .toast{bottom:40px}
+}
+@media (min-width: 1200px){
+  #ordersList{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 <body>
@@ -232,15 +270,27 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <select id="f_itemSelect" class="form-select" onchange="onItemSelect()"><option value="">-- Select item (optional) --</option></select>
     </div>
     <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2" placeholder="Type or select item above"></textarea></div>
-    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="f_quantity" class="form-input" type="number" inputmode="numeric" min="1" value="1" oninput="recalcActual()"></div>
+    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="f_quantity" class="form-input" type="number" inputmode="numeric" min="1" value="1"></div>
     <div class="form-group">
       <label class="form-label">Courier</label>
       <input id="f_courier" class="form-input" list="courierList" placeholder="e.g. Koombiyo">
       <datalist id="courierList"></datalist>
     </div>
-    <div class="form-group"><label class="form-label">Courier Charge (Rs.)</label><input id="f_courierCharge" class="form-input" type="number" inputmode="numeric" placeholder="0" oninput="recalcActual()"></div>
-    <div class="form-group"><label class="form-label">COD (Rs.)</label><input id="f_cod" class="form-input" type="number" inputmode="numeric" placeholder="0"></div>
-    <div class="form-group"><label class="form-label">Actual Value (Auto = Item Price × Qty + Courier)</label><input id="f_actualValue" class="form-input" type="number" inputmode="numeric" placeholder="0"></div>
+    <div class="form-group">
+      <label class="form-label">Courier Charge (Rs.)</label>
+      <input id="f_courierCharge" class="form-input" type="number" inputmode="numeric" placeholder="0">
+      <div class="form-hint">Delivery fee</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">COD (Rs.) <span class="auto-badge">AUTO</span></label>
+      <input id="f_cod" class="form-input" type="number" inputmode="numeric" placeholder="0">
+      <div class="form-hint">Item Price × Qty + Courier Charge (editable)</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Actual Product Value (if COD 0.00) <span class="auto-badge">AUTO</span></label>
+      <input id="f_actualValue" class="form-input" type="number" inputmode="numeric" placeholder="0">
+      <div class="form-hint">Item Price × Qty (used when COD is 0.00)</div>
+    </div>
     <div class="action-group">
       <button class="btn btn-primary" id="saveBtn" onclick="saveOrder()">💾 Save Order</button>
       <button class="btn btn-outline" onclick="cancelForm()">Cancel</button>
@@ -608,25 +658,35 @@ function populateAllSelects(){
   el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
 }
 
+// ============ AUTO-CALC (COD & ACTUAL VALUE) ============
+function recalcValues(){
+  const itemId = el('f_itemSelect').value;
+  const qty = Math.max(1, parseInt(el('f_quantity').value,10)||1);
+  const charge = parseFloat(el('f_courierCharge').value)||0;
+  const it = itemId ? state.items.find(i=>String(i.id)===String(itemId)) : null;
+  const itemTotal = it ? (num(it.price) * qty) : 0;
+  const codTotal = itemTotal + charge;
+  
+  if (itemTotal > 0 || charge > 0) {
+    el('f_cod').value = codTotal;
+  }
+  if (itemTotal > 0) {
+    el('f_actualValue').value = itemTotal;
+  }
+}
+
 function onItemSelect(){
   const id = el('f_itemSelect').value; if(!id) return;
   const it = state.items.find(i=>String(i.id)===String(id));
   if (it){
     el('f_description').value = it.name;
-    recalcActual();
+    recalcValues();
   }
 }
 
-function recalcActual(){
-  const itemId = el('f_itemSelect').value;
-  if (!itemId) return;
-  const it = state.items.find(i=>String(i.id)===String(itemId));
-  if (!it) return;
-  const qty = Math.max(1, parseInt(el('f_quantity').value,10)||1);
-  const charge = parseFloat(el('f_courierCharge').value)||0;
-  const total = (num(it.price) * qty) + charge;
-  el('f_actualValue').value = total;
-}
+// Bind live recalculation
+el('f_quantity').addEventListener('input', recalcValues);
+el('f_courierCharge').addEventListener('input', recalcValues);
 
 function onPhoneChange(){
   const p = normPhone(el('f_receiverPhone').value);
@@ -768,8 +828,7 @@ function openDetail(id){
   if (String(id).startsWith('temp-')){ toast('⏳ Waiting to sync...'); return; }
   const o = state.orders.find(x=>x.id===id); if(!o) return;
   const waBase = 'Hi '+o.receiver_name+', ';
-  const itemPrice = num(o.actual_value);
-  const confirmMsg = waBase+'We received your order '+o.order_number+': '+o.description+' x'+(o.quantity||1)+'. COD: Rs.'+num(o.cod)+' | Item Price: Rs.'+itemPrice+'. Thank you! - '+SHOP;
+  const confirmMsg = waBase+'We received your order '+o.order_number+': '+o.description+' x'+(o.quantity||1)+'. COD: Rs.'+num(o.cod)+' | Item Price: Rs.'+num(o.actual_value)+'. Thank you! - '+SHOP;
   const dispatchMsg = waBase+'Your order '+o.order_number+' has been dispatched via '+(o.courier||'courier')+'. Waybill: '+(o.waybill_id||'-')+'. COD: Rs.'+num(o.cod)+'. Thank you! - '+SHOP;
   const deliveredMsg = waBase+'Your order '+o.order_number+' has been delivered. Thank you for shopping with us! - '+SHOP;
 
@@ -815,7 +874,6 @@ function openDetail(id){
 }
 function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
 
-// ===== OPTIMISTIC UPDATES (FAST) =====
 async function updateStatus(id, status){
   if (String(id).startsWith('temp-')){ toast('Not synced yet'); return; }
   const o = state.orders.find(x=>x.id===id); if(!o) return;
@@ -830,9 +888,8 @@ async function updateStatus(id, status){
       const idx = state.orders.findIndex(x=>x.id===id);
       if (idx !== -1) state.orders[idx] = r.order;
       cacheSet('orders', state.orders);
-      // If completed/returned, stock changed - refresh items silently
       if (status==='completed' || status==='returned' || status==='pending'){
-        api('bootstrap').then(data=>{ applyBootstrap(data); populateAllSelects(); renderAll(); if(state.currentScreen==='export') renderExportPreview(); if(state.currentScreen==='admin') renderAdmin(); }).catch(()=>{});
+        api('bootstrap').then(d=>{ applyBootstrap(d); populateAllSelects(); renderAll(); if(state.currentScreen==='export') renderExportPreview(); if(state.currentScreen==='admin') renderAdmin(); }).catch(()=>{});
       }
     }
     renderAll();
@@ -958,7 +1015,6 @@ async function saveOrder(){
       if (r && r.order){
         state.orders.unshift(r.order);
         cacheSet('orders', state.orders);
-        // Update customers cache
         const phone = normPhone(data.receiver_phone);
         const existingCust = state.customers.find(c=>normPhone(c.phone)===phone);
         if (!existingCust) state.customers.unshift({phone:data.receiver_phone, name:data.receiver_name, address:data.delivery_address, district:data.district, city:data.city, updated_at:new Date().toISOString()});
@@ -1040,12 +1096,11 @@ async function addItem(){
   try {
     await api('createItem', {name:name, stock:stock, price:price, low_stock:low});
     ['newItemName','newItemStock','newItemPrice','newItemLow'].forEach(i=>el(i).value='');
-    // Update local state (no full reload)
     state.items.push({id:'temp-'+Date.now(), name, stock, price, low_stock:low});
     cacheSet('items', state.items);
     populateAllSelects(); renderAdmin();
     toast('✅ Item added');
-    loadAll(true); // background sync
+    loadAll(true);
   } catch(e){ toast(e.message,'error'); }
 }
 
@@ -1115,7 +1170,6 @@ async function runBackupNow(){
   finally{ setLoading(false); }
 }
 
-// ===== EXPORT (SIMPLIFIED) =====
 function filterForExport(){
   let list = state.orders.slice();
   const status = el('expStatus').value;
@@ -1169,7 +1223,6 @@ async function bulkCompleteExported(){
     }
     renderAll(); renderExportPreview();
     toast('✅ ' + (r.completed || 0) + ' orders completed');
-    // Background sync for stock
     api('bootstrap').then(data=>{ applyBootstrap(data); populateAllSelects(); renderAll(); renderExportPreview(); }).catch(()=>{});
   } catch(e) {
     toast(e.message, 'error');
@@ -1180,7 +1233,6 @@ async function bulkCompleteExported(){
 
 function downloadExcel(list, filename){
   if (!list.length){ toast('⚠️ No orders match','error'); return; }
-  // EXACT headers user requested
   const data = list.map(o=>({
     'Waybill Id': o.waybill_id||'',
     'Order Number': o.order_number||'',
