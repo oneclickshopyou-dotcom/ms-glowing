@@ -5,310 +5,237 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#2563eb">
 <title>Bag Store Orders</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root {
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
-  --primary-light: #eff6ff;
-  --success: #16a34a;
-  --success-light: #dcfce7;
-  --warning: #d97706;
-  --warning-light: #fef3c7;
-  --danger: #dc2626;
-  --danger-light: #fee2e2;
-  --gray-50: #f9fafb;
-  --gray-100: #f3f4f6;
-  --gray-200: #e5e7eb;
-  --gray-400: #9ca3af;
-  --gray-500: #6b7280;
-  --gray-600: #4b5563;
-  --gray-700: #374151;
-  --gray-800: #1f2937;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
-  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
-  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
-  --radius: 14px;
-  --radius-sm: 10px;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: var(--gray-100); color: var(--gray-800); font-size: 15px; line-height: 1.5;
-  padding-bottom: 128px; max-width: 520px; margin: 0 auto; min-height: 100vh;
-}
-.header {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-  color: white; padding: 16px 18px 20px; position: sticky; top: 0; z-index: 100;
-  box-shadow: var(--shadow-md); border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; margin-bottom: 16px;
-}
-.header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.header h1 { font-size: 19px; font-weight: 700; }
-.header-subtitle { font-size: 11px; opacity: 0.85; margin-top: 2px; }
-.header-btns { display: flex; gap: 6px; }
-.icon-btn {
-  background: rgba(255,255,255,0.2); border: none; color: white; width: 34px; height: 34px;
-  border-radius: 50%; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-}
-.icon-btn:active { transform: scale(0.9); }
-.screen { display: none; padding: 0 16px; animation: fadeIn 0.2s ease; }
-.screen.active { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-.card { background: white; border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
-.card-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-.stat-card { background: white; border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; }
-.stat-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-.stat-icon.pending { background: var(--warning-light); }
-.stat-icon.ready { background: var(--success-light); }
-.stat-icon.cod { background: var(--primary-light); }
-.stat-icon.done { background: #ede9fe; }
-.stat-num { font-size: 20px; font-weight: 700; }
-.stat-label { font-size: 11px; color: var(--gray-500); font-weight: 500; }
-.form-group { margin-bottom: 12px; }
-.form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--gray-700); margin-bottom: 5px; }
-.form-label .req { color: var(--danger); }
-.form-input, .form-textarea, .form-select {
-  width: 100%; padding: 11px 13px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
-  font-size: 15px; background: white; color: var(--gray-800); font-family: inherit;
-}
-.form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-.form-input[readonly] { background: var(--gray-50); color: var(--gray-500); }
-.btn {
-  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 13px;
-  border: none; border-radius: var(--radius-sm); font-size: 14.5px; font-weight: 600; cursor: pointer; font-family: inherit;
-}
-.btn:active { transform: scale(0.98); }
-.btn:disabled { opacity: 0.6; }
-.btn-primary { background: var(--primary); color: white; }
-.btn-success { background: var(--success); color: white; }
-.btn-danger { background: var(--danger); color: white; }
-.btn-purple { background: #7c3aed; color: white; }
-.btn-outline { background: white; color: var(--gray-700); border: 1.5px solid var(--gray-200); }
-.btn-row { display: flex; gap: 8px; }
-.btn-row .btn { flex: 1; }
-.order-card { background: white; border-radius: var(--radius); padding: 13px; margin-bottom: 9px; box-shadow: var(--shadow); cursor: pointer; display: flex; gap: 11px; align-items: center; }
-.order-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
-.order-info { flex: 1; min-width: 0; }
-.order-name { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.order-desc { font-size: 12.5px; color: var(--gray-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-.order-meta { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
-.order-right { text-align: right; flex-shrink: 0; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
-.badge-pending { background: var(--warning-light); color: var(--warning); }
-.badge-ready { background: var(--success-light); color: var(--success); }
-.badge-completed { background: #ede9fe; color: #6d28d9; }
-.order-cod { font-size: 12.5px; font-weight: 700; color: var(--primary); margin-top: 3px; }
-.search-box { position: relative; margin-bottom: 10px; }
-.search-box input { width: 100%; padding: 11px 13px 11px 38px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 14.5px; }
-.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--gray-400); }
-.filter-tabs { display: flex; gap: 6px; margin-bottom: 12px; background: var(--gray-200); padding: 4px; border-radius: var(--radius-sm); }
-.filter-tabs button { flex: 1; padding: 8px 4px; border: none; background: transparent; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--gray-600); cursor: pointer; }
-.filter-tabs button.active { background: white; color: var(--primary); box-shadow: var(--shadow-sm); }
-.detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.detail-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
-.detail-name { font-size: 17px; font-weight: 700; }
-.detail-order-num { font-size: 12px; color: var(--gray-500); }
-.detail-row { display: flex; padding: 9px 0; border-bottom: 1px solid var(--gray-100); font-size: 13.5px; }
-.detail-row:last-child { border-bottom: none; }
-.detail-label { color: var(--gray-500); min-width: 105px; flex-shrink: 0; }
-.detail-value { color: var(--gray-800); font-weight: 500; word-break: break-word; flex: 1; }
-.detail-value.copyable { color: var(--primary); cursor: pointer; }
-.action-group { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-.empty-state { text-align: center; padding: 40px 20px; color: var(--gray-400); }
-.empty-icon { font-size: 48px; margin-bottom: 10px; }
-
-/* Fixed Bottom Bar with Nav + Credit */
-.bottom-bar {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  max-width: 520px; margin: 0 auto; z-index: 90;
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
-}
-.nav {
-  background: white; display: flex; border-top: 1px solid var(--gray-200);
-}
-.nav button {
-  flex: 1; padding: 8px 2px; background: none; border: none; font-size: 10px; font-weight: 600;
-  color: var(--gray-400); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
-}
-.nav button .nav-icon { font-size: 19px; }
-.nav button.active { color: var(--primary); }
-.credit-bar {
-  background: #111827; color: #9ca3af; text-align: center; font-size: 11px;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  letter-spacing: 0.2px;
-}
-
-.fab { position: fixed; bottom: 118px; right: 18px; width: 54px; height: 54px; border-radius: 50%; background: var(--primary); color: white; border: none; font-size: 26px; box-shadow: var(--shadow-lg); cursor: pointer; z-index: 85; }
-.fab.hidden { display: none; }
-.toast { position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--gray-800); color: white; padding: 10px 18px; border-radius: 22px; font-size: 13px; opacity: 0; transition: all 0.3s; z-index: 1000; pointer-events: none; max-width: 85%; text-align: center; }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.toast.error { background: var(--danger); }
-.toast.success { background: var(--success); }
-.loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.8); display: none; align-items: center; justify-content: center; z-index: 999; }
-.loading-overlay.show { display: flex; }
-.spinner { width: 38px; height: 38px; border: 3px solid var(--gray-200); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.ready-item { padding: 9px 0; border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
-.ready-item:last-child { border-bottom: none; }
-.ready-name { font-weight: 600; }
-.ready-desc { font-size: 11.5px; color: var(--gray-600); }
-.ready-cod { color: var(--primary); font-weight: 700; }
-.summary-item { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--gray-200); font-size: 13.5px; }
-.summary-item:last-child { border-bottom: none; }
-.summary-qty { font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 9px; border-radius: 12px; font-size: 12px; }
-
-/* Login screen FIX: only visible when .active */
-#screen-login {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 88vh;
-  padding-top: 30px;
-}
-#screen-login.active { display: flex; }
-.login-card { max-width: 400px; margin: 0 auto; width: 100%; }
-
-.admin-tab-row { display: flex; gap: 6px; margin-bottom: 12px; }
-.admin-tab-row button { flex: 1; padding: 8px; border: 1px solid var(--gray-200); background: white; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-.admin-tab-row button.active { background: var(--primary); color: white; border-color: var(--primary); }
-.list-mini-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; gap: 6px; }
-.list-mini-item:last-child { border-bottom: none; }
-.preview-order-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--gray-100); font-size: 12.5px; gap: 8px; }
-.preview-order-item:last-child { border-bottom: none; }
+:root{--primary:#2563eb;--primary-dark:#1d4ed8;--primary-light:#eff6ff;--success:#16a34a;--success-light:#dcfce7;--warning:#d97706;--warning-light:#fef3c7;--danger:#dc2626;--danger-light:#fee2e2;--purple:#7c3aed;--purple-light:#ede9fe;--bg:#f3f4f6;--card:#fff;--text:#1f2937;--muted:#6b7280;--faint:#9ca3af;--border:#e5e7eb;--input:#fff;--soft:#f9fafb;--shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);--shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);--shadow-lg:0 10px 15px rgba(0,0,0,.1),0 4px 6px rgba(0,0,0,.05);--r:14px;--rs:10px;}
+[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--faint:#64748b;--border:#334155;--input:#0f172a;--soft:#0f172a;--primary-light:#1e3a8a;--success-light:#14532d;--warning-light:#78350f;--danger-light:#7f1d1d;--purple-light:#3b0764;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;padding-bottom:128px;max-width:520px;margin:0 auto;min-height:100vh;-webkit-font-smoothing:antialiased}
+.header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:16px 18px 18px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md);border-bottom-left-radius:20px;border-bottom-right-radius:20px;margin-bottom:16px}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.header h1{font-size:19px;font-weight:700}
+.header-subtitle{font-size:11px;opacity:.85;margin-top:2px}
+.header-btns{display:flex;gap:6px}
+.icon-btn{background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.icon-btn:active{transform:scale(.9)}
+.queue-badge{margin-top:4px;display:inline-block;background:rgba(255,255,255,.25);font-size:10.5px;padding:2px 8px;border-radius:10px}
+.screen{display:none;padding:0 16px}
+.screen.active{display:block}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-title{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.stat-icon.pending{background:var(--warning-light)}.stat-icon.ready{background:var(--success-light)}.stat-icon.dispatched{background:var(--primary-light)}.stat-icon.done{background:var(--purple-light)}
+.stat-num{font-size:20px;font-weight:700}
+.stat-label{font-size:11px;color:var(--muted);font-weight:500}
+.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-label{font-size:11px;color:var(--muted)}.m-val{font-size:16px;font-weight:700;margin-top:2px}
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.form-label .req{color:var(--danger)}
+.form-input,.form-textarea,.form-select{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:15px;background:var(--input);color:var(--text);font-family:inherit}
+.form-input:focus,.form-textarea:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.form-input[readonly]{background:var(--soft);color:var(--muted)}
+.form-textarea{resize:vertical;min-height:56px}
+.row-inline{display:flex;gap:6px;align-items:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-outline{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
+.btn-wa{background:#25D366;color:#fff}
+.btn-row{display:flex;gap:8px}.btn-row .btn{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:7px 13px;border-radius:16px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap}
+.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.order-card{background:var(--card);border-radius:var(--r);padding:13px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer;display:flex;gap:11px;align-items:center}
+.order-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.order-info{flex:1;min-width:0}
+.order-name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-desc{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.order-meta{font-size:11px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-right{text-align:right;flex-shrink:0}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.badge-pending{background:var(--warning-light);color:var(--warning)}
+.badge-ready{background:var(--success-light);color:var(--success)}
+.badge-dispatched{background:var(--primary-light);color:var(--primary-dark)}
+.badge-completed{background:var(--purple-light);color:var(--purple)}
+.badge-returned{background:var(--danger-light);color:var(--danger)}
+.badge-cancelled{background:var(--border);color:var(--muted)}
+.order-cod{font-size:12.5px;font-weight:700;color:var(--primary);margin-top:3px}
+.search-box{position:relative;margin-bottom:10px}
+.search-box input{width:100%;padding:11px 13px 11px 38px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14.5px;background:var(--input);color:var(--text)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--faint)}
+.date-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.date-row .form-input,.date-row .form-select{padding:9px 8px;font-size:12.5px}
+.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.detail-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.detail-name{font-size:17px;font-weight:700}
+.detail-order-num{font-size:12px;color:var(--muted)}
+.detail-row{display:flex;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.detail-row:last-child{border-bottom:none}
+.detail-label{color:var(--muted);min-width:105px;flex-shrink:0}
+.detail-value{color:var(--text);font-weight:500;word-break:break-word;flex:1}
+.detail-value.copyable{color:var(--primary);cursor:pointer}
+.action-group{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.empty-state{text-align:center;padding:36px 20px;color:var(--faint)}
+.empty-icon{font-size:44px;margin-bottom:8px}
+.ready-item{padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.ready-item:last-child{border-bottom:none}
+.ready-name{font-weight:600}
+.ready-desc{font-size:11.5px;color:var(--muted)}
+.ready-cod{color:var(--primary);font-weight:700}
+.summary-item{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13.5px}
+.summary-item:last-child{border-bottom:none}
+.summary-qty{font-weight:700;color:var(--primary);background:var(--primary-light);padding:2px 9px;border-radius:12px;font-size:12px}
+.list-mini-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;gap:6px;flex-wrap:wrap}
+.list-mini-item:last-child{border-bottom:none}
+.mini-sub{font-size:11px;color:var(--muted)}
+.mini-input{width:58px;padding:5px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--input);color:var(--text)}
+.mini-btn{padding:5px 9px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text);font-family:inherit}
+.mini-btn.primary{background:var(--primary);color:#fff}
+.mini-btn.danger{background:var(--danger);color:#fff}
+.preview-order-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;gap:8px}
+.preview-order-item:last-child{border-bottom:none}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:90;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.nav{background:var(--card);display:flex;border-top:1px solid var(--border)}
+.nav button{flex:1;padding:8px 2px;background:none;border:none;font-size:10px;font-weight:600;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit}
+.nav button .nav-icon{font-size:19px}
+.nav button.active{color:var(--primary)}
+.credit-bar{background:#111827;color:#9ca3af;text-align:center;font-size:11px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));letter-spacing:.2px}
+.fab{position:fixed;bottom:118px;right:18px;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:26px;box-shadow:var(--shadow-lg);cursor:pointer;z-index:85}
+.toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;transition:all .3s;z-index:1000;pointer-events:none;max-width:85%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--danger)}
+.toast.success{background:var(--success)}
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:999;font-size:13px;color:var(--muted)}
+[data-theme="dark"] .loading-overlay{background:rgba(15,23,42,.75)}
+.loading-overlay.show{display:flex}
+.spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#screen-login{display:none;flex-direction:column;justify-content:center;min-height:88vh;padding-top:30px}
+#screen-login.active{display:flex}
+.login-card{max-width:400px;margin:0 auto;width:100%}
+.low-stock-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px}
+.low-stock-badge{background:var(--danger-light);color:var(--danger);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
 </style>
 </head>
 <body>
 
-<div class="header" id="mainHeader" style="display:none;">
+<div class="header" id="mainHeader" hidden>
   <div class="header-top">
     <div>
       <h1 id="headerTitle">Bag Store</h1>
-      <div class="header-subtitle" id="headerSubtitle">Order Management</div>
+      <div class="header-subtitle" id="headerSubtitle"></div>
+      <div class="queue-badge" id="queueBadge" hidden>⏳ <span id="queueCount">0</span> offline changes</div>
     </div>
     <div class="header-btns">
-      <button class="icon-btn" onclick="refreshData()" title="Refresh">↻</button>
-      <button class="icon-btn" onclick="logout()" title="Logout">🚪</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="icon-btn" onclick="refreshData()">↻</button>
+      <button class="icon-btn" onclick="logout()">🚪</button>
     </div>
   </div>
 </div>
 
-<!-- LOGIN -->
 <div id="screen-login" class="screen active">
   <div class="card login-card">
-    <div style="text-align:center; margin-bottom:16px;">
-      <div style="font-size:36px;">📦</div>
-      <h2 style="font-size:19px; margin-top:6px;">Bag Store Orders</h2>
-      <p style="font-size:12px; color:var(--gray-500);">Login to continue</p>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:36px">📦</div>
+      <h2 style="font-size:19px;margin-top:6px">Bag Store Orders</h2>
+      <p style="font-size:12px;color:var(--muted)">Login to continue</p>
     </div>
-    <div class="form-group">
-      <label class="form-label">Username</label>
-      <input id="loginUser" class="form-input" placeholder="admin or user">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Password</label>
-      <input id="loginPass" class="form-input" type="password" placeholder="Password">
-    </div>
+    <div class="form-group"><label class="form-label">Username</label><input id="loginUser" class="form-input" placeholder="admin or user" autocomplete="username"></div>
+    <div class="form-group"><label class="form-label">Password</label><input id="loginPass" class="form-input" type="password" placeholder="Password" autocomplete="current-password"></div>
     <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
-    <p style="font-size:11px; color:var(--gray-400); margin-top:12px; text-align:center;">
-      Default Admin: <b>admin / admin123</b><br>
-      Default User: <b>user / user123</b>
-    </p>
+    <p style="font-size:11px;color:var(--faint);margin-top:12px;text-align:center">Default Admin: <b>admin / admin123</b><br>Default User: <b>user / user123</b></p>
   </div>
 </div>
 
-<!-- DASHBOARD -->
 <div id="screen-dashboard" class="screen">
   <div class="stats-grid">
     <div class="stat-card"><div class="stat-icon pending">⏳</div><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending</div></div>
     <div class="stat-card"><div class="stat-icon ready">✅</div><div class="stat-num" id="statReady">0</div><div class="stat-label">Ready</div></div>
+    <div class="stat-card"><div class="stat-icon dispatched">🚚</div><div class="stat-num" id="statDispatched">0</div><div class="stat-label">Dispatched</div></div>
     <div class="stat-card"><div class="stat-icon done">📦</div><div class="stat-num" id="statCompleted">0</div><div class="stat-label">Completed</div></div>
-    <div class="stat-card"><div class="stat-icon cod">💰</div><div class="stat-num" id="statCod">Rs 0</div><div class="stat-label">Ready COD</div></div>
   </div>
-
   <div class="card">
-    <div class="card-title">📦 Active Items Summary (Pending & Ready)</div>
+    <div class="card-title">💰 Money (Completed)</div>
+    <div class="money-grid">
+      <div><div class="m-label">Today COD</div><div class="m-val" id="mToday">Rs 0</div></div>
+      <div><div class="m-label">Total COD</div><div class="m-val" id="mCod">Rs 0</div></div>
+      <div><div class="m-label">Courier Charges</div><div class="m-val" id="mCharge">Rs 0</div></div>
+      <div><div class="m-label">Net (COD - Charge)</div><div class="m-val" id="mNet" style="color:var(--success)">Rs 0</div></div>
+    </div>
+  </div>
+  <div class="card" id="lowStockCard" hidden>
+    <div class="card-title">⚠️ Low Stock Alerts</div>
+    <div id="lowStockList"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📦 Active Items (Pending / Ready / Dispatched)</div>
     <div id="itemSummaryList"></div>
   </div>
-
   <div class="card">
     <div class="card-title">🚚 Ready to Dispatch</div>
     <div id="readyList"></div>
   </div>
 </div>
 
-<!-- FORM -->
 <div id="screen-form" class="screen">
   <div class="card">
     <div class="card-title" id="formTitle">➕ Add New Order</div>
-    <div class="form-group">
-      <label class="form-label">Order Number (auto)</label>
-      <input id="f_orderNumber" class="form-input" readonly placeholder="Enter phone first">
-    </div>
+    <div class="form-group"><label class="form-label">Order Number (auto)</label><input id="f_orderNumber" class="form-input" readonly placeholder="Enter phone first"></div>
     <div class="form-group">
       <label class="form-label">Waybill ID</label>
-      <input id="f_waybillId" class="form-input" placeholder="e.g. WB1001">
+      <div class="row-inline">
+        <input id="f_waybillId" class="form-input" placeholder="e.g. WB1001" style="flex:1">
+        <span id="wbTools" class="row-inline">
+          <select id="f_rangeSelect" class="form-select" style="max-width:130px;padding:9px"></select>
+          <button type="button" class="mini-btn primary" style="white-space:nowrap" onclick="nextWaybill()">Next</button>
+        </span>
+      </div>
     </div>
+    <div class="form-group"><label class="form-label">Receiver Name <span class="req">*</span></label><input id="f_receiverName" class="form-input"></div>
     <div class="form-group">
-      <label class="form-label">Receiver Name *</label>
-      <input id="f_receiverName" class="form-input">
+      <label class="form-label">Receiver Phone <span class="req">*</span></label>
+      <input id="f_receiverPhone" class="form-input" type="tel" list="customerPhones" onchange="onPhoneChange()">
+      <datalist id="customerPhones"></datalist>
     </div>
-    <div class="form-group">
-      <label class="form-label">Receiver Phone *</label>
-      <input id="f_receiverPhone" class="form-input" type="tel">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Delivery Address</label>
-      <textarea id="f_deliveryAddress" class="form-textarea" rows="2"></textarea>
-    </div>
+    <div class="form-group"><label class="form-label">Delivery Address</label><textarea id="f_deliveryAddress" class="form-textarea" rows="2"></textarea></div>
     <div class="form-group">
       <label class="form-label">District</label>
-      <input id="f_district" class="form-input" list="districtList" placeholder="Select or type district">
+      <input id="f_district" class="form-input" list="districtList" placeholder="Select or type">
       <datalist id="districtList">
-        <option value="Colombo">
-        <option value="Gampaha">
-        <option value="Kalutara">
-        <option value="Kandy">
-        <option value="Matale">
-        <option value="Nuwara Eliya">
-        <option value="Galle">
-        <option value="Matara">
-        <option value="Hambantota">
-        <option value="Jaffna">
-        <option value="Kilinochchi">
-        <option value="Mannar">
-        <option value="Mullaitivu">
-        <option value="Vavuniya">
-        <option value="Batticaloa">
-        <option value="Ampara">
-        <option value="Trincomalee">
-        <option value="Kurunegala">
-        <option value="Puttalam">
-        <option value="Anuradhapura">
-        <option value="Polonnaruwa">
-        <option value="Badulla">
-        <option value="Monaragala">
-        <option value="Ratnapura">
-        <option value="Kegalle">
+        <option value="Colombo"><option value="Gampaha"><option value="Kalutara"><option value="Kandy"><option value="Matale">
+        <option value="Nuwara Eliya"><option value="Galle"><option value="Matara"><option value="Hambantota"><option value="Jaffna">
+        <option value="Kilinochchi"><option value="Mannar"><option value="Mullaitivu"><option value="Vavuniya"><option value="Batticaloa">
+        <option value="Ampara"><option value="Trincomalee"><option value="Kurunegala"><option value="Puttalam"><option value="Anuradhapura">
+        <option value="Polonnaruwa"><option value="Badulla"><option value="Monaragala"><option value="Ratnapura"><option value="Kegalle">
       </datalist>
     </div>
     <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
     <div class="form-group">
       <label class="form-label">Item (from Stock List)</label>
-      <select id="f_itemSelect" class="form-select" onchange="applyQuickItem()">
-        <option value="">-- Choose item --</option>
-      </select>
+      <select id="f_itemSelect" class="form-select" onchange="onItemSelect()"><option value="">-- Select item (optional) --</option></select>
     </div>
+    <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2" placeholder="Type or select item above"></textarea></div>
+    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="f_quantity" class="form-input" type="number" inputmode="numeric" min="1" value="1"></div>
     <div class="form-group">
-      <label class="form-label">Description *</label>
-      <textarea id="f_description" class="form-textarea" rows="2" placeholder="Type or choose item above"></textarea>
+      <label class="form-label">Courier</label>
+      <input id="f_courier" class="form-input" list="courierList" placeholder="e.g. Koombiyo">
+      <datalist id="courierList"></datalist>
     </div>
-    <div class="form-group">
-      <label class="form-label">Quantity *</label>
-      <input id="f_quantity" class="form-input" type="number" inputmode="numeric" min="1" value="1">
-    </div>
-    <div class="form-group"><label class="form-label">COD (Rs.)</label><input id="f_cod" class="form-input" type="number" inputmode="numeric"></div>
-    <div class="form-group"><label class="form-label">Actual Value (Rs.)</label><input id="f_actualValue" class="form-input" type="number" inputmode="numeric"></div>
+    <div class="form-group"><label class="form-label">Courier Charge (Rs.)</label><input id="f_courierCharge" class="form-input" type="number" inputmode="numeric" placeholder="0"></div>
+    <div class="form-group"><label class="form-label">COD (Rs.)</label><input id="f_cod" class="form-input" type="number" inputmode="numeric" placeholder="0"></div>
+    <div class="form-group"><label class="form-label">Actual Value (Rs.)</label><input id="f_actualValue" class="form-input" type="number" inputmode="numeric" placeholder="0"></div>
     <div class="action-group">
       <button class="btn btn-primary" id="saveBtn" onclick="saveOrder()">💾 Save Order</button>
       <button class="btn btn-outline" onclick="cancelForm()">Cancel</button>
@@ -316,80 +243,104 @@ body {
   </div>
 </div>
 
-<!-- ORDERS -->
 <div id="screen-orders" class="screen">
-  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search name, phone, waybill, item..." oninput="renderOrders()"></div>
-  <div class="filter-tabs">
-    <button class="active" data-filter="all" onclick="setFilter('all', this)">All</button>
-    <button data-filter="pending" onclick="setFilter('pending', this)">Pending</button>
-    <button data-filter="ready" onclick="setFilter('ready', this)">Ready</button>
-    <button data-filter="completed" onclick="setFilter('completed', this)">Done</button>
+  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search name, phone, waybill, item..." oninput="onSearch()"></div>
+  <div class="chips" id="statusChips">
+    <button class="chip active" data-f="all" onclick="setFilter('all',this)">All</button>
+    <button class="chip" data-f="pending" onclick="setFilter('pending',this)">Pending</button>
+    <button class="chip" data-f="ready" onclick="setFilter('ready',this)">Ready</button>
+    <button class="chip" data-f="dispatched" onclick="setFilter('dispatched',this)">Dispatched</button>
+    <button class="chip" data-f="completed" onclick="setFilter('completed',this)">Completed</button>
+    <button class="chip" data-f="returned" onclick="setFilter('returned',this)">Returned</button>
+    <button class="chip" data-f="cancelled" onclick="setFilter('cancelled',this)">Cancelled</button>
+  </div>
+  <div class="chips">
+    <button class="chip" onclick="setQuickDate('all',this)">All Dates</button>
+    <button class="chip" onclick="setQuickDate('today',this)">Today</button>
+    <button class="chip" onclick="setQuickDate('7d',this)">7 Days</button>
+    <button class="chip" onclick="setQuickDate('month',this)">This Month</button>
+  </div>
+  <div class="date-row">
+    <input id="dateFrom" class="form-input" type="date" onchange="onDateChange()">
+    <input id="dateTo" class="form-input" type="date" onchange="onDateChange()">
+    <select id="sortSel" class="form-select" onchange="onDateChange()">
+      <option value="desc">Newest</option>
+      <option value="asc">Oldest</option>
+    </select>
   </div>
   <div id="ordersList"></div>
+  <button class="btn btn-outline" id="loadMoreBtn" hidden onclick="loadMore()">Load more</button>
 </div>
 
-<!-- DETAIL -->
 <div id="screen-detail" class="screen"><div id="detailContent"></div></div>
 
-<!-- EXPORT -->
 <div id="screen-export" class="screen">
   <div class="card">
-    <div class="card-title">📊 Export by Date / Waybill Range</div>
+    <div class="card-title">📊 Export by Date / Waybill / Courier</div>
     <div class="form-group"><label class="form-label">Date From</label><input id="expDateFrom" class="form-input" type="date" onchange="renderExportPreview()"></div>
     <div class="form-group"><label class="form-label">Date To</label><input id="expDateTo" class="form-input" type="date" onchange="renderExportPreview()"></div>
     <div class="form-group"><label class="form-label">Waybill From</label><input id="expWbFrom" class="form-input" placeholder="e.g. WB1001" oninput="renderExportPreview()"></div>
     <div class="form-group"><label class="form-label">Waybill To</label><input id="expWbTo" class="form-input" placeholder="e.g. WB1050" oninput="renderExportPreview()"></div>
-    <div class="form-group">
-      <label class="form-label">Saved Waybill Range</label>
-      <select id="expRangeSelect" class="form-select" onchange="applyExportRange(); renderExportPreview()"><option value="">-- Select range --</option></select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Status</label>
+    <div class="form-group"><label class="form-label">Saved Waybill Range</label><select id="expRangeSelect" class="form-select" onchange="applyExportRange();renderExportPreview()"><option value="">-- Select range --</option></select></div>
+    <div class="form-group"><label class="form-label">Status</label>
       <select id="expStatus" class="form-select" onchange="renderExportPreview()">
-        <option value="all">All</option>
-        <option value="pending">Pending</option>
-        <option value="ready">Ready</option>
-        <option value="completed">Completed</option>
+        <option value="all">All</option><option value="pending">Pending</option><option value="ready">Ready</option>
+        <option value="dispatched">Dispatched</option><option value="completed">Completed</option>
+        <option value="returned">Returned</option><option value="cancelled">Cancelled</option>
       </select>
     </div>
-    <div class="form-group">
-      <label class="form-label">Sort by Date</label>
+    <div class="form-group"><label class="form-label">Courier</label><select id="expCourier" class="form-select" onchange="renderExportPreview()"><option value="all">All Couriers</option></select></div>
+    <div class="form-group"><label class="form-label">Sort by Date</label>
       <select id="expSort" class="form-select" onchange="renderExportPreview()">
-        <option value="desc">Newest First</option>
-        <option value="asc">Oldest First</option>
+        <option value="desc">Newest First</option><option value="asc">Oldest First</option>
       </select>
     </div>
     <button class="btn btn-primary" onclick="exportFiltered()">📥 Export Filtered Excel</button>
-    <button class="btn btn-outline" style="margin-top:8px;" onclick="exportAll()">Export All</button>
+    <button class="btn btn-outline" style="margin-top:8px" onclick="exportAll()">Export All</button>
   </div>
 
   <div class="card">
-    <div class="card-title">👁 Export Preview (<span id="previewCount">0</span>)</div>
+    <div class="card-title">👁 Preview (<span id="previewCount">0</span>)</div>
     <div id="exportPreview"></div>
+  </div>
+
+  <div class="card" id="bulkCompleteCard" hidden>
+    <div class="card-title">✅ After Export — Complete Orders</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">
+      Courier එකට දුන්නට පස්සේ, මේ ready orders ඔක්කොම එක click එකෙන් completed කරන්න. Stock auto අඩු වෙනවා.
+    </p>
+    <div id="bulkReadyInfo" style="font-size:13px;margin-bottom:10px;padding:10px;background:var(--soft);border-radius:8px"></div>
+    <button class="btn btn-purple" id="bulkCompleteBtn" onclick="bulkCompleteExported()">📦 Complete Ready Orders</button>
   </div>
 </div>
 
-<!-- ADMIN / STOCK -->
 <div id="screen-admin" class="screen">
-  <div class="admin-tab-row">
-    <button class="active" id="atab-items" onclick="switchAdminTab('items')">📦 Items / Stock</button>
-    <button id="atab-ranges" onclick="switchAdminTab('ranges')">🚚 Waybill</button>
-    <button id="atab-users" onclick="switchAdminTab('users')">👥 Users</button>
+  <div class="card" id="backupCard" hidden>
+    <div class="card-title">🛡 System</div>
+    <button class="btn btn-outline" onclick="runBackupNow()">💾 Run Google Drive Backup Now</button>
   </div>
-
-  <!-- Items & Stock -->
+  <div class="chips">
+    <button class="chip active" id="atab-items" onclick="switchAdminTab('items')">📦 Items</button>
+    <button class="chip" id="atab-ranges" onclick="switchAdminTab('ranges')">🚚 Waybill</button>
+    <button class="chip" id="atab-couriers" onclick="switchAdminTab('couriers')">🚛 Couriers</button>
+    <button class="chip" id="atab-users" onclick="switchAdminTab('users')">👥 Users</button>
+    <button class="chip" id="atab-customers" onclick="switchAdminTab('customers')">👤 Customers</button>
+    <button class="chip" id="atab-logs" onclick="switchAdminTab('logs')">📜 Logs</button>
+  </div>
   <div id="admin-items">
     <div class="card">
       <div class="card-title">Add New Item & Stock</div>
       <div class="form-group"><input id="newItemName" class="form-input" placeholder="Item name (e.g. Ladies Handbag)"></div>
-      <div class="form-group"><input id="newItemStock" class="form-input" type="number" placeholder="Initial stock (e.g. 10)"></div>
+      <div class="row-inline" style="margin-bottom:12px">
+        <input id="newItemStock" class="form-input" type="number" placeholder="Stock" style="flex:1">
+        <input id="newItemPrice" class="form-input" type="number" placeholder="Price" style="flex:1">
+        <input id="newItemLow" class="form-input" type="number" placeholder="Low alert" style="flex:1">
+      </div>
       <button class="btn btn-primary" onclick="addItem()">➕ Add Item</button>
     </div>
     <div class="card"><div class="card-title">Items & Stock List</div><div id="adminItemsList"></div></div>
   </div>
-
-  <!-- Waybill Ranges -->
-  <div id="admin-ranges" style="display:none;">
+  <div id="admin-ranges" hidden>
     <div class="card">
       <div class="card-title">Add Waybill Range</div>
       <div class="form-group"><input id="newRangeLabel" class="form-input" placeholder="Label (e.g. Dec Batch)"></div>
@@ -399,28 +350,39 @@ body {
     </div>
     <div class="card"><div class="card-title">Saved Ranges</div><div id="adminRangesList"></div></div>
   </div>
-
-  <!-- Users -->
-  <div id="admin-users" style="display:none;">
+  <div id="admin-couriers" hidden>
+    <div class="card">
+      <div class="card-title">Add Courier</div>
+      <div class="form-group"><input id="newCourierName" class="form-input" placeholder="Courier name (e.g. Koombiyo)"></div>
+      <div class="form-group"><input id="newCourierPhone" class="form-input" placeholder="Phone (optional)"></div>
+      <button class="btn btn-primary" onclick="addCourier()">➕ Add Courier</button>
+    </div>
+    <div class="card"><div class="card-title">Couriers List</div><div id="adminCouriersList"></div></div>
+  </div>
+  <div id="admin-users" hidden>
     <div class="card">
       <div class="card-title">Add User</div>
       <div class="form-group"><input id="newUserName" class="form-input" placeholder="Username"></div>
       <div class="form-group"><input id="newUserPass" class="form-input" placeholder="Password"></div>
       <div class="form-group"><input id="newUserFull" class="form-input" placeholder="Full Name"></div>
-      <div class="form-group">
-        <select id="newUserRole" class="form-select">
-          <option value="user">User</option>
-          <option value="admin">Admin</option>
-        </select>
-      </div>
+      <div class="form-group"><select id="newUserRole" class="form-select"><option value="user">User</option><option value="admin">Admin</option></select></div>
       <button class="btn btn-primary" onclick="addUser()">➕ Add User</button>
     </div>
     <div class="card"><div class="card-title">Users List</div><div id="adminUsersList"></div></div>
   </div>
+  <div id="admin-customers" hidden>
+    <div class="card">
+      <div class="card-title">Customers (auto-collected from orders)</div>
+      <div class="search-box"><span class="search-icon">🔍</span><input id="custSearch" placeholder="Search phone / name..." oninput="renderCustomers()"></div>
+      <div id="custList"></div>
+    </div>
+  </div>
+  <div id="admin-logs" hidden>
+    <div class="card"><div class="card-title">Activity Logs (last 100)</div><div id="logList"></div></div>
+  </div>
 </div>
 
-<!-- FIXED BOTTOM BAR WITH CREDIT BELOW NAV -->
-<div class="bottom-bar" id="bottomBar" style="display:none;">
+<div class="bottom-bar" id="bottomBar" hidden>
   <div class="nav">
     <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Home</button>
     <button data-screen="form" onclick="startAdd()"><span class="nav-icon">➕</span>Add</button>
@@ -431,543 +393,730 @@ body {
   <div class="credit-bar">Develop by Prabhath Sudarsha - 071 3422529</div>
 </div>
 
-<button class="fab hidden" id="fab" onclick="startAdd()">+</button>
+<button class="fab" id="fab" hidden onclick="startAdd()">+</button>
 <div class="toast" id="toast"></div>
-<div class="loading-overlay" id="loading"><div class="spinner"></div></div>
+<div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingText">Loading...</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-// ========== CONFIGURATION ==========
+// ================= CONFIG =================
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2c3CXrcYausqBSh14dyIScY1KiBpsuVzcF22y-HcxOZP3YitCwea-E5ZVS7ceoIUU/exec';
-// ====================================
+// ==========================================
+const LS = { session:'bs_session', dark:'bs_dark', queue:'bs_queue' };
+const PAGE = 40;
 
-let orders = [];
-let items = [];
-let users = [];
-let ranges = [];
-let currentUser = null;
-let currentFilter = 'all';
-let editingId = null;
-let isLoading = false;
+const state = {
+  token:null, user:null,
+  orders:[], items:[], ranges:[], couriers:[], customers:[], users:[], logs:[],
+  filter:'all', search:'', dateFrom:'', dateTo:'', sort:'desc', shown:PAGE,
+  editingId:null, loading:false, queue:[]
+};
+let processingQueue = false;
 
-async function api(action, params = {}) {
-  const res = await fetch(APPS_SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action, ...params }),
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    redirect: 'follow'
-  });
+const el = id => document.getElementById(id);
+const num = n => Number(n)||0;
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmtRs = n => 'Rs ' + num(n).toLocaleString('en-US');
+const fmtDate = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); };
+const fmtDateTime = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
+const initials = n => { if(!n) return '?'; const p=String(n).trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); };
+const normPhone = p => String(p||'').replace(/\D/g,'').slice(-9);
+function waNumber(p){ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d='94'+d.slice(1); else if(d.startsWith('94')){} else if(d.length===9) d='94'+d; else if(d.length>9) d='94'+d.slice(-9); return d; }
+function waLink(phone, text){ return 'https://wa.me/'+waNumber(phone)+'?text='+encodeURIComponent(text||''); }
+function genOrderNum(phone){ const last4=(String(phone||'0000').replace(/\D/g,'').slice(-4)||'0000').padStart(4,'0'); const n=new Date(); const dd=String(n.getDate()).padStart(2,'0'), mm=String(n.getMonth()+1).padStart(2,'0'), yy=String(n.getFullYear()).slice(-2); return last4+'-'+dd+mm+yy+'-'+Math.floor(Math.random()*9000+1000); }
+
+function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2400); }
+function setLoading(show, text){ state.loading=!!show; el('loading').classList.toggle('show', !!show); if(text) el('loadingText').textContent=text; }
+function cacheSet(k,v){ try{ localStorage.setItem('bs_cache_'+k, JSON.stringify(v)); }catch(e){} }
+function cacheGet(k){ try{ return JSON.parse(localStorage.getItem('bs_cache_'+k)||'null'); }catch(e){ return null; } }
+
+async function api(action, params){
+  if (!navigator.onLine && action!=='login') throw new Error('OFFLINE');
+  let res;
+  try {
+    res = await fetch(APPS_SCRIPT_URL, {
+      method:'POST',
+      body: JSON.stringify(Object.assign({action:action, token:state.token}, params||{})),
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      redirect:'follow'
+    });
+  } catch(e){ throw new Error('OFFLINE'); }
+  const text = await res.text();
   let json;
-  try { json = await res.json(); } catch(e) { throw new Error('Server error'); }
-  if (!json.ok) throw new Error(json.error || 'Error');
+  try{ json = JSON.parse(text); } catch(e){ throw new Error('Invalid server response'); }
+  if (!json.ok){
+    if (json.error==='AUTH_EXPIRED'){ handleAuthExpired(); }
+    throw new Error(json.error||'Error');
+  }
   return json.data;
 }
 
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function toast(msg, type='success') { const el=document.getElementById('toast'); el.textContent=msg; el.className=`toast show ${type}`; clearTimeout(el._t); el._t=setTimeout(()=>el.className='toast',2400); }
-function setLoading(s) { isLoading=s; document.getElementById('loading').classList.toggle('show', s); }
-function formatRs(n) { return 'Rs ' + (Number(n)||0).toLocaleString('en-US'); }
-function formatDate(iso) { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
-function initials(n) { if(!n) return '?'; const p=n.trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
-function generateOrderNumber(phone) { const last4=(phone||'0000').replace(/\D/g,'').slice(-4).padStart(4,'0'); const now=new Date(); const dd=String(now.getDate()).padStart(2,'0'), mm=String(now.getMonth()+1).padStart(2,'0'), yy=String(now.getFullYear()).slice(-2); const rand=Math.floor(Math.random()*9000+1000); return `${last4}-${dd}${mm}${yy}-${rand}`; }
+function handleAuthExpired(){ clearSession(); toast('Session expired — login again','error'); showLogin(); }
+function clearSession(){ localStorage.removeItem(LS.session); state.token=null; state.user=null; }
+function showLogin(){ el('screen-login').classList.add('active'); el('mainHeader').hidden=true; el('bottomBar').hidden=true; document.querySelectorAll('.screen').forEach(s=>{ if(s.id!=='screen-login') s.classList.remove('active'); }); }
 
-// ===== LOGIN =====
-async function doLogin() {
-  const u = document.getElementById('loginUser').value.trim();
-  const p = document.getElementById('loginPass').value.trim();
-  if (!u || !p) { toast('Enter username & password', 'error'); return; }
-  setLoading(true);
+function toggleTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  if (dark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem(LS.dark,'0'); }
+  else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem(LS.dark,'1'); }
+  updateThemeBtn();
+}
+function updateThemeBtn(){ el('themeBtn').textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; }
+
+function saveQueue(){ localStorage.setItem(LS.queue, JSON.stringify(state.queue)); updateQueueBadge(); }
+function enqueue(action, params){ state.queue.push({action:action, params:params, ts:Date.now()}); saveQueue(); }
+function updateQueueBadge(){ const b=el('queueBadge'); if(!b) return; b.hidden = !state.queue.length; el('queueCount').textContent = state.queue.length; }
+async function processQueue(){
+  if (processingQueue || !state.queue.length || !navigator.onLine || !state.token) return;
+  processingQueue = true;
+  setLoading(true,'Syncing offline changes...');
+  let remaining = [];
+  for (let i=0;i<state.queue.length;i++){
+    const q = state.queue[i];
+    try { await api(q.action, q.params); }
+    catch(e){
+      if (e.message==='OFFLINE'){ remaining = state.queue.slice(i); break; }
+      console.error('Queue drop', q, e);
+    }
+  }
+  state.queue = remaining; saveQueue();
+  processingQueue = false; setLoading(false);
+  if (!remaining.length){
+    toast('✅ Offline changes synced');
+    try { await loadReferenceData(); await loadOrders(true); } catch(e){}
+  }
+}
+
+async function doLogin(){
+  const u = el('loginUser').value.trim(), p = el('loginPass').value.trim();
+  if (!u || !p){ toast('Enter username & password','error'); return; }
+  setLoading(true,'Logging in...');
   try {
-    const user = await api('login', { username: u, password: p });
-    currentUser = user;
-    localStorage.setItem('bs_user', JSON.stringify(user));
-    initApp();
-  } catch(e) { toast('❌ ' + e.message, 'error'); }
+    const user = await api('login', {username:u, password:p});
+    state.token = user.token; state.user = {username:user.username, role:user.role, name:user.name};
+    localStorage.setItem(LS.session, JSON.stringify(state.user));
+    await initApp();
+  } catch(e){ toast('❌ '+e.message,'error'); }
   finally { setLoading(false); }
 }
+function logout(){ if(!confirm('Logout?')) return; clearSession(); location.reload(); }
 
-function logout() {
-  if (!confirm('Logout?')) return;
-  localStorage.removeItem('bs_user');
-  currentUser = null;
-  location.reload();
-}
+async function initApp(){
+  el('screen-login').classList.remove('active');
+  el('mainHeader').hidden = false;
+  el('bottomBar').hidden = false;
+  const admin = state.user.role==='admin';
+  el('headerSubtitle').textContent = state.user.name + ' (' + state.user.role + ')';
+  el('navAdminBtn').innerHTML = '<span class="nav-icon">'+(admin?'⚙️':'📦')+'</span>'+(admin?'Admin':'Stock');
+  ['ranges','couriers','users','customers','logs'].forEach(t=>{ el('atab-'+t).style.display = admin?'':'none'; });
+  el('backupCard').hidden = !admin;
 
-async function initApp() {
-  // Hide login strictly
-  document.getElementById('screen-login').classList.remove('active');
-  document.getElementById('mainHeader').style.display = 'block';
-  document.getElementById('bottomBar').style.display = 'block';
-
-  const isAdmin = currentUser.role === 'admin';
-  document.getElementById('atab-ranges').style.display = isAdmin ? '' : 'none';
-  document.getElementById('atab-users').style.display = isAdmin ? '' : 'none';
-  document.getElementById('navAdminBtn').innerHTML =
-    `<span class="nav-icon">${isAdmin ? '⚙️' : '📦'}</span>${isAdmin ? 'Admin' : 'Stock'}`;
-
-  document.getElementById('headerSubtitle').textContent = `${currentUser.name} (${currentUser.role})`;
-  await loadReferenceData();
-  await loadOrders();
+  state.orders = cacheGet('orders')||[];
+  state.items = cacheGet('items')||[];
+  state.ranges = cacheGet('ranges')||[];
+  state.couriers = cacheGet('couriers')||[];
+  state.customers = cacheGet('customers')||[];
+  populateAllSelects();
+  renderAll();
   showScreen('dashboard');
+
+  if (navigator.onLine){
+    await processQueue();
+    try { await loadReferenceData(); await loadOrders(true); } catch(e){}
+  }
 }
 
-async function loadReferenceData() {
+async function loadReferenceData(){
   try {
-    items = await api('listItems') || [];
-    ranges = await api('listRanges') || [];
-    if (currentUser && currentUser.role === 'admin') users = await api('listUsers') || [];
-    populateItemSelect();
-    populateRangeSelect();
+    const [items, ranges, couriers, customers] = await Promise.all([
+      api('listItems'), api('listRanges'), api('listCouriers'), api('listCustomers')
+    ]);
+    state.items = items||[]; state.ranges = ranges||[]; state.couriers = couriers||[]; state.customers = customers||[];
+    cacheSet('items',state.items); cacheSet('ranges',state.ranges); cacheSet('couriers',state.couriers); cacheSet('customers',state.customers);
+    if (state.user.role==='admin'){
+      state.users = (await api('listUsers'))||[];
+      state.logs = (await api('listLogs'))||[];
+    }
+    populateAllSelects();
     renderAdmin();
-  } catch(e) { console.error(e); }
+  } catch(e){ if(e.message!=='OFFLINE') console.error(e); }
 }
 
-function populateItemSelect() {
-  const sel = document.getElementById('f_itemSelect');
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">-- Choose item --</option>' +
-    items.map(i => `<option value="${esc(i.name)}">${esc(i.name)} (Stock: ${i.stock||0})</option>`).join('');
+async function loadOrders(silent){
+  if (!silent) setLoading(true,'Loading orders...');
+  try {
+    const data = await api('list');
+    state.orders = data||[];
+    cacheSet('orders', state.orders);
+    renderAll();
+  } catch(e){
+    if (!silent){ if (e.message==='OFFLINE') toast('📴 Offline — showing cached data','error'); else toast(e.message,'error'); }
+  } finally { if(!silent) setLoading(false); }
+}
+
+async function refreshData(){
+  if (!navigator.onLine){ toast('📴 Offline','error'); return; }
+  setLoading(true,'Refreshing...');
+  try { await processQueue(); await loadReferenceData(); await loadOrders(true); toast('✅ Refreshed'); }
+  catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
+}
+
+function populateAllSelects(){
+  const sel = el('f_itemSelect'); const cur = sel.value;
+  sel.innerHTML = '<option value="">-- Select item (optional) --</option>' + state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' (Stock: '+i.stock+')</option>').join('');
   if (cur) sel.value = cur;
+  const rs = el('f_rangeSelect'); const curR = rs.value;
+  rs.innerHTML = state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+'</option>').join('');
+  if (curR) rs.value = curR;
+  el('wbTools').hidden = !state.ranges.length;
+  const ers = el('expRangeSelect');
+  ers.innerHTML = '<option value="">-- Select range --</option>' + state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+' ('+esc(r.start_code)+' - '+esc(r.end_code)+')</option>').join('');
+  el('courierList').innerHTML = state.couriers.map(c=>'<option value="'+esc(c.name)+'">').join('');
+  const ec = el('expCourier'); const curE = ec.value;
+  ec.innerHTML = '<option value="all">All Couriers</option>' + state.couriers.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  if (curE) ec.value = curE;
+  el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
 }
 
-function populateRangeSelect() {
-  const sel = document.getElementById('expRangeSelect');
-  sel.innerHTML = '<option value="">-- Select range --</option>' +
-    ranges.map(r => `<option value="${esc(r.id)}">${esc(r.label)} (${esc(r.start_code)} - ${esc(r.end_code)})</option>`).join('');
+function onItemSelect(){
+  const id = el('f_itemSelect').value; if(!id) return;
+  const it = state.items.find(i=>String(i.id)===String(id));
+  if (it) el('f_description').value = it.name;
+}
+function onPhoneChange(){
+  const p = normPhone(el('f_receiverPhone').value);
+  if (p.length < 9) return;
+  const c = state.customers.find(c=>normPhone(c.phone)===p);
+  if (c){
+    if (!el('f_receiverName').value) el('f_receiverName').value = c.name||'';
+    if (!el('f_deliveryAddress').value) el('f_deliveryAddress').value = c.address||'';
+    if (!el('f_district').value) el('f_district').value = c.district||'';
+    if (!el('f_city').value) el('f_city').value = c.city||'';
+    toast('👤 '+(c.name||'Customer')+' found');
+  }
+}
+async function nextWaybill(){
+  try { const r = await api('getNextWaybill', {rangeId: el('f_rangeSelect').value}); el('f_waybillId').value = r.waybill; toast('Waybill: '+r.waybill); }
+  catch(e){ toast(e.message,'error'); }
 }
 
-function applyQuickItem() {
-  const val = document.getElementById('f_itemSelect').value;
-  if (val) document.getElementById('f_description').value = val;
-}
+function renderAll(){ renderDashboard(); renderOrders(); }
 
-// ===== ORDERS =====
-async function loadOrders(silent=false) {
-  if(!silent) setLoading(true);
-  try { orders = await api('list'); renderAll(); }
-  catch(e) { if(!silent) toast('Load error: '+e.message, 'error'); }
-  finally { if(!silent) setLoading(false); }
-}
+function renderDashboard(){
+  const o = state.orders;
+  const pending = o.filter(x=>x.status==='pending');
+  const ready = o.filter(x=>x.status==='ready');
+  const dispatched = o.filter(x=>x.status==='dispatched');
+  const completed = o.filter(x=>x.status==='completed');
+  el('statPending').textContent = pending.length;
+  el('statReady').textContent = ready.length;
+  el('statDispatched').textContent = dispatched.length;
+  el('statCompleted').textContent = completed.length;
 
-async function refreshData() {
-  setLoading(true);
-  try { await loadReferenceData(); await loadOrders(true); toast('✅ Refreshed'); }
-  catch(e) { toast(e.message, 'error'); }
-  finally { setLoading(false); }
-}
+  const todayStr = new Date().toDateString();
+  const compToday = completed.filter(x=>x.completed_at && new Date(x.completed_at).toDateString()===todayStr);
+  const todayCod = compToday.reduce((s,x)=>s+num(x.cod),0);
+  const totalCod = completed.reduce((s,x)=>s+num(x.cod),0);
+  const totalCharge = completed.reduce((s,x)=>s+num(x.courier_charge),0);
+  el('mToday').textContent = fmtRs(todayCod);
+  el('mCod').textContent = fmtRs(totalCod);
+  el('mCharge').textContent = fmtRs(totalCharge);
+  el('mNet').textContent = fmtRs(totalCod - totalCharge);
 
-function renderAll() { renderDashboard(); renderOrders(); if (document.getElementById('screen-export').classList.contains('active')) renderExportPreview(); }
+  const low = state.items.filter(i => i.low_stock>0 ? (i.stock<=i.low_stock) : (i.stock<=0));
+  const lc = el('lowStockCard');
+  lc.hidden = !low.length;
+  el('lowStockList').innerHTML = low.map(i=>'<div class="low-stock-item"><span>'+esc(i.name)+'</span><span class="low-stock-badge">Stock: '+i.stock+'</span></div>').join('');
 
-function renderDashboard() {
-  const pending = orders.filter(o => o.status === 'pending');
-  const ready = orders.filter(o => o.status === 'ready');
-  const completed = orders.filter(o => o.status === 'completed');
-  const totalCod = ready.reduce((s,o) => s + (Number(o.cod)||0), 0);
-  document.getElementById('statPending').textContent = pending.length;
-  document.getElementById('statReady').textContent = ready.length;
-  document.getElementById('statCompleted').textContent = completed.length;
-  document.getElementById('statCod').textContent = formatRs(totalCod);
-
-  // Active items summary (pending + ready)
   const map = {};
-  orders.filter(o => o.status !== 'completed').forEach(o => {
-    const key = (o.description || 'Unknown Item').trim();
-    const q = Number(o.quantity) || 1;
-    map[key] = (map[key] || 0) + q;
+  o.filter(x=>['pending','ready','dispatched'].indexOf(x.status)!==-1).forEach(x=>{
+    const key = x.description || 'Unknown';
+    map[key] = (map[key]||0) + (num(x.quantity)||1);
   });
-  const sumEl = document.getElementById('itemSummaryList');
-  const keys = Object.keys(map);
-  if (keys.length === 0) {
-    sumEl.innerHTML = '<div style="text-align:center;padding:10px;color:var(--gray-400);font-size:13px;">No active orders</div>';
-  } else {
-    sumEl.innerHTML = keys.map(k =>
-      `<div class="summary-item"><span>${esc(k)}</span><span class="summary-qty">${map[k]} pcs</span></div>`
-    ).join('');
+  const keys = Object.keys(map).sort((a,b)=>map[b]-map[a]);
+  el('itemSummaryList').innerHTML = keys.length ? keys.map(k=>'<div class="summary-item"><span>'+esc(k)+'</span><span class="summary-qty">'+map[k]+' pcs</span></div>').join('') : '<div style="text-align:center;padding:10px;color:var(--faint);font-size:13px">No active orders</div>';
+
+  el('readyList').innerHTML = ready.length ? ready.slice(0,10).map(x=>'<div class="ready-item"><div><div class="ready-name">'+esc(x.receiver_name)+' ('+(x.quantity||1)+'x)</div><div class="ready-desc">'+esc(x.description)+' • '+esc(x.waybill_id||'No WB')+'</div></div><div class="ready-cod">'+fmtRs(x.cod)+'</div></div>').join('') : '<div style="text-align:center;padding:14px;color:var(--faint);font-size:13px">No ready orders</div>';
+}
+
+function onSearch(){ state.search = el('searchInput').value; state.shown = PAGE; renderOrders(); }
+function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); state.shown = PAGE; renderOrders(); }
+function setQuickDate(type, btn){
+  const today = new Date();
+  const iso = d => d.toISOString().slice(0,10);
+  if (type==='all'){ el('dateFrom').value=''; el('dateTo').value=''; }
+  else if (type==='today'){ el('dateFrom').value = iso(today); el('dateTo').value = iso(today); }
+  else if (type==='7d'){ const f=new Date(today); f.setDate(f.getDate()-6); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
+  else if (type==='month'){ const f=new Date(today.getFullYear(), today.getMonth(), 1); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
+  state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value;
+  state.shown = PAGE; renderOrders();
+  btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active');
+}
+function onDateChange(){ state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value; state.sort = el('sortSel').value; state.shown = PAGE; renderOrders(); }
+function loadMore(){ state.shown += PAGE; renderOrders(); }
+
+function filteredOrders(){
+  let list = state.orders.slice();
+  if (state.filter!=='all') list = list.filter(o=>o.status===state.filter);
+  if (state.search){
+    const q = state.search.toLowerCase();
+    list = list.filter(o=> [o.receiver_name,o.receiver_phone,o.order_number,o.waybill_id,o.description,o.city].some(v=>String(v||'').toLowerCase().includes(q)));
   }
-
-  const el = document.getElementById('readyList');
-  if (ready.length === 0) el.innerHTML = '<div style="text-align:center;padding:16px;color:var(--gray-400);font-size:13px;">No ready orders</div>';
-  else el.innerHTML = ready.slice(0,15).map(o => `<div class="ready-item"><div><div class="ready-name">${esc(o.receiver_name)} (${esc(o.quantity||1)}x)</div><div class="ready-desc">${esc(o.description)} • ${esc(o.waybill_id||'-')}</div></div><div class="ready-cod">${formatRs(o.cod)}</div></div>`).join('');
-}
-
-function renderOrders() {
-  const q = (document.getElementById('searchInput').value||'').toLowerCase().trim();
-  let list = orders;
-  if (currentFilter !== 'all') list = list.filter(o => o.status === currentFilter);
-  if (q) list = list.filter(o =>
-    (o.receiver_name||'').toLowerCase().includes(q) ||
-    (o.receiver_phone||'').toLowerCase().includes(q) ||
-    (o.order_number||'').toLowerCase().includes(q) ||
-    (o.waybill_id||'').toLowerCase().includes(q) ||
-    (o.description||'').toLowerCase().includes(q)
-  );
-  const el = document.getElementById('ordersList');
-  if (list.length === 0) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; return; }
-  el.innerHTML = list.map(o => `<div class="order-card" onclick="openDetail('${o.id}')"><div class="order-avatar">${esc(initials(o.receiver_name))}</div><div class="order-info"><div class="order-name">${esc(o.receiver_name)}</div><div class="order-desc">${esc(o.quantity||1)}x ${esc(o.description)}</div><div class="order-meta">${esc(o.order_number)} • ${esc(o.waybill_id||'No WB')}</div></div><div class="order-right"><span class="badge badge-${o.status}">${o.status}</span><div class="order-cod">${formatRs(o.cod)}</div></div></div>`).join('');
-}
-
-function setFilter(f, btn) {
-  currentFilter = f;
-  document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderOrders();
-}
-
-function openDetail(id) {
-  const o = orders.find(x => x.id === id);
-  if (!o) return;
-  document.getElementById('detailContent').innerHTML = `
-    <div class="card">
-      <div class="detail-header">
-        <div class="detail-avatar">${esc(initials(o.receiver_name))}</div>
-        <div style="flex:1;"><div class="detail-name">${esc(o.receiver_name)}</div><div class="detail-order-num">${esc(o.order_number)}</div></div>
-        <span class="badge badge-${o.status}">${o.status}</span>
-      </div>
-      <div class="detail-row"><div class="detail-label">Waybill ID</div><div class="detail-value">${esc(o.waybill_id)||'-'}</div></div>
-      <div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText('${esc(o.receiver_phone)}')">${esc(o.receiver_phone)} 📋</div></div>
-      <div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">${esc(o.delivery_address)||'-'}</div></div>
-      <div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">${esc(o.district)||'-'} / ${esc(o.city)||'-'}</div></div>
-      <div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">${esc(o.description)}</div></div>
-      <div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>${esc(o.quantity||1)}</b></div></div>
-      <div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700;">${formatRs(o.cod)}</div></div>
-      <div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">${formatRs(o.actual_value)}</div></div>
-      <div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">${formatDate(o.created_at)}</div></div>
-    </div>
-    <div class="action-group">
-      ${o.status === 'pending' ? `<button class="btn btn-success" onclick="updateStatus('${o.id}','ready')">✅ Mark as Ready</button>` : ''}
-      ${o.status !== 'completed' ? `<button class="btn btn-purple" onclick="updateStatus('${o.id}','completed')">📦 Mark as Completed (Deduct Stock)</button>` : `<button class="btn btn-outline" onclick="updateStatus('${o.id}','pending')">↩ Back to Pending (Restore Stock)</button>`}
-      <div class="btn-row">
-        <button class="btn btn-outline" onclick="startEdit('${o.id}')">✏️ Edit</button>
-        <button class="btn btn-danger" onclick="deleteOrder('${o.id}')">🗑 Delete</button>
-      </div>
-      <button class="btn btn-outline" onclick="showScreen('orders')">← Back</button>
-    </div>`;
-  showScreen('detail');
-}
-
-function copyText(t) { if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
-
-async function updateStatus(id, status) {
-  setLoading(true);
-  try {
-    const data = { status };
-    if (status === 'ready') data.ready_at = new Date().toISOString();
-    await api('update', { id, data });
-    await loadReferenceData(); // refresh stock
-    await loadOrders(true);
-    openDetail(id);
-    toast('✅ Status updated');
-  } catch(e) { toast(e.message, 'error'); }
-  finally { setLoading(false); }
-}
-
-async function deleteOrder(id) {
-  if (!confirm('Delete this order permanently?')) return;
-  setLoading(true);
-  try { await api('delete', { id }); await loadOrders(true); showScreen('orders'); toast('🗑 Deleted'); }
-  catch(e) { toast(e.message, 'error'); }
-  finally { setLoading(false); }
-}
-
-// ===== FORM =====
-function clearForm() {
-  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_district','f_city','f_description','f_cod','f_actualValue'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('f_itemSelect').value='';
-  document.getElementById('f_quantity').value = '1';
-}
-function startAdd() {
-  editingId = null; clearForm();
-  document.getElementById('formTitle').textContent = '➕ Add New Order';
-  document.getElementById('saveBtn').textContent = '💾 Save Order';
-  showScreen('form');
-  setTimeout(()=>document.getElementById('f_receiverName').focus(), 200);
-}
-function startEdit(id) {
-  const o = orders.find(x=>x.id===id); if(!o) return;
-  editingId = id;
-  document.getElementById('f_orderNumber').value = o.order_number||'';
-  document.getElementById('f_waybillId').value = o.waybill_id||'';
-  document.getElementById('f_receiverName').value = o.receiver_name||'';
-  document.getElementById('f_receiverPhone').value = o.receiver_phone||'';
-  document.getElementById('f_deliveryAddress').value = o.delivery_address||'';
-  document.getElementById('f_district').value = o.district||'';
-  document.getElementById('f_city').value = o.city||'';
-  document.getElementById('f_description').value = o.description||'';
-  document.getElementById('f_quantity').value = o.quantity||1;
-  document.getElementById('f_cod').value = o.cod||'';
-  document.getElementById('f_actualValue').value = o.actual_value||'';
-  const matched = items.find(i => (i.name||'').trim().toLowerCase() === (o.description||'').trim().toLowerCase());
-  document.getElementById('f_itemSelect').value = matched ? matched.name : '';
-  document.getElementById('formTitle').textContent = '✏️ Edit Order';
-  document.getElementById('saveBtn').textContent = '💾 Update Order';
-  showScreen('form');
-}
-function cancelForm() { if(editingId) openDetail(editingId); else showScreen('dashboard'); }
-
-document.getElementById('f_receiverPhone').addEventListener('input', e => {
-  if (editingId) return;
-  const digits = e.target.value.replace(/\D/g,'');
-  document.getElementById('f_orderNumber').value = digits.length>=4 ? generateOrderNumber(e.target.value) : '';
-});
-
-async function saveOrder() {
-  if (isLoading) return;
-  const phone = document.getElementById('f_receiverPhone').value.trim();
-  const name = document.getElementById('f_receiverName').value.trim();
-  const desc = document.getElementById('f_description').value.trim();
-  const qty = parseInt(document.getElementById('f_quantity').value,10) || 1;
-  if (!name || !phone || !desc) { toast('⚠️ Name, Phone, Description required', 'error'); return; }
-  const data = {
-    order_number: document.getElementById('f_orderNumber').value.trim() || generateOrderNumber(phone),
-    waybill_id: document.getElementById('f_waybillId').value.trim(),
-    receiver_name: name,
-    receiver_phone: phone,
-    delivery_address: document.getElementById('f_deliveryAddress').value.trim(),
-    district: document.getElementById('f_district').value.trim(),
-    city: document.getElementById('f_city').value.trim(),
-    description: desc,
-    quantity: qty,
-    cod: parseFloat(document.getElementById('f_cod').value)||0,
-    actual_value: parseFloat(document.getElementById('f_actualValue').value)||0
-  };
-  setLoading(true);
-  try {
-    if (editingId) { await api('update', { id: editingId, data }); toast('✅ Updated'); }
-    else { await api('create', { data }); toast('✅ Saved'); }
-    await loadOrders(true);
-    if (editingId) openDetail(editingId);
-    else { clearForm(); showScreen('dashboard'); }
-  } catch(e) { toast(e.message, 'error'); }
-  finally { setLoading(false); }
-}
-
-// ===== ADMIN / STOCK =====
-function switchAdminTab(tab) {
-  if ((tab === 'ranges' || tab === 'users') && currentUser.role !== 'admin') return;
-  ['items','ranges','users'].forEach(t => {
-    document.getElementById('admin-' + t).style.display = t === tab ? 'block' : 'none';
-    document.getElementById('atab-' + t).classList.toggle('active', t === tab);
-  });
-}
-
-function renderAdmin() {
-  if (!currentUser) return;
-  // Items & Stock
-  const il = document.getElementById('adminItemsList');
-  if (!il) return;
-  il.innerHTML = items.length === 0 ? '<div style="color:var(--gray-400);font-size:13px;">No items</div>' :
-    items.map(i => `
-      <div class="list-mini-item">
-        <div style="flex:1;">
-          <b>${esc(i.name)}</b>
-          <div style="font-size:11px;color:var(--gray-500);">Current Stock: <b>${i.stock||0}</b></div>
-        </div>
-        <div style="display:flex;gap:4px;align-items:center;">
-          <input type="number" id="stock_${i.id}" value="${i.stock||0}" style="width:62px;padding:5px;border:1px solid #ddd;border-radius:6px;font-size:12px;">
-          <button class="btn btn-primary" style="width:auto;padding:5px 8px;font-size:11px;" onclick="updateStock('${i.id}')">Save</button>
-          <button class="btn btn-danger" style="width:auto;padding:5px 8px;font-size:11px;" onclick="deleteItem('${i.id}')">✕</button>
-        </div>
-      </div>`).join('');
-
-  if (currentUser.role === 'admin') {
-    const rl = document.getElementById('adminRangesList');
-    rl.innerHTML = ranges.length === 0 ? '<div style="color:var(--gray-400);font-size:13px;">No ranges</div>' :
-      ranges.map(r => `<div class="list-mini-item"><span><b>${esc(r.label)}</b><br><small>${esc(r.start_code)} → ${esc(r.end_code)}</small></span><button class="btn btn-danger" style="width:auto;padding:4px 10px;font-size:11px;" onclick="deleteRange('${r.id}')">Delete</button></div>`).join('');
-    const ul = document.getElementById('adminUsersList');
-    ul.innerHTML = users.map(u => `<div class="list-mini-item"><span><b>${esc(u.username)}</b> (${esc(u.role)}) - ${esc(u.name||'')}</span>${u.username!=='admin'?`<button class="btn btn-danger" style="width:auto;padding:4px 10px;font-size:11px;" onclick="deleteUser('${esc(u.username)}')">Delete</button>`:''}</div>`).join('');
-  }
-}
-
-async function addItem() {
-  const name = document.getElementById('newItemName').value.trim();
-  const stock = Number(document.getElementById('newItemStock').value) || 0;
-  if (!name) { toast('Item name required', 'error'); return; }
-  try {
-    await api('createItem', { name, stock });
-    document.getElementById('newItemName').value='';
-    document.getElementById('newItemStock').value='';
-    await loadReferenceData();
-    toast('✅ Item added');
-  } catch(e) { toast(e.message, 'error'); }
-}
-
-async function updateStock(id) {
-  const val = Number(document.getElementById('stock_' + id).value) || 0;
-  try {
-    await api('updateItemStock', { id, stock: val });
-    await loadReferenceData();
-    toast('✅ Stock updated');
-  } catch(e) { toast(e.message, 'error'); }
-}
-
-async function deleteItem(id) {
-  if (!confirm('Delete item?')) return;
-  try { await api('deleteItem', { id }); await loadReferenceData(); toast('🗑 Deleted'); }
-  catch(e) { toast(e.message, 'error'); }
-}
-async function addRange() {
-  const label = document.getElementById('newRangeLabel').value.trim();
-  const start_code = document.getElementById('newRangeStart').value.trim();
-  const end_code = document.getElementById('newRangeEnd').value.trim();
-  if (!label || !start_code || !end_code) { toast('Fill all fields', 'error'); return; }
-  try { await api('createRange', { label, start_code, end_code }); ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>document.getElementById(i).value=''); await loadReferenceData(); toast('✅ Range added'); }
-  catch(e) { toast(e.message, 'error'); }
-}
-async function deleteRange(id) {
-  if (!confirm('Delete range?')) return;
-  try { await api('deleteRange', { id }); await loadReferenceData(); toast('🗑 Deleted'); }
-  catch(e) { toast(e.message, 'error'); }
-}
-async function addUser() {
-  const username = document.getElementById('newUserName').value.trim();
-  const password = document.getElementById('newUserPass').value.trim();
-  const name = document.getElementById('newUserFull').value.trim();
-  const role = document.getElementById('newUserRole').value;
-  if (!username || !password) { toast('Username & password required', 'error'); return; }
-  try { await api('createUser', { data: { username, password, role, name } }); ['newUserName','newUserPass','newUserFull'].forEach(i=>document.getElementById(i).value=''); await loadReferenceData(); toast('✅ User added'); }
-  catch(e) { toast(e.message, 'error'); }
-}
-async function deleteUser(username) {
-  if (!confirm('Delete user ' + username + '?')) return;
-  try { await api('deleteUser', { username }); await loadReferenceData(); toast('🗑 Deleted'); }
-  catch(e) { toast(e.message, 'error'); }
-}
-
-// ===== EXPORT =====
-function applyExportRange() {
-  const id = document.getElementById('expRangeSelect').value;
-  const r = ranges.find(x => x.id === id);
-  if (r) {
-    document.getElementById('expWbFrom').value = r.start_code;
-    document.getElementById('expWbTo').value = r.end_code;
-  }
-}
-
-function extractNum(s) {
-  const m = String(s||'').match(/(\d+)$/);
-  return m ? parseInt(m[1], 10) : null;
-}
-
-function filterForExport() {
-  let list = orders.slice();
-  const status = document.getElementById('expStatus').value;
-  if (status !== 'all') list = list.filter(o => o.status === status);
-
-  const dFrom = document.getElementById('expDateFrom').value;
-  const dTo = document.getElementById('expDateTo').value;
-  if (dFrom) {
-    const from = new Date(dFrom + 'T00:00:00');
-    list = list.filter(o => new Date(o.created_at) >= from);
-  }
-  if (dTo) {
-    const to = new Date(dTo + 'T23:59:59');
-    list = list.filter(o => new Date(o.created_at) <= to);
-  }
-
-  const wbFrom = document.getElementById('expWbFrom').value.trim();
-  const wbTo = document.getElementById('expWbTo').value.trim();
-  if (wbFrom) {
-    const nFrom = extractNum(wbFrom);
-    list = list.filter(o => {
-      if (!o.waybill_id) return false;
-      const n = extractNum(o.waybill_id);
-      if (nFrom !== null && n !== null) return n >= nFrom;
-      return String(o.waybill_id).toLowerCase() >= wbFrom.toLowerCase();
-    });
-  }
-  if (wbTo) {
-    const nTo = extractNum(wbTo);
-    list = list.filter(o => {
-      if (!o.waybill_id) return false;
-      const n = extractNum(o.waybill_id);
-      if (nTo !== null && n !== null) return n <= nTo;
-      return String(o.waybill_id).toLowerCase() <= wbTo.toLowerCase();
-    });
-  }
-
-  const sort = document.getElementById('expSort').value;
-  list.sort((a,b) => {
-    const da = new Date(a.created_at), db = new Date(b.created_at);
-    return sort === 'asc' ? da - db : db - da;
-  });
+  if (state.dateFrom){ const f = new Date(state.dateFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
+  if (state.dateTo){ const t = new Date(state.dateTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
+  list.sort((a,b)=> state.sort==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
   return list;
 }
 
-function renderExportPreview() {
-  const list = filterForExport();
-  document.getElementById('previewCount').textContent = list.length;
-  const el = document.getElementById('exportPreview');
-  if (list.length === 0) {
-    el.innerHTML = '<div style="text-align:center;padding:16px;color:var(--gray-400);font-size:13px;">No matching orders</div>';
-    return;
-  }
-  el.innerHTML = list.slice(0, 50).map(o => `
-    <div class="preview-order-item">
-      <div style="flex:1;min-width:0;">
-        <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(o.receiver_name)} <span style="color:var(--gray-500);font-weight:400;">(${esc(o.quantity||1)}x ${esc(o.description)})</span></div>
-        <div style="font-size:11px;color:var(--gray-500);">${esc(o.waybill_id||'No WB')} • ${formatDate(o.created_at)} • ${esc(o.status)}</div>
-      </div>
-      <div style="font-weight:700;color:var(--primary);font-size:12px;">${formatRs(o.cod)}</div>
-    </div>
-  `).join('') + (list.length > 50 ? `<div style="text-align:center;font-size:11px;color:var(--gray-500);padding-top:8px;">+ ${list.length - 50} more (Export to see all)</div>` : '');
+function orderCard(o){
+  return '<div class="order-card" onclick="openDetail(\''+o.id+'\')">'
+    +'<div class="order-avatar">'+esc(initials(o.receiver_name))+'</div>'
+    +'<div class="order-info">'
+    +'<div class="order-name">'+esc(o.receiver_name)+'</div>'
+    +'<div class="order-desc">'+(o.quantity||1)+'x '+esc(o.description)+'</div>'
+    +'<div class="order-meta">'+esc(o.order_number)+' • '+esc(o.waybill_id||'No WB')+(o.courier?' • '+esc(o.courier):'')+'</div>'
+    +'</div>'
+    +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status+'</span><div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
+    +'</div>';
 }
 
-function downloadExcel(list, filename) {
-  if (list.length === 0) { toast('⚠️ No orders match', 'error'); return; }
-  const data = list.map(o => ({
+function renderOrders(){
+  const list = filteredOrders();
+  const box = el('ordersList');
+  if (!list.length){ box.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; el('loadMoreBtn').hidden = true; return; }
+  const shown = list.slice(0, state.shown);
+  box.innerHTML = shown.map(orderCard).join('');
+  const more = list.length - state.shown;
+  el('loadMoreBtn').hidden = more <= 0;
+  el('loadMoreBtn').textContent = 'Load more ('+more+' more)';
+}
+
+function openDetail(id){
+  if (String(id).startsWith('temp-')){ toast('⏳ Waiting to sync...'); return; }
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  const waBase = 'Hi '+o.receiver_name+', ';
+  const confirmMsg = waBase+'We received your order '+o.order_number+': '+o.description+' x'+(o.quantity||1)+'. COD: Rs.'+num(o.cod)+'. Thank you! - Bag Store';
+  const dispatchMsg = waBase+'Your order '+o.order_number+' has been dispatched via '+(o.courier||'courier')+'. Waybill: '+(o.waybill_id||'-')+'. COD: Rs.'+num(o.cod)+'. Thank you!';
+  const deliveredMsg = waBase+'Your order '+o.order_number+' has been delivered. Thank you for shopping with us!';
+
+  const statusOptions = ['pending','ready','dispatched','completed','returned','cancelled'];
+  const statusSelect = '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label><select class="form-select" onchange="if(this.value&&this.value!==\''+o.status+'\') updateStatus(\''+o.id+'\', this.value)">'
+    + statusOptions.map(s=>'<option value="'+s+'"'+(s===o.status?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>').join('') + '</select></div>';
+
+  const btns = [];
+  if (o.status==='pending'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>'); }
+  if (o.status==='ready'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>'); }
+  if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed (Deduct Stock)</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
+  if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned (Restore Stock)</button>'); }
+  if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open as Pending</button>'); }
+
+  el('detailContent').innerHTML =
+    '<div class="card">'
+    +'<div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status+'</span></div>'
+    +'<div class="detail-row"><div class="detail-label">Waybill ID</div><div class="detail-value">'+esc(o.waybill_id||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">'+esc(o.courier||'-')+(o.courier_charge?' ('+fmtRs(o.courier_charge)+')':'')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText(\''+esc(o.receiver_phone)+'\')">'+esc(o.receiver_phone)+' 📋</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">'+esc(o.delivery_address||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">'+esc(o.district||'-')+' / '+esc(o.city||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">'+esc(o.description)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
+    +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">'+fmtRs(o.actual_value)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
+    +(o.dispatched_at?'<div class="detail-row"><div class="detail-label">Dispatched</div><div class="detail-value">'+fmtDateTime(o.dispatched_at)+'</div></div>':'')
+    +(o.completed_at?'<div class="detail-row"><div class="detail-label">Completed</div><div class="detail-value">'+fmtDateTime(o.completed_at)+'</div></div>':'')
+    +'</div>'
+    +(o.receiver_phone? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm Message</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, dispatchMsg)+'">🚚 Send Dispatched + Waybill</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered Message</a>'
+      +'</div></div>' : '')
+    +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
+    + btns.join('') + statusSelect
+    +'<div class="btn-row"><button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder(\''+o.id+'\')">🗑 Delete</button></div>'
+    +'<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
+    +'</div></div>';
+  showScreen('detail');
+}
+function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
+
+async function updateStatus(id, status){
+  if (String(id).startsWith('temp-')){ toast('Not synced yet'); return; }
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  const data = {status:status};
+  if (status==='ready') data.ready_at = new Date().toISOString();
+  if (status==='dispatched') data.dispatched_at = new Date().toISOString();
+  if (status==='completed') data.completed_at = new Date().toISOString();
+  setLoading(true,'Updating...');
+  try {
+    await api('update', {id:id, data:data});
+    try { await loadReferenceData(); } catch(e){}
+    await loadOrders(true);
+    openDetail(id);
+    toast('✅ Status: '+status);
+  } catch(e){
+    if (e.message==='OFFLINE'){
+      Object.assign(o, data);
+      enqueue('update', {id:id, data:data});
+      renderAll(); openDetail(id);
+      toast('📴 Queued offline');
+    } else toast(e.message,'error');
+  } finally { setLoading(false); }
+}
+
+async function deleteOrder(id){
+  if (!confirm('Delete this order permanently?')) return;
+  const o = state.orders.find(x=>x.id===id);
+  if (String(id).startsWith('temp-')){
+    if (o && o.client_request_id){ state.queue = state.queue.filter(q => !(q.action==='create' && q.params && q.params.data && q.params.data.client_request_id===o.client_request_id)); saveQueue(); }
+    state.orders = state.orders.filter(x=>x.id!==id);
+    cacheSet('orders', state.orders);
+    renderAll(); showScreen('orders'); toast('Removed local order'); return;
+  }
+  setLoading(true,'Deleting...');
+  try { await api('delete', {id:id}); await loadOrders(true); try{ await loadReferenceData(); }catch(e){} showScreen('orders'); toast('🗑 Deleted'); }
+  catch(e){
+    if (e.message==='OFFLINE'){
+      state.orders = state.orders.filter(x=>x.id!==id);
+      cacheSet('orders', state.orders);
+      enqueue('delete', {id:id});
+      renderAll(); showScreen('orders'); toast('📴 Delete queued');
+    } else toast(e.message,'error');
+  } finally { setLoading(false); }
+}
+
+function clearForm(){
+  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_district','f_city','f_description','f_cod','f_actualValue','f_courier','f_courierCharge'].forEach(id=>el(id).value='');
+  el('f_itemSelect').value=''; el('f_quantity').value='1';
+}
+function startAdd(){
+  state.editingId = null; clearForm();
+  el('formTitle').textContent = '➕ Add New Order';
+  el('saveBtn').textContent = '💾 Save Order';
+  showScreen('form');
+  setTimeout(()=>el('f_receiverName').focus(), 200);
+}
+function startEdit(id){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  state.editingId = id;
+  el('f_orderNumber').value = o.order_number||'';
+  el('f_waybillId').value = o.waybill_id||'';
+  el('f_receiverName').value = o.receiver_name||'';
+  el('f_receiverPhone').value = o.receiver_phone||'';
+  el('f_deliveryAddress').value = o.delivery_address||'';
+  el('f_district').value = o.district||'';
+  el('f_city').value = o.city||'';
+  el('f_description').value = o.description||'';
+  el('f_quantity').value = o.quantity||1;
+  el('f_courier').value = o.courier||'';
+  el('f_courierCharge').value = o.courier_charge||'';
+  el('f_cod').value = o.cod||'';
+  el('f_actualValue').value = o.actual_value||'';
+  populateAllSelects();
+  el('f_itemSelect').value = o.item_id||'';
+  el('formTitle').textContent = '✏️ Edit Order';
+  el('saveBtn').textContent = '💾 Update Order';
+  showScreen('form');
+}
+function cancelForm(){ if(state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
+
+el('f_receiverPhone').addEventListener('input', e=>{
+  if (state.editingId) return;
+  const digits = e.target.value.replace(/\D/g,'');
+  el('f_orderNumber').value = digits.length>=4 ? genOrderNum(e.target.value) : '';
+});
+
+function collectForm(){
+  return {
+    order_number: el('f_orderNumber').value.trim() || genOrderNum(el('f_receiverPhone').value),
+    waybill_id: el('f_waybillId').value.trim(),
+    receiver_name: el('f_receiverName').value.trim(),
+    receiver_phone: el('f_receiverPhone').value.trim(),
+    delivery_address: el('f_deliveryAddress').value.trim(),
+    district: el('f_district').value.trim(),
+    city: el('f_city').value.trim(),
+    item_id: el('f_itemSelect').value,
+    description: el('f_description').value.trim(),
+    quantity: Math.max(1, parseInt(el('f_quantity').value,10)||1),
+    courier: el('f_courier').value.trim(),
+    courier_charge: parseFloat(el('f_courierCharge').value)||0,
+    cod: parseFloat(el('f_cod').value)||0,
+    actual_value: parseFloat(el('f_actualValue').value)||0
+  };
+}
+
+async function saveOrder(){
+  if (state.loading) return;
+  const data = collectForm();
+  if (!data.receiver_name || !data.receiver_phone || !data.description){ toast('⚠️ Name, Phone, Description required','error'); return; }
+  if (data.item_id){
+    const it = state.items.find(i=>String(i.id)===String(data.item_id));
+    if (it && it.stock < data.quantity && !confirm('⚠️ Low stock ('+it.stock+' available, '+data.quantity+' needed). Continue?')) return;
+  }
+  const editing = state.editingId;
+  setLoading(true, editing?'Updating...':'Saving...');
+  try {
+    if (editing){
+      await api('update', {id:editing, data:data});
+      await loadOrders(true);
+      try{ await loadReferenceData(); }catch(e){}
+      openDetail(editing);
+      toast('✅ Updated');
+    } else {
+      data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+      await api('create', {data:data});
+      await loadOrders(true);
+      try{ await loadReferenceData(); }catch(e){}
+      clearForm(); showScreen('dashboard');
+      toast('✅ Saved');
+    }
+  } catch(e){
+    if (e.message==='OFFLINE'){
+      if (editing){
+        const o = state.orders.find(x=>x.id===editing);
+        if (o) Object.assign(o, data);
+        enqueue('update', {id:editing, data:data});
+        cacheSet('orders', state.orders);
+        renderAll(); openDetail(editing);
+        toast('📴 Saved offline — will sync');
+      } else {
+        data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+        const local = Object.assign({id:'temp-'+Date.now(), status:'pending', created_at:new Date().toISOString(), quantity:data.quantity, stock_deducted:false, courier_charge:data.courier_charge}, data);
+        state.orders.unshift(local);
+        enqueue('create', {data:data});
+        cacheSet('orders', state.orders);
+        renderAll();
+        clearForm(); showScreen('dashboard');
+        toast('📴 Saved offline — will sync');
+      }
+    } else toast(e.message,'error');
+  } finally { setLoading(false); }
+}
+
+function switchAdminTab(tab){
+  if (['ranges','couriers','users','customers','logs'].indexOf(tab)!==-1 && state.user.role!=='admin') return;
+  ['items','ranges','couriers','users','customers','logs'].forEach(t=>{ el('admin-'+t).hidden = t!==tab; el('atab-'+t).classList.toggle('active', t===tab); });
+  renderAdmin();
+}
+
+function renderAdmin(){
+  if (!state.user) return;
+  el('adminItemsList').innerHTML = state.items.length ? state.items.map(i=>
+    '<div class="list-mini-item">'
+    +'<div style="flex:1;min-width:120px"><b>'+esc(i.name)+'</b><div class="mini-sub">Price: '+fmtRs(i.price)+' · Low alert: '+i.low_stock+'</div></div>'
+    +'<div class="row-inline">'
+    +'<input type="number" class="mini-input" id="stock_'+i.id+'" value="'+i.stock+'">'
+    +'<button class="mini-btn primary" onclick="updateStock(\''+i.id+'\')">Save</button>'
+    +'<button class="mini-btn" onclick="editItemDetails(\''+i.id+'\')">⋯</button>'
+    +'<button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button>'
+    +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No items</div>';
+
+  if (state.user.role==='admin'){
+    el('adminRangesList').innerHTML = state.ranges.length ? state.ranges.map(r=>
+      '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span><button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">Delete</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
+
+    el('adminCouriersList').innerHTML = state.couriers.length ? state.couriers.map(c=>
+      '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+'</span><button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">Delete</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
+
+    el('adminUsersList').innerHTML = state.users.map(u=>
+      '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.name||'')+'</span></span>'
+      +(u.username!=='admin'?'<button class="mini-btn danger" onclick="deleteUser(\''+esc(u.username)+'\')">Delete</button>':'')+'</div>').join('');
+
+    renderCustomers();
+    el('logList').innerHTML = state.logs.length ? state.logs.slice(0,50).map(l=>
+      '<div class="list-mini-item" style="align-items:flex-start"><div style="flex:1"><div style="font-size:12px"><b>'+esc(l.action)+'</b> <span class="mini-sub">'+esc(l.username)+'</span></div><div class="mini-sub">'+esc(l.details)+'</div></div><div class="mini-sub" style="white-space:nowrap">'+fmtDateTime(l.timestamp)+'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No logs</div>';
+  }
+}
+
+function renderCustomers(){
+  const q = (el('custSearch').value||'').toLowerCase();
+  const list = state.customers.filter(c=> !q || String(c.phone||'').toLowerCase().includes(q) || String(c.name||'').toLowerCase().includes(q));
+  el('custList').innerHTML = list.slice(0,100).map(c=>
+    '<div class="list-mini-item"><div style="flex:1"><b>'+esc(c.name||'-')+'</b><div class="mini-sub">'+esc(c.phone)+' • '+esc(c.city||'')+'</div></div><button class="mini-btn danger" onclick="deleteCustomer(\''+esc(c.phone)+'\')">✕</button></div>').join('') || '<div style="color:var(--faint);font-size:13px">No customers</div>';
+}
+
+async function addItem(){
+  const name = el('newItemName').value.trim();
+  const stock = Number(el('newItemStock').value)||0;
+  const price = Number(el('newItemPrice').value)||0;
+  const low = Number(el('newItemLow').value)||0;
+  if (!name){ toast('Item name required','error'); return; }
+  try { await api('createItem', {name:name, stock:stock, price:price, low_stock:low}); ['newItemName','newItemStock','newItemPrice','newItemLow'].forEach(i=>el(i).value=''); await loadReferenceData(); toast('✅ Item added'); }
+  catch(e){ toast(e.message,'error'); }
+}
+async function updateStock(id){
+  const val = Number(el('stock_'+id).value)||0;
+  try { await api('updateItemStock', {id:id, stock:val}); await loadReferenceData(); toast('✅ Stock updated'); }
+  catch(e){ toast(e.message,'error'); }
+}
+async function editItemDetails(id){
+  const it = state.items.find(i=>String(i.id)===String(id)); if(!it) return;
+  const price = prompt('Price (Rs):', it.price||0); if (price===null) return;
+  const low = prompt('Low stock alert level:', it.low_stock||0); if (low===null) return;
+  try { await api('updateItemStock', {id:id, price:Number(price)||0, low_stock:Number(low)||0}); await loadReferenceData(); toast('✅ Updated'); }
+  catch(e){ toast(e.message,'error'); }
+}
+async function deleteItem(id){ if(!confirm('Delete item?')) return; try{ await api('deleteItem',{id:id}); await loadReferenceData(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function addRange(){
+  const label=el('newRangeLabel').value.trim(), start_code=el('newRangeStart').value.trim(), end_code=el('newRangeEnd').value.trim();
+  if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
+  try{ await api('createRange',{label:label,start_code:start_code,end_code:end_code}); ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>el(i).value=''); await loadReferenceData(); toast('✅ Range added'); }catch(e){ toast(e.message,'error'); }
+}
+async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await api('deleteRange',{id:id}); await loadReferenceData(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function addCourier(){
+  const name=el('newCourierName').value.trim(), phone=el('newCourierPhone').value.trim();
+  if (!name){ toast('Courier name required','error'); return; }
+  try{ await api('createCourier',{name:name,phone:phone}); ['newCourierName','newCourierPhone'].forEach(i=>el(i).value=''); await loadReferenceData(); toast('✅ Courier added'); }catch(e){ toast(e.message,'error'); }
+}
+async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await api('deleteCourier',{id:id}); await loadReferenceData(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function addUser(){
+  const username=el('newUserName').value.trim(), password=el('newUserPass').value.trim(), name=el('newUserFull').value.trim(), role=el('newUserRole').value;
+  if (!username||!password){ toast('Username & password required','error'); return; }
+  try{ await api('createUser',{data:{username:username,password:password,name:name,role:role}}); ['newUserName','newUserPass','newUserFull'].forEach(i=>el(i).value=''); await loadReferenceData(); toast('✅ User added'); }catch(e){ toast(e.message,'error'); }
+}
+async function deleteUser(username){ if(!confirm('Delete user '+username+'?')) return; try{ await api('deleteUser',{username:username}); await loadReferenceData(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function deleteCustomer(phone){ if(!confirm('Delete customer '+phone+'?')) return; try{ await api('deleteCustomer',{phone:phone}); await loadReferenceData(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function runBackupNow(){
+  setLoading(true,'Creating backup...');
+  try{ const r = await api('runBackup'); toast('✅ Backup: '+r.file); }
+  catch(e){ toast(e.message,'error'); }
+  finally{ setLoading(false); }
+}
+
+function applyExportRange(){
+  const r = state.ranges.find(x=>x.id===el('expRangeSelect').value);
+  if (r){ el('expWbFrom').value = r.start_code; el('expWbTo').value = r.end_code; }
+}
+function extractNum(s){ const m = String(s||'').match(/(\d+)$/); return m ? parseInt(m[1],10) : null; }
+
+function filterForExport(){
+  let list = state.orders.slice();
+  const status = el('expStatus').value;
+  if (status!=='all') list = list.filter(o=>o.status===status);
+  const courier = el('expCourier').value;
+  if (courier!=='all') list = list.filter(o=>String(o.courier||'')===courier);
+  const dFrom = el('expDateFrom').value, dTo = el('expDateTo').value;
+  if (dFrom){ const f = new Date(dFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
+  if (dTo){ const t = new Date(dTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
+  const wbFrom = el('expWbFrom').value.trim(), wbTo = el('expWbTo').value.trim();
+  if (wbFrom){ const nFrom = extractNum(wbFrom); list = list.filter(o=>{ if(!o.waybill_id) return false; const n=extractNum(o.waybill_id); if(nFrom!==null && n!==null) return n>=nFrom; return String(o.waybill_id).toLowerCase()>=wbFrom.toLowerCase(); }); }
+  if (wbTo){ const nTo = extractNum(wbTo); list = list.filter(o=>{ if(!o.waybill_id) return false; const n=extractNum(o.waybill_id); if(nTo!==null && n!==null) return n<=nTo; return String(o.waybill_id).toLowerCase()<=wbTo.toLowerCase(); }); }
+  const sort = el('expSort').value;
+  list.sort((a,b)=> sort==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
+  return list;
+}
+
+function renderExportPreview(){
+  const list = filterForExport();
+  el('previewCount').textContent = list.length;
+
+  // Bulk complete section
+  const readyInFilter = list.filter(o => o.status === 'ready');
+  const bulkCard = el('bulkCompleteCard');
+  if (readyInFilter.length > 0) {
+    bulkCard.hidden = false;
+    el('bulkReadyInfo').innerHTML = '✅ Ready orders in this filter: <b>' + readyInFilter.length + '</b>';
+    el('bulkCompleteBtn').textContent = '📦 Complete ' + readyInFilter.length + ' Ready Order' + (readyInFilter.length !== 1 ? 's' : '');
+  } else {
+    bulkCard.hidden = true;
+  }
+
+  const box = el('exportPreview');
+  if (!list.length){ box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--faint);font-size:13px">No matching orders</div>'; return; }
+  box.innerHTML = list.slice(0,50).map(o=>
+    '<div class="preview-order-item"><div style="flex:1;min-width:0">'
+    +'<div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.receiver_name)+' <span style="color:var(--muted);font-weight:400">('+(o.quantity||1)+'x '+esc(o.description)+')</span></div>'
+    +'<div class="mini-sub">'+esc(o.waybill_id||'No WB')+' • '+fmtDate(o.created_at)+' • '+esc(o.status)+(o.courier?' • '+esc(o.courier):'')+'</div>'
+    +'</div><div style="font-weight:700;color:var(--primary);font-size:12px">'+fmtRs(o.cod)+'</div></div>'
+  ).join('') + (list.length>50 ? '<div style="text-align:center;font-size:11px;color:var(--muted);padding-top:8px">+ '+(list.length-50)+' more (export to see all)</div>' : '');
+}
+
+async function bulkCompleteExported(){
+  const list = filterForExport().filter(o => o.status === 'ready');
+  if (!list.length) { toast('No ready orders in filter', 'error'); return; }
+  if (!confirm('Mark ' + list.length + ' Ready orders as COMPLETED?\n\n✅ Stock will be deducted\n⚠️ Cannot be easily undone')) return;
+  const ids = list.map(o => o.id);
+  setLoading(true, 'Completing ' + ids.length + ' orders...');
+  try {
+    const r = await api('bulkComplete', { ids: ids });
+    await loadOrders(true);
+    try { await loadReferenceData(); } catch(e){}
+    toast('✅ ' + (r.completed || 0) + ' orders completed');
+    renderExportPreview();
+  } catch(e) {
+    toast(e.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+function downloadExcel(list, filename){
+  if (!list.length){ toast('⚠️ No orders match','error'); return; }
+  const data = list.map(o=>({
     'Waybill ID': o.waybill_id||'', 'Order Number': o.order_number||'',
     'Receiver Name': o.receiver_name||'', 'Delivery Address': o.delivery_address||'',
     'District Name': o.district||'', 'City': o.city||'',
-    'Receiver Phone': o.receiver_phone||'', 'COD': Number(o.cod)||0,
-    'Description': o.description||'', 'Quantity': Number(o.quantity)||1,
-    'Actual Value': Number(o.actual_value)||0, 'Status': o.status||''
+    'Receiver Phone': o.receiver_phone||'', 'COD': num(o.cod),
+    'Description': o.description||'', 'Quantity': num(o.quantity)||1,
+    'Actual Value': num(o.actual_value), 'Courier': o.courier||'',
+    'Courier Charge': num(o.courier_charge), 'Status': o.status||'',
+    'Created Date': o.created_at ? fmtDate(o.created_at) : '',
+    'Completed Date': o.completed_at ? fmtDate(o.completed_at) : ''
   }));
   const ws = XLSX.utils.json_to_sheet(data);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Orders');
   XLSX.writeFile(wb, filename);
-  toast(`📥 Exported ${list.length} orders`);
+  toast('📥 Exported '+list.length+' orders');
 }
+function exportFiltered(){ downloadExcel(filterForExport(), 'orders-filtered-'+new Date().toISOString().slice(0,10)+'.xlsx'); }
+function exportAll(){ const list = state.orders.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)); downloadExcel(list, 'orders-all-'+new Date().toISOString().slice(0,10)+'.xlsx'); }
 
-function exportFiltered() {
-  const list = filterForExport();
-  downloadExcel(list, `orders-filtered-${new Date().toISOString().slice(0,10)}.xlsx`);
-}
-function exportAll() {
-  const list = orders.slice().sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
-  downloadExcel(list, `orders-all-${new Date().toISOString().slice(0,10)}.xlsx`);
-}
-
-// ===== NAV =====
-const TITLES = { dashboard:'Bag Store', form:'Order Form', orders:'All Orders', detail:'Order Details', export:'Export', admin:'Items & Stock' };
-function showScreen(name) {
-  if (name === 'admin') {
-    document.getElementById('headerTitle').textContent = currentUser.role === 'admin' ? 'Admin Panel' : 'Items & Stock';
-  } else {
-    document.getElementById('headerTitle').textContent = TITLES[name] || 'Bag Store';
-  }
-  if (name === 'admin' && !currentUser) return;
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  const el = document.getElementById('screen-' + name);
-  if (el) el.classList.add('active');
-  document.getElementById('fab').classList.toggle('hidden', !(name === 'dashboard' || name === 'orders'));
-  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === name || (name==='detail' && b.dataset.screen==='orders')));
+function showScreen(name){
+  if (name==='admin' && !state.user) return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const s = el('screen-'+name); if (s) s.classList.add('active');
+  if (name==='admin') el('headerTitle').textContent = state.user && state.user.role==='admin' ? 'Admin Panel' : 'Items & Stock';
+  else el('headerTitle').textContent = ({dashboard:'Bag Store', form:'Order Form', orders:'All Orders', detail:'Order Details', export:'Export'})[name] || 'Bag Store';
+  const fab = el('fab');
+  fab.hidden = !(name==='dashboard' || name==='orders');
+  document.querySelectorAll('.nav button').forEach(b=>{
+    const ds = b.dataset.screen;
+    b.classList.toggle('active', ds===name || (name==='detail' && ds==='orders'));
+  });
   window.scrollTo({top:0, behavior:'smooth'});
-  if (name === 'dashboard' || name === 'orders') loadOrders(true);
-  if (name === 'export') renderExportPreview();
-  if (name === 'admin') renderAdmin();
+  if (name==='dashboard' || name==='orders') loadOrders(true);
+  if (name==='export') renderExportPreview();
+  if (name==='admin') renderAdmin();
 }
 
-// ===== START =====
-if (APPS_SCRIPT_URL.includes('PASTE_YOUR')) {
-  document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;"><h2>⚠️ Setup Required</h2><p>Paste your Apps Script URL in the code.</p></div>';
-} else {
-  const saved = localStorage.getItem('bs_user');
-  if (saved) {
-    try { currentUser = JSON.parse(saved); initApp(); } catch(e) {}
+(function boot(){
+  if (APPS_SCRIPT_URL.indexOf('PASTE_YOUR')!==-1){
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p style="margin-top:10px">Open index.html and paste your Apps Script URL in the CONFIG section.</p></div>';
+    return;
   }
-  setInterval(() => { if (document.visibilityState==='visible' && !isLoading && currentUser) loadOrders(true); }, 25000);
-}
+  if (localStorage.getItem(LS.dark)==='1') document.documentElement.setAttribute('data-theme','dark');
+  updateThemeBtn();
+  state.queue = JSON.parse(localStorage.getItem(LS.queue)||'[]');
+  updateQueueBadge();
+  const saved = JSON.parse(localStorage.getItem(LS.session)||'null');
+  if (saved && saved.token){
+    state.token = saved.token;
+    state.user = {username:saved.username, role:saved.role, name:saved.name};
+    api('me').then(u=>{ state.user = u; initApp(); })
+      .catch(err=>{
+        if (err.message==='AUTH_EXPIRED'){ clearSession(); showLogin(); }
+        else initApp();
+      });
+  } else {
+    showLogin();
+  }
+  window.addEventListener('online', ()=>{ toast('🌐 Online'); processQueue(); });
+  window.addEventListener('offline', ()=>{ toast('📴 Offline mode'); });
+  setInterval(()=>{ if (document.visibilityState==='visible' && state.token && !state.loading && navigator.onLine) loadOrders(true); }, 25000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
 </script>
 </body>
 </html>
