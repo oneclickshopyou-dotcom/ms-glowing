@@ -34,7 +34,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .stat-num{font-size:20px;font-weight:700}
 .stat-label{font-size:11px;color:var(--muted);font-weight:500}
 .money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.m-label{font-size:11px;color:var(--muted)}.m-val{font-size:16px;font-weight:700;margin-top:2px}
+.m-label{font-size:11px;color:var(--muted)}.m-val{font-size:15px;font-weight:700;margin-top:2px}
 .form-group{margin-bottom:12px}
 .form-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .form-label .req{color:var(--danger)}
@@ -76,6 +76,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .badge-completed{background:var(--purple-light);color:var(--purple)}
 .badge-returned{background:var(--danger-light);color:var(--danger)}
 .badge-cancelled{background:var(--border);color:var(--muted)}
+.badge-cod-rec{background:var(--success-light);color:var(--success)}
 .order-cod{font-size:12.5px;font-weight:700;color:var(--primary);margin-top:3px}
 .search-box{position:relative;margin-bottom:10px}
 .search-box input{width:100%;padding:11px 13px 11px 38px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14.5px;background:var(--input);color:var(--text)}
@@ -154,7 +155,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .cust-brand h2{font-size:20px;font-weight:800;color:var(--primary)}
 .cust-brand p{font-size:12px;color:var(--muted);margin-top:4px}
 
-/* ===== DESKTOP RESPONSIVE (>= 768px) ===== */
 @media (min-width: 768px){
   body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
   .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
@@ -168,7 +168,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   .stat-card{padding:18px}
   .stat-num{font-size:24px}
   .stat-label{font-size:12px}
-  .m-val{font-size:18px}
+  .m-val{font-size:17px}
   #ordersList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   #ordersList .order-card{margin-bottom:0}
   #ordersList .empty-state{grid-column:1 / -1}
@@ -194,7 +194,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 @media (min-width: 1200px){
   #ordersList{grid-template-columns:repeat(3,1fr)}
 }
-/* Customer Mode: remove admin padding/sidebar */
 body.customer-mode{padding-left:0!important;padding-bottom:30px;max-width:560px;margin:0 auto}
 body.customer-mode .bottom-bar, body.customer-mode #mainHeader, body.customer-mode .fab{display:none!important}
 body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
@@ -218,7 +217,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   </div>
 </div>
 
-<!-- LOGIN -->
 <div id="screen-login" class="screen active">
   <div class="card login-card">
     <div style="text-align:center;margin-bottom:16px">
@@ -226,18 +224,17 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <h2 style="font-size:19px;margin-top:6px">MS Glowing Orders</h2>
       <p style="font-size:12px;color:var(--muted)">Login to continue</p>
     </div>
-    <div class="form-group"><label class="form-label">Username</label><input id="loginUser" class="form-input" placeholder="admin or user" autocomplete="username"></div>
+    <div class="form-group"><label class="form-label">Email</label><input id="loginEmail" class="form-input" type="email" placeholder="admin@msglowing.lk" autocomplete="username"></div>
     <div class="form-group"><label class="form-label">Password</label><input id="loginPass" class="form-input" type="password" placeholder="Password" autocomplete="current-password"></div>
     <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
       <button class="btn btn-outline" onclick="openCustomerLinkModal()">🛒 Customer Order Form Link</button>
-      <p style="font-size:11px;color:var(--faint);margin-top:8px;text-align:center">Share this link with customers — they can fill the form & send via WhatsApp. No login needed.</p>
+      <p style="font-size:11px;color:var(--faint);margin-top:8px;text-align:center">Share this link with customers</p>
     </div>
-    <p style="font-size:11px;color:var(--faint);margin-top:12px;text-align:center">Default Admin: <b>admin / admin123</b><br>Default User: <b>user / user123</b></p>
+    <p style="font-size:11px;color:var(--faint);margin-top:12px;text-align:center">Default Admin: <b>admin@msglowing.lk / admin123</b><br>Default User: <b>user@msglowing.lk / user123</b></p>
   </div>
 </div>
 
-<!-- CUSTOMER ORDER FORM (Public, no login) -->
 <div id="screen-customer" class="screen">
   <div class="cust-brand">
     <h2>🛍 MS Glowing</h2>
@@ -249,9 +246,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div class="form-group"><label class="form-label">Address <span class="req">*</span></label><textarea id="c_address" class="form-textarea" rows="2" placeholder="No, Street, Town"></textarea></div>
     <div class="form-group">
       <label class="form-label">District</label>
-      <select id="c_district" class="form-select">
-        <option value="">-- Select District --</option>
-      </select>
+      <select id="c_district" class="form-select"><option value="">-- Select District --</option></select>
     </div>
     <div class="form-group"><label class="form-label">City</label><input id="c_city" class="form-input" placeholder="e.g. Maharagama"></div>
     <div class="form-group">
@@ -274,7 +269,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   </div>
 </div>
 
-<!-- DASHBOARD -->
 <div id="screen-dashboard" class="screen">
   <div class="stats-grid">
     <div class="stat-card"><div class="stat-icon pending">⏳</div><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending</div></div>
@@ -287,8 +281,17 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div class="money-grid">
       <div><div class="m-label">Today COD</div><div class="m-val" id="mToday">Rs 0</div></div>
       <div><div class="m-label">Total COD</div><div class="m-val" id="mCod">Rs 0</div></div>
+      <div><div class="m-label">Today Profit</div><div class="m-val" id="mTodayProfit" style="color:var(--success)">Rs 0</div></div>
+      <div><div class="m-label">Total Profit</div><div class="m-val" id="mProfit" style="color:var(--success)">Rs 0</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">💰 Courier Settlement</div>
+    <div class="money-grid">
+      <div><div class="m-label">Pending COD</div><div class="m-val" id="mPendingCod" style="color:var(--warning)">Rs 0</div></div>
+      <div><div class="m-label">Settled COD</div><div class="m-val" id="mSettledCod" style="color:var(--success)">Rs 0</div></div>
       <div><div class="m-label">Courier Charges</div><div class="m-val" id="mCharge">Rs 0</div></div>
-      <div><div class="m-label">Net (COD - Charge)</div><div class="m-val" id="mNet" style="color:var(--success)">Rs 0</div></div>
+      <div><div class="m-label">Net (COD - Charge)</div><div class="m-val" id="mNet">Rs 0</div></div>
     </div>
   </div>
   <div class="card" id="lowStockCard" hidden>
@@ -296,7 +299,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div id="lowStockList"></div>
   </div>
   <div class="card">
-    <div class="card-title">📦 Active Items (Pending / Ready / Dispatched)</div>
+    <div class="card-title">📦 Active Items</div>
     <div id="itemSummaryList"></div>
   </div>
   <div class="card">
@@ -305,11 +308,10 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   </div>
 </div>
 
-<!-- FORM -->
 <div id="screen-form" class="screen">
   <div class="card">
     <div class="card-title" id="formTitle">➕ Add New Order</div>
-    <button type="button" class="btn btn-outline" style="margin-bottom:14px" onclick="openWhatsAppParser()">📋 Paste WhatsApp Order (Magic Paste)</button>
+    <button type="button" class="btn btn-outline" style="margin-bottom:14px" onclick="openWhatsAppParser()">📋 Paste WhatsApp Order</button>
     <div class="form-group"><label class="form-label">Order Number (auto)</label><input id="f_orderNumber" class="form-input" readonly placeholder="Enter phone first"></div>
     <div class="form-group">
       <label class="form-label">Waybill ID <span class="auto-badge">AUTO</span></label>
@@ -319,7 +321,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
         <select id="f_rangeSelect" class="form-select wb-range" onchange="nextWaybill()"></select>
         <button type="button" id="wbNextBtn" class="mini-btn primary wb-next" onclick="nextWaybill()">Next</button>
       </div>
-      <div class="form-hint">Range එකෙන් auto එනවා. Scan හෝ manual type කරන්නත් පුළුවන්.</div>
     </div>
     <div class="form-group"><label class="form-label">Receiver Name <span class="req">*</span></label><input id="f_receiverName" class="form-input"></div>
     <div class="form-group">
@@ -330,9 +331,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div class="form-group"><label class="form-label">Delivery Address</label><textarea id="f_deliveryAddress" class="form-textarea" rows="2"></textarea></div>
     <div class="form-group">
       <label class="form-label">District</label>
-      <select id="f_district" class="form-select" onchange="onDistrictChange()">
-        <option value="">-- Select District --</option>
-      </select>
+      <select id="f_district" class="form-select" onchange="onDistrictChange()"><option value="">-- Select District --</option></select>
       <input id="f_districtOther" class="form-input" placeholder="Type district name" hidden style="margin-top:6px">
     </div>
     <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
@@ -351,17 +350,14 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div class="form-group">
       <label class="form-label">Courier Charge (Rs.)</label>
       <input id="f_courierCharge" class="form-input" type="number" inputmode="numeric" placeholder="0">
-      <div class="form-hint">Delivery fee</div>
     </div>
     <div class="form-group">
       <label class="form-label">COD (Rs.) <span class="auto-badge">AUTO</span></label>
       <input id="f_cod" class="form-input" type="number" inputmode="numeric" placeholder="0">
-      <div class="form-hint">Item Price × Qty + Courier Charge (editable)</div>
     </div>
     <div class="form-group">
-      <label class="form-label">Actual Product Value (if COD 0.00) <span class="auto-badge">AUTO</span></label>
+      <label class="form-label">Actual Product Value <span class="auto-badge">AUTO</span></label>
       <input id="f_actualValue" class="form-input" type="number" inputmode="numeric" placeholder="0">
-      <div class="form-hint">Item Price × Qty (used when COD is 0.00)</div>
     </div>
     <div class="action-group">
       <button class="btn btn-primary" id="saveBtn" onclick="saveOrder()">💾 Save Order</button>
@@ -370,9 +366,8 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   </div>
 </div>
 
-<!-- ORDERS -->
 <div id="screen-orders" class="screen">
-  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search name, phone, waybill, item..." oninput="onSearch()"></div>
+  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search..." oninput="onSearch()"></div>
   <div class="chips" id="statusChips">
     <button class="chip active" data-f="all" onclick="setFilter('all',this)">All</button>
     <button class="chip" data-f="pending" onclick="setFilter('pending',this)">Pending</button>
@@ -396,7 +391,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <option value="asc">Oldest</option>
     </select>
   </div>
-
   <div class="bulk-bar" id="bulkReadyBar" hidden>
     <span class="bulk-info" id="bulkReadyInfo">0 selected</span>
     <div class="row-inline" style="flex:1;justify-content:flex-end">
@@ -405,24 +399,17 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <button class="btn btn-success" onclick="bulkMarkReady()">✅ Mark Ready</button>
     </div>
   </div>
-
   <div id="ordersList"></div>
   <button class="btn btn-outline" id="loadMoreBtn" hidden onclick="loadMore()">Load more</button>
 </div>
 
-<!-- DETAIL -->
 <div id="screen-detail" class="screen"><div id="detailContent"></div></div>
 
-<!-- EXPORT -->
 <div id="screen-export" class="screen">
   <div class="card">
-    <div class="card-title">📊 Export Courier Excel (Template Match)</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">
-      Sheet1: Waybill Id, Order Number, Receiver Name, Delivery Address, District Name, City, Receiver Phone, COD, Description, Actual Value<br>
-      Sheet2: District list (25 districts)
-    </p>
-    <div class="form-group"><label class="form-label">Date From (optional)</label><input id="expDateFrom" class="form-input" type="date" onchange="renderExportPreview()"></div>
-    <div class="form-group"><label class="form-label">Date To (optional)</label><input id="expDateTo" class="form-input" type="date" onchange="renderExportPreview()"></div>
+    <div class="card-title">📊 Export Courier Excel</div>
+    <div class="form-group"><label class="form-label">Date From</label><input id="expDateFrom" class="form-input" type="date" onchange="renderExportPreview()"></div>
+    <div class="form-group"><label class="form-label">Date To</label><input id="expDateTo" class="form-input" type="date" onchange="renderExportPreview()"></div>
     <div class="form-group">
       <label class="form-label">Status</label>
       <select id="expStatus" class="form-select" onchange="renderExportPreview()">
@@ -430,41 +417,23 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
         <option value="pending">Pending</option>
         <option value="dispatched">Dispatched</option>
         <option value="completed">Completed</option>
-        <option value="returned">Returned</option>
-        <option value="cancelled">Cancelled</option>
         <option value="all">All</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Sort by Date</label>
-      <select id="expSort" class="form-select" onchange="renderExportPreview()">
-        <option value="desc">Newest First</option>
-        <option value="asc">Oldest First</option>
       </select>
     </div>
     <button class="btn btn-primary" onclick="exportFiltered()">📥 Export Courier Excel</button>
   </div>
-
   <div class="card">
     <div class="card-title">👁 Preview (<span id="previewCount">0</span>)</div>
     <div id="exportPreview"></div>
   </div>
-
   <div class="card" id="bulkCompleteCard" hidden>
-    <div class="card-title">✅ After Export — Complete Orders</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Courier එකට දුන්නට පස්සේ, මේ ready orders ඔක්කොම එක click එකෙන් completed කරන්න. Stock auto අඩු වෙනවා.</p>
+    <div class="card-title">✅ Complete Orders</div>
     <div id="bulkReadyInfo2" style="font-size:13px;margin-bottom:10px;padding:10px;background:var(--soft);border-radius:8px"></div>
     <button class="btn btn-purple" id="bulkCompleteBtn" onclick="bulkCompleteExported()">📦 Complete Ready Orders</button>
   </div>
 </div>
 
-<!-- ADMIN -->
 <div id="screen-admin" class="screen">
-  <div class="card" id="backupCard" hidden>
-    <div class="card-title">🛡 System</div>
-    <button class="btn btn-outline" style="margin-bottom:8px" onclick="runBackupNow()">💾 Run Google Drive Backup Now</button>
-    <button class="btn btn-outline" onclick="openCustomerLinkModal()">🛒 Customer Order Form Link</button>
-  </div>
   <div class="chips">
     <button class="chip active" id="atab-items" onclick="switchAdminTab('items')">📦 Items</button>
     <button class="chip" id="atab-ranges" onclick="switchAdminTab('ranges')">🚚 Waybill</button>
@@ -475,56 +444,56 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   </div>
   <div id="admin-items">
     <div class="card">
-      <div class="card-title">Add New Item & Stock</div>
-      <div class="form-group"><input id="newItemName" class="form-input" placeholder="Item name (e.g. Ladies Handbag)"></div>
+      <div class="card-title">Add New Item</div>
+      <div class="form-group"><input id="newItemName" class="form-input" placeholder="Item name"></div>
       <div class="row-inline" style="margin-bottom:12px">
         <input id="newItemStock" class="form-input" type="number" placeholder="Stock" style="flex:1">
         <input id="newItemPrice" class="form-input" type="number" placeholder="Price" style="flex:1">
-        <input id="newItemLow" class="form-input" type="number" placeholder="Low alert" style="flex:1">
+        <input id="newItemCost" class="form-input" type="number" placeholder="Cost" style="flex:1">
+        <input id="newItemLow" class="form-input" type="number" placeholder="Low" style="flex:1">
       </div>
       <button class="btn btn-primary" onclick="addItem()">➕ Add Item</button>
     </div>
-    <div class="card"><div class="card-title">Items & Stock List</div><div id="adminItemsList"></div></div>
+    <div class="card"><div class="card-title">Items List</div><div id="adminItemsList"></div></div>
   </div>
   <div id="admin-ranges" hidden>
     <div class="card">
       <div class="card-title">Add Waybill Range</div>
-      <div class="form-group"><input id="newRangeLabel" class="form-input" placeholder="Label (e.g. Dec Batch)"></div>
-      <div class="form-group"><input id="newRangeStart" class="form-input" placeholder="Start (e.g. WB1001)"></div>
-      <div class="form-group"><input id="newRangeEnd" class="form-input" placeholder="End (e.g. WB1100)"></div>
+      <div class="form-group"><input id="newRangeLabel" class="form-input" placeholder="Label"></div>
+      <div class="form-group"><input id="newRangeStart" class="form-input" placeholder="Start"></div>
+      <div class="form-group"><input id="newRangeEnd" class="form-input" placeholder="End"></div>
       <button class="btn btn-primary" onclick="addRange()">➕ Add Range</button>
     </div>
-    <div class="card"><div class="card-title">Saved Ranges</div><div id="adminRangesList"></div></div>
+    <div class="card"><div class="card-title">Ranges</div><div id="adminRangesList"></div></div>
   </div>
   <div id="admin-couriers" hidden>
     <div class="card">
       <div class="card-title">Add Courier</div>
-      <div class="form-group"><input id="newCourierName" class="form-input" placeholder="Courier name (e.g. Koombiyo)"></div>
-      <div class="form-group"><input id="newCourierPhone" class="form-input" placeholder="Phone (optional)"></div>
+      <div class="form-group"><input id="newCourierName" class="form-input" placeholder="Courier name"></div>
+      <div class="form-group"><input id="newCourierPhone" class="form-input" placeholder="Phone"></div>
       <button class="btn btn-primary" onclick="addCourier()">➕ Add Courier</button>
     </div>
-    <div class="card"><div class="card-title">Couriers List</div><div id="adminCouriersList"></div></div>
+    <div class="card"><div class="card-title">Couriers</div><div id="adminCouriersList"></div></div>
   </div>
   <div id="admin-users" hidden>
     <div class="card">
-      <div class="card-title">Add User</div>
-      <div class="form-group"><input id="newUserName" class="form-input" placeholder="Username"></div>
-      <div class="form-group"><input id="newUserPass" class="form-input" placeholder="Password"></div>
+      <div class="card-title">Add User (Admin)</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Users Supabase Dashboard → Authentication → Users වලින් add කරන්න. Role මෙතනින් set කරන්න.</p>
+      <div class="form-group"><input id="newUserEmail" class="form-input" placeholder="Email"></div>
       <div class="form-group"><input id="newUserFull" class="form-input" placeholder="Full Name"></div>
       <div class="form-group"><select id="newUserRole" class="form-select"><option value="user">User</option><option value="admin">Admin</option></select></div>
-      <button class="btn btn-primary" onclick="addUser()">➕ Add User</button>
+      <button class="btn btn-primary" onclick="addUserRole()">➕ Add Role</button>
     </div>
-    <div class="card"><div class="card-title">Users List</div><div id="adminUsersList"></div></div>
+    <div class="card"><div class="card-title">User Roles</div><div id="adminUsersList"></div></div>
   </div>
   <div id="admin-customers" hidden>
     <div class="card">
-      <div class="card-title">Customers (auto-collected)</div>
-      <div class="search-box"><span class="search-icon">🔍</span><input id="custSearch" placeholder="Search phone / name..." oninput="renderCustomers()"></div>
+      <div class="card-title">Customers</div>
       <div id="custList"></div>
     </div>
   </div>
   <div id="admin-logs" hidden>
-    <div class="card"><div class="card-title">Activity Logs (last 100)</div><div id="logList"></div></div>
+    <div class="card"><div class="card-title">Activity Logs</div><div id="logList"></div></div>
   </div>
 </div>
 
@@ -562,25 +531,25 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ================= CONFIG =================
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2c3CXrcYausqBSh14dyIScY1KiBpsuVzcF22y-HcxOZP3YitCwea-E5ZVS7ceoIUU/exec';
-const OWNER_WHATSAPP = '94713422529'; // 071 3422529
-// ==========================================
-const LS = { session:'bs_session', dark:'bs_dark', queue:'bs_queue', lastSync:'bs_lastSync' };
-const PAGE = 40;
-const STALE_MS = 90000;
-const AUTO_REFRESH_MS = 180000;
+// ========== SUPABASE CONFIG ==========
+const SUPABASE_URL = 'https://ytihobstbiztqrxhpmhe.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_pGOd1W4iSCR8Vk7fPT3BFw_oMoz8jwO';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// =====================================
+
+const OWNER_WHATSAPP = '94713422529';
+const LS = { dark:'bs_dark', queue:'bs_queue' };
 const SHOP = 'MS Glowing';
 const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
 
 const state = {
-  token:null, user:null,
-  orders:[], items:[], ranges:[], couriers:[], customers:[], users:[], logs:[],
-  filter:'all', search:'', dateFrom:'', dateTo:'', sort:'desc', shown:PAGE,
-  editingId:null, loading:false, queue:[], lastFetch:0, currentScreen:'login',
-  selectedPending:new Set(),
-  publicCatalog:[]
+  user:null,
+  orders:[], items:[], ranges:[], couriers:[], customers:[], logs:[],
+  filter:'all', search:'', dateFrom:'', dateTo:'', sort:'desc', shown:40,
+  editingId:null, loading:false, queue:[], selectedPending:new Set(),
+  currentScreen:'login', realtimeChannel:null, publicCatalog:[]
 };
 let processingQueue = false;
 let qrScanner = null;
@@ -602,27 +571,19 @@ function formatPhoneForCourier(p){ let d=String(p||'').replace(/\D/g,''); if (d.
 
 function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2400); }
 function setLoading(show, text){ state.loading=!!show; el('loading').classList.toggle('show', !!show); if(text) el('loadingText').textContent=text; }
-function cacheSet(k,v){ try{ localStorage.setItem('bs_cache_'+k, JSON.stringify(v)); }catch(e){} }
-function cacheGet(k){ try{ return JSON.parse(localStorage.getItem('bs_cache_'+k)||'null'); }catch(e){ return null; } }
-function updateSyncBadge(){
-  if (!state.lastFetch || !el('syncBadge')) return;
-  const s = Math.floor((Date.now()-state.lastFetch)/1000);
-  let txt;
-  if (s<5) txt='just now';
-  else if (s<60) txt = s+'s ago';
-  else if (s<3600) txt = Math.floor(s/60)+'m ago';
-  else txt = Math.floor(s/3600)+'h ago';
-  el('syncBadge').textContent = '🔄 Synced ' + txt;
-}
-
 function populateDistricts(){
   const sel = el('f_district');
-  sel.innerHTML = '<option value="">-- Select District --</option>' +
-    DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('') +
-    '<option value="__other__">➕ Other (type below)</option>';
+  sel.innerHTML = '<option value="">-- Select District --</option>' + DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('') + '<option value="__other__">➕ Other (type below)</option>';
   const csel = el('c_district');
   if (csel) csel.innerHTML = '<option value="">-- Select District --</option>' + DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('');
 }
+function toggleTheme(){
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  if (dark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem(LS.dark,'0'); }
+  else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem(LS.dark,'1'); }
+  updateThemeBtn();
+}
+function updateThemeBtn(){ if(el('themeBtn')) el('themeBtn').textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; }
 
 function openModal(title, bodyHtml, onSave, saveText){
   el('modalTitle').textContent = title;
@@ -640,175 +601,214 @@ async function modalSaveClick(){
   finally { btn.disabled = false; }
 }
 
-async function api(action, params){
-  if (!navigator.onLine && action!=='login' && action!=='publicCatalog') throw new Error('OFFLINE');
-  let res;
+// ===== SUPABASE HELPERS =====
+async function fetchCoreData(){
+  const [orders, items, ranges, couriers, customers] = await Promise.all([
+    supabase.from('orders').select('*').order('created_at',{ascending:false}).limit(200),
+    supabase.from('items').select('*').order('name'),
+    supabase.from('waybill_ranges').select('*').order('created_at'),
+    supabase.from('couriers').select('*').order('name'),
+    supabase.from('customers').select('*').order('updated_at',{ascending:false}).limit(500)
+  ]);
+  if (orders.error) throw orders.error;
+  if (items.error) throw items.error;
+  if (ranges.error) throw ranges.error;
+  if (couriers.error) throw couriers.error;
+  if (customers.error) throw customers.error;
+  state.orders = orders.data || [];
+  state.items = items.data || [];
+  state.ranges = ranges.data || [];
+  state.couriers = couriers.data || [];
+  state.customers = customers.data || [];
+}
+
+async function loadAdminData(){
+  if (!state.user || state.user.role!=='admin') return;
+  const [logs, roles] = await Promise.all([
+    supabase.from('activity_logs').select('*').order('timestamp',{ascending:false}).limit(100),
+    supabase.from('user_roles').select('*').order('username')
+  ]);
+  state.logs = logs.data || [];
+  state.roles = roles.data || [];
+}
+
+async function logActivity(action, details){
   try {
-    res = await fetch(APPS_SCRIPT_URL, {
-      method:'POST',
-      body: JSON.stringify(Object.assign({action:action, token:state.token}, params||{})),
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      redirect:'follow'
+    await supabase.from('activity_logs').insert({
+      username: state.user ? state.user.email : 'system',
+      action: action,
+      details: details || ''
     });
-  } catch(e){ throw new Error('OFFLINE'); }
-  const text = await res.text();
-  let json;
-  try{ json = JSON.parse(text); } catch(e){ throw new Error('Invalid server response'); }
-  if (!json.ok){
-    if (json.error==='AUTH_EXPIRED'){ handleAuthExpired(); }
-    throw new Error(json.error||'Error');
-  }
-  return json.data;
+  } catch(e){ console.error(e); }
 }
 
-function handleAuthExpired(){ clearSession(); toast('Session expired — login again','error'); showLogin(); }
-function clearSession(){ localStorage.removeItem(LS.session); state.token=null; state.user=null; }
-function showLogin(){ if (CUSTOMER_MODE) return; state.currentScreen='login'; el('screen-login').classList.add('active'); el('mainHeader').hidden=true; el('bottomBar').hidden=true; document.querySelectorAll('.screen').forEach(s=>{ if(s.id!=='screen-login') s.classList.remove('active'); }); }
-
-function toggleTheme(){
-  const dark = document.documentElement.getAttribute('data-theme')==='dark';
-  if (dark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem(LS.dark,'0'); }
-  else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem(LS.dark,'1'); }
-  updateThemeBtn();
+async function upsertCustomer(data){
+  const phone = String(data.receiver_phone||'').trim();
+  if (!phone) return;
+  await supabase.from('customers').upsert({
+    phone: phone,
+    name: data.receiver_name||'',
+    address: data.delivery_address||'',
+    district: data.district||'',
+    city: data.city||'',
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'phone' });
 }
-function updateThemeBtn(){ if(el('themeBtn')) el('themeBtn').textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; }
 
-function saveQueue(){ localStorage.setItem(LS.queue, JSON.stringify(state.queue)); updateQueueBadge(); }
-function enqueue(action, params){ state.queue.push({action:action, params:params, ts:Date.now()}); saveQueue(); }
-function updateQueueBadge(){ const b=el('queueBadge'); if(!b) return; b.hidden = !state.queue.length; el('queueCount').textContent = state.queue.length; }
-async function processQueue(){
-  if (processingQueue || !state.queue.length || !navigator.onLine || !state.token) return;
-  processingQueue = true;
-  setLoading(true,'Syncing...');
-  let remaining = [];
-  for (let i=0;i<state.queue.length;i++){
-    const q = state.queue[i];
-    try { await api(q.action, q.params); }
-    catch(e){
-      if (e.message==='OFFLINE'){ remaining = state.queue.slice(i); break; }
-      console.error('Queue drop', q, e);
-    }
+// ===== AUTH =====
+async function checkSession(){
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session && session.user){
+    const email = session.user.email;
+    const { data: roleData } = await supabase.from('user_roles').select('*').eq('username', email).single();
+    state.user = {
+      email: email,
+      role: roleData ? roleData.role : 'user',
+      name: roleData ? roleData.full_name : email,
+      id: session.user.id
+    };
+    return true;
   }
-  state.queue = remaining; saveQueue();
-  processingQueue = false; setLoading(false);
-  if (!remaining.length){
-    toast('✅ Offline changes synced');
-    try { await loadAll(true); } catch(e){}
-  }
+  return false;
 }
 
 async function doLogin(){
-  const u = el('loginUser').value.trim(), p = el('loginPass').value.trim();
-  if (!u || !p){ toast('Enter username & password','error'); return; }
+  const email = el('loginEmail').value.trim();
+  const password = el('loginPass').value.trim();
+  if (!email || !password){ toast('Enter email & password','error'); return; }
   setLoading(true,'Logging in...');
   try {
-    const user = await api('login', {username:u, password:p});
-    state.token = user.token; state.user = {username:user.username, role:user.role, name:user.name};
-    localStorage.setItem(LS.session, JSON.stringify(state.user));
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: password });
+    if (error) throw error;
+    const { data: roleData } = await supabase.from('user_roles').select('*').eq('username', email).single();
+    state.user = {
+      email: email,
+      role: roleData ? roleData.role : 'user',
+      name: roleData ? roleData.full_name : email,
+      id: data.user.id
+    };
     await initApp();
-  } catch(e){ toast('❌ '+e.message,'error'); }
+  } catch(e){ toast('❌ ' + (e.message || 'Login failed'),'error'); }
   finally { setLoading(false); }
 }
-function logout(){ if(!confirm('Logout?')) return; clearSession(); location.reload(); }
 
-function applyBootstrap(data){
-  if (!data) return;
-  if (data.orders) state.orders = data.orders;
-  if (data.items) state.items = data.items;
-  if (data.ranges) state.ranges = data.ranges;
-  if (data.couriers) state.couriers = data.couriers;
-  if (data.customers) state.customers = data.customers;
-  if (data.users) state.users = data.users;
-  if (data.logs) state.logs = data.logs;
-  cacheSet('orders', state.orders); cacheSet('items', state.items);
-  cacheSet('ranges', state.ranges); cacheSet('couriers', state.couriers);
-  cacheSet('customers', state.customers);
-  state.lastFetch = Date.now();
-  localStorage.setItem(LS.lastSync, String(state.lastFetch));
+async function logout(){
+  if (!confirm('Logout?')) return;
+  await supabase.auth.signOut();
+  state.user = null;
+  if (state.realtimeChannel){ supabase.removeChannel(state.realtimeChannel); state.realtimeChannel = null; }
+  location.reload();
 }
 
-async function loadAll(silent){
-  if (!navigator.onLine){
-    if (!silent) toast('📴 Offline — showing cached','error');
-    return;
+function showLogin(){
+  if (CUSTOMER_MODE) return;
+  state.currentScreen = 'login';
+  el('screen-login').classList.add('active');
+  el('mainHeader').hidden = true;
+  el('bottomBar').hidden = true;
+  document.querySelectorAll('.screen').forEach(s=>{ if(s.id!=='screen-login') s.classList.remove('active'); });
+}
+
+// ===== REALTIME =====
+function setupRealtime(){
+  if (state.realtimeChannel) return;
+  state.realtimeChannel = supabase
+    .channel('ms-glowing-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+      handleOrderChange(payload);
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, (payload) => {
+      handleItemChange(payload);
+    })
+    .subscribe((status) => {
+      console.log('Realtime:', status);
+    });
+}
+
+function handleOrderChange(payload){
+  const ev = payload.eventType;
+  if (ev === 'INSERT'){
+    if (!state.orders.find(o=>o.id===payload.new.id)) state.orders.unshift(payload.new);
+    toast('🔔 New order: ' + payload.new.receiver_name);
+  } else if (ev === 'UPDATE'){
+    const idx = state.orders.findIndex(o=>o.id===payload.new.id);
+    if (idx !== -1) state.orders[idx] = payload.new;
+    if (state.currentScreen === 'detail' && state.editingId === payload.new.id) openDetail(payload.new.id);
+  } else if (ev === 'DELETE'){
+    state.orders = state.orders.filter(o=>o.id!==payload.old.id);
   }
-  if (!silent) setLoading(true,'Loading...');
-  try {
-    const data = await api('bootstrap');
-    applyBootstrap(data);
-    populateAllSelects();
-    renderAll();
-    if (state.currentScreen === 'export') renderExportPreview();
-    if (state.currentScreen === 'admin') renderAdmin();
-    updateSyncBadge();
-  } catch(e){
-    if (e.message==='OFFLINE'){ if (!silent) toast('📴 Offline','error'); }
-    else { if (!silent) toast(e.message,'error'); else console.error(e); }
-  } finally { if (!silent) setLoading(false); }
+  renderAll();
+  if (state.currentScreen === 'export') renderExportPreview();
 }
 
+function handleItemChange(payload){
+  const ev = payload.eventType;
+  if (ev === 'INSERT'){ state.items.push(payload.new); }
+  else if (ev === 'UPDATE'){
+    const idx = state.items.findIndex(i=>i.id===payload.new.id);
+    if (idx !== -1) state.items[idx] = payload.new;
+  } else if (ev === 'DELETE'){
+    state.items = state.items.filter(i=>i.id!==payload.old.id);
+  }
+  populateAllSelects();
+  renderAll();
+  if (state.currentScreen === 'admin') renderAdmin();
+}
+
+// ===== APP INIT =====
 async function initApp(){
   el('screen-login').classList.remove('active');
   el('mainHeader').hidden = false;
   el('bottomBar').hidden = false;
-  const admin = state.user.role==='admin';
+  const admin = state.user.role === 'admin';
   el('headerSubtitle').textContent = state.user.name + ' (' + state.user.role + ')';
   el('navAdminBtn').innerHTML = '<span class="nav-icon">'+(admin?'⚙️':'📦')+'</span>'+(admin?'Admin':'Stock');
   ['ranges','couriers','users','customers','logs'].forEach(t=>{ el('atab-'+t).style.display = admin?'':'none'; });
-  el('backupCard').hidden = !admin;
 
-  state.orders = cacheGet('orders')||[];
-  state.items = cacheGet('items')||[];
-  state.ranges = cacheGet('ranges')||[];
-  state.couriers = cacheGet('couriers')||[];
-  state.customers = cacheGet('customers')||[];
-  state.lastFetch = Number(localStorage.getItem(LS.lastSync))||0;
-  populateAllSelects();
-  renderAll();
-  updateSyncBadge();
-  showScreen('dashboard');
-
-  if (navigator.onLine){ processQueue(); loadAll(true); }
-}
-
-async function refreshData(){
-  if (!navigator.onLine){ toast('📴 Offline','error'); return; }
-  setLoading(true,'Refreshing...');
-  try { await processQueue(); await loadAll(true); toast('✅ Refreshed'); }
-  catch(e){ toast(e.message,'error'); }
+  setLoading(true,'Loading...');
+  try {
+    await fetchCoreData();
+    if (admin) await loadAdminData();
+    populateAllSelects();
+    renderAll();
+    showScreen('dashboard');
+    setupRealtime();
+  } catch(e){ toast('Load error: ' + e.message, 'error'); }
   finally { setLoading(false); }
 }
 
-function shouldRefresh(){ return !state.lastFetch || (Date.now()-state.lastFetch) > STALE_MS; }
+async function refreshData(){
+  setLoading(true,'Refreshing...');
+  try {
+    await fetchCoreData();
+    if (state.user.role==='admin') await loadAdminData();
+    populateAllSelects();
+    renderAll();
+    if (state.currentScreen === 'export') renderExportPreview();
+    if (state.currentScreen === 'admin') renderAdmin();
+    toast('✅ Refreshed');
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
+}
 
 function populateAllSelects(){
   const sel = el('f_itemSelect'); const cur = sel.value;
   sel.innerHTML = '<option value="">-- Select item (optional) --</option>' + state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' (Stock: '+i.stock+' · Rs.'+i.price+')</option>').join('');
   if (cur) sel.value = cur;
-
   const rs = el('f_rangeSelect'); const curR = rs.value;
   rs.innerHTML = state.ranges.length ? state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+' ('+esc(r.start_code)+'-'+esc(r.end_code)+')</option>').join('') : '<option value="">No range</option>';
   if (curR) rs.value = curR;
   const hasRanges = state.ranges.length > 0;
-  rs.hidden = !hasRanges;
-  el('wbNextBtn').hidden = !hasRanges;
-
+  rs.hidden = !hasRanges; el('wbNextBtn').hidden = !hasRanges;
   el('courierList').innerHTML = state.couriers.map(c=>'<option value="'+esc(c.name)+'">').join('');
   el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
 }
 
-// ===== DISTRICT =====
 function onDistrictChange(){
-  const v = el('f_district').value;
-  const other = el('f_districtOther');
-  if (v === '__other__'){ other.hidden = false; other.focus(); }
-  else { other.hidden = true; other.value = ''; }
+  const v = el('f_district').value; const other = el('f_districtOther');
+  if (v === '__other__'){ other.hidden = false; other.focus(); } else { other.hidden = true; other.value = ''; }
 }
-function getDistrictValue(){
-  const v = el('f_district').value;
-  if (v === '__other__') return el('f_districtOther').value.trim();
-  return v;
-}
+function getDistrictValue(){ const v = el('f_district').value; return v === '__other__' ? el('f_districtOther').value.trim() : v; }
 function setDistrictValue(val){
   val = String(val||'').trim();
   const sel = el('f_district'), other = el('f_districtOther');
@@ -818,28 +818,20 @@ function setDistrictValue(val){
   else { sel.value='__other__'; other.hidden=false; other.value = val; }
 }
 
-// ===== AUTO-CALC =====
 function recalcValues(){
-  const itemId = el('f_itemSelect').value;
-  if (!itemId) return;
-  const it = state.items.find(i=>String(i.id)===String(itemId));
-  if (!it) return;
+  const itemId = el('f_itemSelect').value; if (!itemId) return;
+  const it = state.items.find(i=>String(i.id)===String(itemId)); if (!it) return;
   const qty = Math.max(1, parseInt(el('f_quantity').value,10)||1);
   const charge = parseFloat(el('f_courierCharge').value)||0;
   const itemTotal = num(it.price) * qty;
   el('f_actualValue').value = itemTotal;
   el('f_cod').value = itemTotal + charge;
 }
-
 function onItemSelect(){
   const id = el('f_itemSelect').value; if(!id) return;
   const it = state.items.find(i=>String(i.id)===String(id));
-  if (it){
-    el('f_description').value = it.name;
-    recalcValues();
-  }
+  if (it){ el('f_description').value = it.name; recalcValues(); }
 }
-
 el('f_quantity').addEventListener('input', recalcValues);
 el('f_courierCharge').addEventListener('input', recalcValues);
 
@@ -857,48 +849,50 @@ function onPhoneChange(){
 }
 
 // ===== WAYBILL =====
+async function getNextWaybill(rangeId){
+  let r = rangeId ? state.ranges.find(x=>String(x.id)===String(rangeId)) : state.ranges[0];
+  if (!r) throw new Error('No waybill range defined');
+  const m1 = r.start_code.match(/^(.*?)(\d+)$/);
+  const m2 = r.end_code.match(/^(.*?)(\d+)$/);
+  if (!m1 || !m2) throw new Error('Invalid range codes');
+  const prefix = m1[1], startNum = parseInt(m1[2],10), endNum = parseInt(m2[2],10), pad = m1[2].length;
+  let maxUsed = null;
+  state.orders.forEach(o=>{
+    if (!o.waybill_id) return;
+    const info = o.waybill_id.match(/^(.*?)(\d+)$/);
+    if (!info) return;
+    if (info[1].toLowerCase() !== prefix.toLowerCase()) return;
+    const n = parseInt(info[2],10);
+    if (n >= startNum && n <= endNum && (maxUsed===null || n > maxUsed)) maxUsed = n;
+  });
+  const next = maxUsed===null ? startNum : maxUsed+1;
+  if (next > endNum) throw new Error('Waybill range exhausted: '+r.label);
+  return prefix + String(next).padStart(pad,'0');
+}
+
 async function autoFillWaybill(){
   if (!state.ranges.length) return;
-  try {
-    const r = await api('getNextWaybill', {rangeId: el('f_rangeSelect').value});
-    if (r && r.waybill) el('f_waybillId').value = r.waybill;
-  } catch(e){ /* silent */ }
+  try { const wb = await getNextWaybill(el('f_rangeSelect').value); if (wb) el('f_waybillId').value = wb; } catch(e){}
 }
 async function nextWaybill(){
-  if (!state.ranges.length){ toast('Add a waybill range in Admin first','error'); return; }
-  try {
-    const r = await api('getNextWaybill', {rangeId: el('f_rangeSelect').value});
-    el('f_waybillId').value = r.waybill;
-    toast('Waybill: '+r.waybill);
-  } catch(e){ toast(e.message,'error'); }
+  if (!state.ranges.length){ toast('Add waybill range in Admin first','error'); return; }
+  try { const wb = await getNextWaybill(el('f_rangeSelect').value); el('f_waybillId').value = wb; toast('Waybill: '+wb); }
+  catch(e){ toast(e.message,'error'); }
 }
 
 // ===== SCAN =====
 function startScan(){
   el('scanModal').hidden = false;
-  if (typeof Html5Qrcode === 'undefined'){ toast('Scanner library not loaded','error'); stopScan(); return; }
+  if (typeof Html5Qrcode === 'undefined'){ toast('Scanner not loaded','error'); stopScan(); return; }
   try {
     qrScanner = new Html5Qrcode("qrReader");
-    qrScanner.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 260, height: 140 } },
-      (text) => {
-        el('f_waybillId').value = text;
-        stopScan();
-        toast('📷 Scanned: '+text);
-      },
-      () => {}
-    ).catch(err => {
-      toast('Camera error: '+err,'error');
-      stopScan();
-    });
+    qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 260, height: 140 } },
+      (text) => { el('f_waybillId').value = text; stopScan(); toast('📷 Scanned: '+text); }, () => {}
+    ).catch(err => { toast('Camera error: '+err,'error'); stopScan(); });
   } catch(e){ toast('Error: '+e.message,'error'); stopScan(); }
 }
 function stopScan(){
-  if (qrScanner){
-    try { qrScanner.stop().then(()=>{ qrScanner.clear(); qrScanner = null; }).catch(()=>{ qrScanner = null; }); }
-    catch(e){ qrScanner = null; }
-  }
+  if (qrScanner){ try { qrScanner.stop().then(()=>{ qrScanner.clear(); qrScanner = null; }).catch(()=>{ qrScanner = null; }); } catch(e){ qrScanner = null; } }
   el('scanModal').hidden = true;
 }
 
@@ -908,7 +902,6 @@ function parseWhatsAppOrder(raw){
   const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
   const full = text.replace(/\s+/g,' ').trim();
   const out = {receiver_name:'', receiver_phone:'', delivery_address:'', district:'', city:'', postal_code:'', description:'', quantity:1, cod:'', waybill_id:'', item_id:''};
-
   const labelMap = [
     ['receiver_name', /^(?:name|full name|receiver(?: name)?|නම)\s*[:\-=]\s*(.+)$/i],
     ['receiver_phone', /^(?:phone|tel|mobile|contact|phone number|receiver phone|දුරකථන(?: අංකය)?|ෆෝන්)\s*[:\-=]\s*(.+)$/i],
@@ -919,8 +912,7 @@ function parseWhatsAppOrder(raw){
     ['description', /^(?:item|items|product|description|order|භාණ්ඩය)\s*[:\-=]\s*(.+)$/i],
     ['quantity', /^(?:qty|quantity|count|ප්‍රමාණය)\s*[:\-=]\s*(.+)$/i],
     ['cod', /^(?:cod|amount|total|මුදල)\s*[:\-=]\s*(.+)$/i],
-    ['waybill_id', /^(?:waybill(?: id)?|tracking(?: no| number)?)\s*[:\-=]\s*(.+)$/i],
-    ['note', /^(?:note|notes|remark|remarks)\s*[:\-=]\s*(.+)$/i]
+    ['waybill_id', /^(?:waybill(?: id)?|tracking(?: no| number)?)\s*[:\-=]\s*(.+)$/i]
   ];
   lines.forEach(function(line){
     for (let i=0;i<labelMap.length;i++){
@@ -930,20 +922,15 @@ function parseWhatsAppOrder(raw){
         const v = m[1].trim();
         if (key==='quantity'){ const q=parseInt(v.replace(/\D/g,''),10); if (q>0) out.quantity=q; }
         else if (key==='cod'){ const c=v.replace(/[^\d.]/g,''); if (c) out.cod=c; }
-        else if (key==='note'){ /* ignore or append */ }
         else out[key]=v;
         return;
       }
     }
   });
-
-  // Item line may include "x2" or "×2" -> split
   if (out.description){
     const m = out.description.match(/^(.*?)\s*[x×]\s*(\d{1,4})\s*$/i);
     if (m){ out.description = m[1].trim(); if (!out.quantity || out.quantity===1) out.quantity = parseInt(m[2],10)||1; }
   }
-
-  // Phone
   if (!out.receiver_phone || !/7\d{8}/.test(String(out.receiver_phone).replace(/\D/g,''))){
     const digitsOnly = text.replace(/[^\d]/g,'');
     const pm = digitsOnly.match(/(?:\+?94|0)?7\d{8}/);
@@ -955,77 +942,50 @@ function parseWhatsAppOrder(raw){
     else if (p.length===9 && p.startsWith('7')) p = '0' + p;
     out.receiver_phone = p;
   }
-
-  // Name heuristic
   if (!out.receiver_name){
     const m = full.match(/(?:my name is|name is|i am|i'm|this is|මගේ නම)\s+([A-Za-z\u0D80-\u0DFF][A-Za-z\u0D80-\u0DFF .]{2,40})/i);
     if (m) out.receiver_name = m[1].trim().replace(/\s+/g,' ');
   }
   if (!out.receiver_name){
     for (let i=0;i<lines.length;i++){
-      const line = lines[i];
-      const words = line.split(/\s+/);
-      if (words.length>=2 && words.length<=4
-          && /^[A-Za-z][A-Za-z .]+$/.test(line)
+      const line = lines[i]; const words = line.split(/\s+/);
+      if (words.length>=2 && words.length<=4 && /^[A-Za-z][A-Za-z .]+$/.test(line)
           && !/^(hi|hello|hey|dear|good|item|order|address|phone|name|i |we |want|need|please|qty|quantity|cod)/i.test(line)
-          && !/(road|street|lane|city|district|bag|rs|lkr|phone|x\d)/i.test(line)){
-        out.receiver_name = line; break;
-      }
+          && !/(road|street|lane|city|district|bag|rs|lkr|phone|x\d)/i.test(line)){ out.receiver_name = line; break; }
     }
   }
-  if (out.receiver_name){
-    out.receiver_name = out.receiver_name.split(/\b(?:from|at|near|no\.?|#)\b/i)[0].trim().replace(/[.,;]+$/,'');
-  }
-
-  // Address heuristic
+  if (out.receiver_name) out.receiver_name = out.receiver_name.split(/\b(?:from|at|near|no\.?|#)\b/i)[0].trim().replace(/[.,;]+$/,'');
   if (!out.delivery_address){
-    const addr = lines.filter(function(l){
-      return /(road|rd\b|street|st\b|lane|mawatha|mawata|avenue|ave\b|place|garden|colony|junction|no\.?\s*\d|#\s*\d|near|opposite)/i.test(l)
-        && !/^(?:name|phone|item|qty|cod|waybill)/i.test(l);
-    });
+    const addr = lines.filter(function(l){ return /(road|rd\b|street|st\b|lane|mawatha|mawata|avenue|ave\b|place|garden|colony|junction|no\.?\s*\d|#\s*\d|near|opposite)/i.test(l) && !/^(?:name|phone|item|qty|cod|waybill)/i.test(l); });
     if (addr.length) out.delivery_address = addr.join(', ');
   }
-
-  // District
   if (!out.district){
-    for (let i=0;i<DISTRICTS.length;i++){
-      const d = DISTRICTS[i];
-      if (new RegExp('\\b'+d+'\\b','i').test(full)){ out.district = d; break; }
-    }
+    for (let i=0;i<DISTRICTS.length;i++){ const d = DISTRICTS[i]; if (new RegExp('\\b'+d+'\\b','i').test(full)){ out.district = d; break; } }
   }
-
-  // Postal code
   if (!out.postal_code){
     const cleaned = text.replace(/(?:\+?94[\s\-]?|0)?7[\s\-]?\d{3}[\s\-]?\d{4}/g,' ');
     const pc = cleaned.match(/\b\d{5}\b/);
     if (pc) out.postal_code = pc[0];
   }
-
-  // Item from stock
   if (!out.item_id && state.items && state.items.length){
     for (let i=0;i<state.items.length;i++){
-      const it = state.items[i];
-      if (!it.name) continue;
+      const it = state.items[i]; if (!it.name) continue;
       const escName = it.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
       if (new RegExp(escName,'i').test(full)){ out.item_id = it.id; if(!out.description) out.description = it.name; break; }
     }
   }
-  // Description fallback
   if (!out.description){
     const km = full.match(/\b([A-Za-z]+(?:\s+[A-Za-z]+)?\s*(?:hand ?bag|school ?bag|travel ?bag|laptop ?bag|sling ?bag|backpack|bagpack|purse|wallet|clutch|bag|dress|frock|shirt))\b/i);
     if (km) out.description = km[1].trim();
   }
-  // Quantity fallback
   if (out.quantity === 1){
     const qm = full.match(/\bx\s*(\d{1,3})\b/i) || full.match(/(\d{1,3})\s*(?:pcs|pc|pieces|units|nos|items)\b/i);
     if (qm){ const q = parseInt(qm[1],10); if (q>0 && q<1000) out.quantity = q; }
   }
-  // COD
   if (!out.cod){
     const cm = full.match(/(?:rs\.?|lkr|rupees|රු\.?)\s*([\d,]+)/i);
     if (cm) out.cod = cm[1].replace(/,/g,'');
   }
-
   Object.keys(out).forEach(function(k){ if (typeof out[k]==='string') out[k]=out[k].trim(); });
   return out;
 }
@@ -1033,9 +993,7 @@ function parseWhatsAppOrder(raw){
 function applyParsedOrder(p){
   let filled = 0;
   if (p.receiver_name){ el('f_receiverName').value = p.receiver_name; filled++; }
-  if (p.receiver_phone){ el('f_receiverPhone').value = p.receiver_phone; filled++;
-    if (!state.editingId && !el('f_orderNumber').value) el('f_orderNumber').value = genOrderNum(p.receiver_phone);
-  }
+  if (p.receiver_phone){ el('f_receiverPhone').value = p.receiver_phone; filled++; if (!state.editingId && !el('f_orderNumber').value) el('f_orderNumber').value = genOrderNum(p.receiver_phone); }
   if (p.delivery_address){ el('f_deliveryAddress').value = p.delivery_address; filled++; }
   if (p.district){ setDistrictValue(p.district); filled++; }
   if (p.city){ el('f_city').value = p.city; filled++; }
@@ -1046,37 +1004,31 @@ function applyParsedOrder(p){
   if (p.quantity){ el('f_quantity').value = p.quantity; }
   if (p.item_id){ recalcValues(); }
   if (p.cod){ el('f_cod').value = p.cod; }
-  toast(filled ? '✅ Parsed '+filled+' fields — check & edit' : '⚠️ Could not parse — fill manually', filled ? 'success' : 'error');
+  toast(filled ? '✅ Parsed '+filled+' fields' : '⚠️ Fill manually', filled ? 'success' : 'error');
 }
 
 function openWhatsAppParser(){
   openModal('📋 Paste WhatsApp Order',
-    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer ගේ WhatsApp message එක copy කරලා මෙතන paste කරන්න. Name, Phone, Address, District, Item auto-fill වෙනවා.</p>'
+    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer ගේ WhatsApp message එක copy කරලා මෙතන paste කරන්න.</p>'
     +'<div class="form-group"><textarea id="waPaste" class="form-textarea" rows="7" placeholder="Name: Nimal Perera&#10;Phone: 0771234567&#10;Address: No 10, Main Street, Maharagama&#10;Item: Black Handbag x2&#10;COD: Rs 3500"></textarea></div>',
     function(){
       const text = el('waPaste').value;
       if (!text.trim()){ toast('Paste a message first','error'); return; }
-      const p = parseWhatsAppOrder(text);
-      applyParsedOrder(p);
-      closeModal();
-    },
-    '🔎 Parse & Fill'
-  );
+      const p = parseWhatsAppOrder(text); applyParsedOrder(p); closeModal();
+    }, '🔎 Parse & Fill');
   setTimeout(()=>el('waPaste').focus(), 150);
 }
 
-// ===== CUSTOMER PUBLIC FORM =====
 async function initCustomerMode(){
   document.body.classList.add('customer-mode');
-  el('mainHeader').hidden = true;
-  el('bottomBar').hidden = true;
-  el('fab').hidden = true;
+  el('mainHeader').hidden = true; el('bottomBar').hidden = true; el('fab').hidden = true;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   el('screen-customer').classList.add('active');
   populateDistricts();
   try {
-    const cat = await api('publicCatalog');
-    state.publicCatalog = cat || [];
+    const { data, error } = await supabase.from('items').select('name, price, stock').order('name');
+    if (error) throw error;
+    state.publicCatalog = data || [];
     el('publicItems').innerHTML = state.publicCatalog.map(i=>'<option value="'+esc(i.name)+'">').join('');
   } catch(e){ console.error(e); }
 }
@@ -1085,12 +1037,7 @@ function onCustomerItemChange(){
   const name = el('c_item').value.trim().toLowerCase();
   const it = state.publicCatalog.find(i=>String(i.name||'').trim().toLowerCase() === name);
   const hint = el('c_item_hint');
-  if (it){
-    hint.textContent = 'Price: Rs.' + it.price + ' each' + (it.stock<=0 ? ' · Out of stock' : '');
-    recalcCustomerTotal();
-  } else {
-    hint.textContent = '';
-  }
+  if (it){ hint.textContent = 'Price: Rs.' + it.price + ' each' + (it.stock<=0 ? ' · Out of stock' : ''); recalcCustomerTotal(); } else { hint.textContent = ''; }
 }
 function recalcCustomerTotal(){
   const name = el('c_item').value.trim().toLowerCase();
@@ -1099,18 +1046,12 @@ function recalcCustomerTotal(){
   const qty = Math.max(1, parseInt(el('c_qty').value,10)||1);
   el('c_cod').value = num(it.price) * qty;
 }
-
 function buildCustomerMsg(){
-  const name = el('c_name').value.trim();
-  const phone = el('c_phone').value.trim();
-  const address = el('c_address').value.trim();
-  const district = el('c_district').value;
-  const city = el('c_city').value.trim();
-  const item = el('c_item').value.trim();
-  const qty = Math.max(1, parseInt(el('c_qty').value,10)||1);
-  const cod = el('c_cod').value.trim();
-  const note = el('c_note').value.trim();
-  if (!name || !phone || !address || !item){ return null; }
+  const name = el('c_name').value.trim(), phone = el('c_phone').value.trim();
+  const address = el('c_address').value.trim(), district = el('c_district').value;
+  const city = el('c_city').value.trim(), item = el('c_item').value.trim();
+  const qty = Math.max(1, parseInt(el('c_qty').value,10)||1), cod = el('c_cod').value.trim(), note = el('c_note').value.trim();
+  if (!name || !phone || !address || !item) return null;
   let msg = '';
   msg += 'Name: ' + name + '\n';
   msg += 'Phone: ' + phone + '\n';
@@ -1122,32 +1063,26 @@ function buildCustomerMsg(){
   if (note) msg += 'Note: ' + note + '\n';
   return msg.trim();
 }
-
 function sendCustomerOrderWa(){
   const msg = buildCustomerMsg();
   if (!msg){ toast('⚠️ Name, Phone, Address, Item required','error'); return; }
-  const url = 'https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(msg);
-  window.open(url, '_blank');
+  window.open('https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
 }
 function copyCustomerOrderMsg(){
   const msg = buildCustomerMsg();
-  if (!msg){ toast('⚠️ Fill required fields first','error'); return; }
-  if (navigator.clipboard){ navigator.clipboard.writeText(msg).then(()=>toast('📋 Message copied')); }
-  else { alert(msg); }
+  if (!msg){ toast('⚠️ Fill required fields','error'); return; }
+  if (navigator.clipboard) navigator.clipboard.writeText(msg).then(()=>toast('📋 Copied'));
 }
 
 function openCustomerLinkModal(){
-  const base = location.origin + location.pathname;
-  const link = base + '?order=1';
+  const link = location.origin + location.pathname + '?order=1';
   openModal('🛒 Customer Order Form Link',
-    '<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">මේ link එක customers ලාට WhatsApp කරන්න. එයාලට login නැතුව form එක fill කරලා order එක ඔයාට WhatsApp කරන්න පුළුවන්.</p>'
-    +'<div class="share-link-box" id="custLinkText">'+esc(link)+'</div>'
+    '<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">මේ link එක customers ලාට WhatsApp කරන්න.</p>'
+    +'<div class="share-link-box">'+esc(link)+'</div>'
     +'<div class="action-group" style="margin-top:12px">'
     +'<button class="btn btn-outline" onclick="copyCustomerLink()">📋 Copy Link</button>'
-    +'<a class="btn btn-wa" href="'+esc(link)+'" target="_blank">👁 Open Form</a>'
-    +'</div>',
-    null, 'Close'
-  );
+    +'<a class="btn btn-wa" href="'+esc(link)+'" target="_blank">👁 Open Form</a></div>',
+    null, 'Close');
   el('modalSaveBtn').textContent = 'Close';
   modalOnSave = function(){ closeModal(); };
 }
@@ -1174,9 +1109,18 @@ function renderDashboard(){
   const compToday = completed.filter(x=>x.completed_at && new Date(x.completed_at).toDateString()===todayStr);
   const todayCod = compToday.reduce((s,x)=>s+num(x.cod),0);
   const totalCod = completed.reduce((s,x)=>s+num(x.cod),0);
+  const todayProfit = compToday.reduce((s,x)=>s+(num(x.actual_value) - num(x.cost_price)*num(x.quantity)),0);
+  const totalProfit = completed.reduce((s,x)=>s+(num(x.actual_value) - num(x.cost_price)*num(x.quantity)),0);
+  const pendingCod = completed.filter(x=>!x.cod_received).reduce((s,x)=>s+num(x.cod),0);
+  const settledCod = completed.filter(x=>x.cod_received).reduce((s,x)=>s+num(x.cod),0);
   const totalCharge = completed.reduce((s,x)=>s+num(x.courier_charge),0);
+
   el('mToday').textContent = fmtRs(todayCod);
   el('mCod').textContent = fmtRs(totalCod);
+  el('mTodayProfit').textContent = fmtRs(todayProfit);
+  el('mProfit').textContent = fmtRs(totalProfit);
+  el('mPendingCod').textContent = fmtRs(pendingCod);
+  el('mSettledCod').textContent = fmtRs(settledCod);
   el('mCharge').textContent = fmtRs(totalCharge);
   el('mNet').textContent = fmtRs(totalCod - totalCharge);
 
@@ -1195,21 +1139,20 @@ function renderDashboard(){
   el('readyList').innerHTML = ready.length ? ready.slice(0,10).map(x=>'<div class="ready-item"><div><div class="ready-name">'+esc(x.receiver_name)+' ('+(x.quantity||1)+'x)</div><div class="ready-desc">'+esc(x.description)+' • '+esc(x.waybill_id||'No WB')+'</div></div><div class="ready-cod">'+fmtRs(x.cod)+'</div></div>').join('') : '<div style="text-align:center;padding:14px;color:var(--faint);font-size:13px">No ready orders</div>';
 }
 
-function onSearch(){ state.search = el('searchInput').value; state.shown = PAGE; renderOrders(); }
-function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); state.shown = PAGE; renderOrders(); }
+function onSearch(){ state.search = el('searchInput').value; state.shown = 40; renderOrders(); }
+function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); state.shown = 40; renderOrders(); }
 function setQuickDate(type, btn){
-  const today = new Date();
-  const iso = d => d.toISOString().slice(0,10);
+  const today = new Date(); const iso = d => d.toISOString().slice(0,10);
   if (type==='all'){ el('dateFrom').value=''; el('dateTo').value=''; }
   else if (type==='today'){ el('dateFrom').value = iso(today); el('dateTo').value = iso(today); }
   else if (type==='7d'){ const f=new Date(today); f.setDate(f.getDate()-6); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
   else if (type==='month'){ const f=new Date(today.getFullYear(), today.getMonth(), 1); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
   state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value;
-  state.shown = PAGE; renderOrders();
+  state.shown = 40; renderOrders();
   btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active');
 }
-function onDateChange(){ state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value; state.sort = el('sortSel').value; state.shown = PAGE; renderOrders(); }
-function loadMore(){ state.shown += PAGE; renderOrders(); }
+function onDateChange(){ state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value; state.sort = el('sortSel').value; state.shown = 40; renderOrders(); }
+function loadMore(){ state.shown += 40; renderOrders(); }
 
 function filteredOrders(){
   let list = state.orders.slice();
@@ -1224,7 +1167,6 @@ function filteredOrders(){
   return list;
 }
 
-// ===== BULK PENDING -> READY =====
 function toggleSelect(ev, id){
   ev.stopPropagation();
   if (state.selectedPending.has(id)) state.selectedPending.delete(id);
@@ -1235,44 +1177,34 @@ function selectAllPending(){
   filteredOrders().filter(o=>o.status==='pending').forEach(o=>state.selectedPending.add(o.id));
   renderOrders();
 }
-function clearSelection(){
-  state.selectedPending.clear();
-  renderOrders();
-}
+function clearSelection(){ state.selectedPending.clear(); renderOrders(); }
 function updateBulkBar(){
   const bar = el('bulkReadyBar');
-  const n = state.selectedPending.size;
-  // Check if any pending exist in current filtered list
   const pendingInList = filteredOrders().filter(o=>o.status==='pending').length;
   if (pendingInList === 0){ bar.hidden = true; return; }
   bar.hidden = false;
-  el('bulkReadyInfo').textContent = n + ' selected of ' + pendingInList + ' pending';
+  el('bulkReadyInfo').textContent = state.selectedPending.size + ' selected of ' + pendingInList + ' pending';
 }
+
 async function bulkMarkReady(){
   const ids = Array.from(state.selectedPending);
   if (!ids.length){ toast('Select pending orders first','error'); return; }
   if (!confirm('Mark ' + ids.length + ' pending orders as READY?')) return;
   setLoading(true,'Updating '+ids.length+' orders...');
   try {
-    const r = await api('bulkReady', { ids: ids });
-    if (r && r.orders){
-      r.orders.forEach(uo=>{
-        const idx = state.orders.findIndex(o=>o.id===uo.id);
-        if (idx !== -1) state.orders[idx] = uo;
-      });
-      cacheSet('orders', state.orders);
-    }
+    const { error } = await supabase.from('orders').update({ status:'ready', ready_at:new Date().toISOString(), updated_at:new Date().toISOString() }).in('id', ids).eq('status','pending');
+    if (error) throw error;
     state.selectedPending.clear();
-    renderAll();
-    toast('✅ ' + (r.ready||0) + ' orders marked Ready');
-  } catch(e){
-    toast(e.message,'error');
-  } finally { setLoading(false); }
+    await fetchCoreData(); renderAll();
+    toast('✅ Marked Ready');
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
 }
 
 function orderCard(o){
   const isPending = o.status==='pending';
   const checked = state.selectedPending.has(o.id);
+  const codRecBadge = (o.status==='completed' && o.cod_received) ? ' <span class="badge badge-cod-rec">COD ✓</span>' : '';
   return '<div class="order-card'+(checked?' selected':'')+'" onclick="openDetail(\''+o.id+'\')">'
     +(isPending ? '<input type="checkbox" class="order-check" '+(checked?'checked':'')+' onclick="toggleSelect(event,\''+o.id+'\')">' : '')
     +'<div class="order-avatar">'+esc(initials(o.receiver_name))+'</div>'
@@ -1281,7 +1213,7 @@ function orderCard(o){
     +'<div class="order-desc">'+(o.quantity||1)+'x '+esc(o.description)+'</div>'
     +'<div class="order-meta">'+esc(o.order_number)+' • '+esc(o.waybill_id||'No WB')+(o.courier?' • '+esc(o.courier):'')+'</div>'
     +'</div>'
-    +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status+'</span><div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
+    +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status+'</span>'+codRecBadge+'<div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
     +'</div>';
 }
 
@@ -1297,7 +1229,6 @@ function renderOrders(){
   updateBulkBar();
 }
 
-// ===== DETAIL =====
 function openDetail(id){
   if (String(id).startsWith('temp-')){ toast('⏳ Waiting to sync...'); return; }
   const o = state.orders.find(x=>x.id===id); if(!o) return;
@@ -1306,6 +1237,9 @@ function openDetail(id){
   const dispatchMsg = waBase+'Your order '+o.order_number+' has been dispatched via '+(o.courier||'courier')+'. Waybill: '+(o.waybill_id||'-')+'. COD: Rs.'+num(o.cod)+'. Thank you! - '+SHOP;
   const deliveredMsg = waBase+'Your order '+o.order_number+' has been delivered. Thank you for shopping with us! - '+SHOP;
 
+  const profit = num(o.actual_value) - (num(o.cost_price) * num(o.quantity));
+  const costTotal = num(o.cost_price) * num(o.quantity);
+
   const statusOptions = ['pending','ready','dispatched','completed','returned','cancelled'];
   const statusSelect = '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label><select class="form-select" onchange="if(this.value&&this.value!==\''+o.status+'\') updateStatus(\''+o.id+'\', this.value)">'
     + statusOptions.map(s=>'<option value="'+s+'"'+(s===o.status?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>').join('') + '</select></div>';
@@ -1313,9 +1247,21 @@ function openDetail(id){
   const btns = [];
   if (o.status==='pending'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>'); }
   if (o.status==='ready'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>'); }
-  if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed (Deduct Stock)</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
-  if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned (Restore Stock)</button>'); }
+  if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
+  if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
   if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open as Pending</button>'); }
+
+  const codReceivedSection = o.status==='completed' ? (
+    o.cod_received
+      ? '<div class="detail-row"><div class="detail-label">COD Received</div><div class="detail-value"><span class="badge badge-cod-rec">💰 RECEIVED ✓</span> '+(o.cod_received_at ? fmtDateTime(o.cod_received_at) : '')+'</div></div>'
+      : '<div class="detail-row"><div class="detail-label">COD Received</div><div class="detail-value" style="color:var(--warning);font-weight:700">⏳ Pending from courier</div></div>'
+  ) : '';
+
+  const codBtn = (o.status==='completed') ? (
+    o.cod_received
+      ? '<button class="btn btn-outline" onclick="markCodReceived(\''+o.id+'\', false)">↩ Mark COD NOT Received</button>'
+      : '<button class="btn btn-success" onclick="markCodReceived(\''+o.id+'\', true)">💰 Mark COD Received</button>'
+  ) : '';
 
   el('detailContent').innerHTML =
     '<div class="card">'
@@ -1330,9 +1276,10 @@ function openDetail(id){
     +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
     +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">'+fmtRs(o.actual_value)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Cost Price</div><div class="detail-value">'+fmtRs(o.cost_price)+' × '+(o.quantity||1)+' = <b>'+fmtRs(costTotal)+'</b></div></div>'
+    +'<div class="detail-row"><div class="detail-label">Profit</div><div class="detail-value" style="color:var(--success);font-weight:700">'+fmtRs(profit)+'</div></div>'
+    +codReceivedSection
     +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
-    +(o.dispatched_at?'<div class="detail-row"><div class="detail-label">Dispatched</div><div class="detail-value">'+fmtDateTime(o.dispatched_at)+'</div></div>':'')
-    +(o.completed_at?'<div class="detail-row"><div class="detail-label">Completed</div><div class="detail-value">'+fmtDateTime(o.completed_at)+'</div></div>':'')
     +'</div>'
     +(o.receiver_phone? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
       +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm Message</a>'
@@ -1340,7 +1287,7 @@ function openDetail(id){
       +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered Message</a>'
       +'</div></div>' : '')
     +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
-    + btns.join('') + statusSelect
+    + btns.join('') + codBtn + statusSelect
     +'<div class="btn-row"><button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder(\''+o.id+'\')">🗑 Delete</button></div>'
     +'<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
     +'</div></div>';
@@ -1348,57 +1295,76 @@ function openDetail(id){
 }
 function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
 
+async function markCodReceived(id, received){
+  setLoading(true, received ? 'Marking COD received...' : 'Unmarking COD...');
+  try {
+    const { data, error } = await supabase.from('orders').update({
+      cod_received: received,
+      cod_received_at: received ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString()
+    }).eq('id', id).select().single();
+    if (error) throw error;
+    const idx = state.orders.findIndex(x=>x.id===id);
+    if (idx !== -1) state.orders[idx] = data;
+    renderAll(); openDetail(id);
+    toast(received ? '✅ COD received' : '↩ COD marked as pending');
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
+}
+
 async function updateStatus(id, status){
   if (String(id).startsWith('temp-')){ toast('Not synced yet'); return; }
   const o = state.orders.find(x=>x.id===id); if(!o) return;
-  const data = {status:status};
+  const data = {status:status, updated_at:new Date().toISOString()};
   if (status==='ready') data.ready_at = new Date().toISOString();
   if (status==='dispatched') data.dispatched_at = new Date().toISOString();
   if (status==='completed') data.completed_at = new Date().toISOString();
   setLoading(true,'Updating...');
   try {
-    const r = await api('update', {id:id, data:data});
-    if (r && r.order){
-      const idx = state.orders.findIndex(x=>x.id===id);
-      if (idx !== -1) state.orders[idx] = r.order;
-      cacheSet('orders', state.orders);
-      if (status==='completed' || status==='returned' || status==='pending'){
-        api('bootstrap').then(d=>{ applyBootstrap(d); populateAllSelects(); renderAll(); if(state.currentScreen==='export') renderExportPreview(); if(state.currentScreen==='admin') renderAdmin(); }).catch(()=>{});
+    // If completing, deduct stock
+    if (status==='completed' && o.item_id && !o.stock_deducted){
+      const item = state.items.find(i=>String(i.id)===String(o.item_id));
+      if (item){
+        await supabase.from('items').update({ stock: num(item.stock) - num(o.quantity) }).eq('id', o.item_id);
       }
+      data.stock_deducted = true;
     }
-    renderAll();
-    openDetail(id);
+    // If returning from completed, restore stock
+    if (status==='returned' && o.stock_deducted && o.item_id){
+      const item = state.items.find(i=>String(i.id)===String(o.item_id));
+      if (item){
+        await supabase.from('items').update({ stock: num(item.stock) + num(o.quantity) }).eq('id', o.item_id);
+      }
+      data.stock_deducted = false;
+    }
+    const { data: updated, error } = await supabase.from('orders').update(data).eq('id', id).select().single();
+    if (error) throw error;
+    const idx = state.orders.findIndex(x=>x.id===id);
+    if (idx !== -1) state.orders[idx] = updated;
+    await fetchCoreData();
+    renderAll(); openDetail(id);
     toast('✅ Status: '+status);
-  } catch(e){
-    if (e.message==='OFFLINE'){
-      Object.assign(o, data); enqueue('update', {id:id, data:data});
-      cacheSet('orders', state.orders); renderAll(); openDetail(id);
-      toast('📴 Queued offline');
-    } else toast(e.message,'error');
-  } finally { setLoading(false); }
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
 }
 
 async function deleteOrder(id){
   if (!confirm('Delete this order permanently?')) return;
-  const o = state.orders.find(x=>x.id===id);
-  if (String(id).startsWith('temp-')){
-    if (o && o.client_request_id){ state.queue = state.queue.filter(q => !(q.action==='create' && q.params && q.params.data && q.params.data.client_request_id===o.client_request_id)); saveQueue(); }
-    state.orders = state.orders.filter(x=>x.id!==id);
-    cacheSet('orders', state.orders); renderAll(); showScreen('orders'); toast('Removed local order'); return;
-  }
   setLoading(true,'Deleting...');
   try {
-    await api('delete', {id:id});
+    // If stock was deducted, restore it first
+    const o = state.orders.find(x=>x.id===id);
+    if (o && o.stock_deducted && o.item_id){
+      const item = state.items.find(i=>String(i.id)===String(o.item_id));
+      if (item) await supabase.from('items').update({ stock: num(item.stock) + num(o.quantity) }).eq('id', o.item_id);
+    }
+    const { error } = await supabase.from('orders').delete().eq('id', id);
+    if (error) throw error;
     state.orders = state.orders.filter(x=>x.id!==id);
-    cacheSet('orders', state.orders);
+    await fetchCoreData();
     renderAll(); showScreen('orders'); toast('🗑 Deleted');
-  } catch(e){
-    if (e.message==='OFFLINE'){
-      state.orders = state.orders.filter(x=>x.id!==id);
-      cacheSet('orders', state.orders); enqueue('delete', {id:id});
-      renderAll(); showScreen('orders'); toast('📴 Delete queued');
-    } else toast(e.message,'error');
-  } finally { setLoading(false); }
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
 }
 
 function clearForm(){
@@ -1446,6 +1412,14 @@ el('f_receiverPhone').addEventListener('input', e=>{
 });
 
 function collectForm(){
+  const itemId = el('f_itemSelect').value;
+  const item = itemId ? state.items.find(i=>String(i.id)===String(itemId)) : null;
+  let costPrice = 0;
+  if (item) costPrice = num(item.cost);
+  else if (state.editingId){
+    const editing = state.orders.find(o=>o.id===state.editingId);
+    if (editing) costPrice = num(editing.cost_price);
+  }
   return {
     order_number: el('f_orderNumber').value.trim() || genOrderNum(el('f_receiverPhone').value),
     waybill_id: el('f_waybillId').value.trim(),
@@ -1455,13 +1429,14 @@ function collectForm(){
     district: getDistrictValue(),
     city: el('f_city').value.trim(),
     postal_code: el('f_postalCode').value.trim(),
-    item_id: el('f_itemSelect').value,
+    item_id: itemId || null,
     description: el('f_description').value.trim(),
     quantity: Math.max(1, parseInt(el('f_quantity').value,10)||1),
     courier: el('f_courier').value.trim(),
     courier_charge: parseFloat(el('f_courierCharge').value)||0,
     cod: parseFloat(el('f_cod').value)||0,
-    actual_value: parseFloat(el('f_actualValue').value)||0
+    actual_value: parseFloat(el('f_actualValue').value)||0,
+    cost_price: costPrice
   };
 }
 
@@ -1471,59 +1446,37 @@ async function saveOrder(){
   if (!data.receiver_name || !data.receiver_phone || !data.description){ toast('⚠️ Name, Phone, Description required','error'); return; }
   if (data.item_id){
     const it = state.items.find(i=>String(i.id)===String(data.item_id));
-    if (it && it.stock < data.quantity && !confirm('⚠️ Low stock ('+it.stock+' available, '+data.quantity+' needed). Continue?')) return;
+    if (it && it.stock < data.quantity && !confirm('⚠️ Low stock ('+it.stock+' available). Continue?')) return;
   }
   const editing = state.editingId;
   setLoading(true, editing?'Updating...':'Saving...');
   try {
     if (editing){
-      const r = await api('update', {id:editing, data:data});
-      if (r && r.order){
-        const idx = state.orders.findIndex(x=>x.id===editing);
-        if (idx !== -1) state.orders[idx] = r.order;
-        cacheSet('orders', state.orders);
-      }
+      const { data: updated, error } = await supabase.from('orders').update(data).eq('id', editing).select().single();
+      if (error) throw error;
+      const idx = state.orders.findIndex(x=>x.id===editing);
+      if (idx !== -1) state.orders[idx] = updated;
+      await upsertCustomer(data);
+      await fetchCoreData();
       renderAll(); openDetail(editing);
       toast('✅ Updated');
     } else {
+      data.created_by = state.user.email;
       data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-      const r = await api('create', {data:data});
-      if (r && r.order){
-        state.orders.unshift(r.order);
-        cacheSet('orders', state.orders);
-        const phone = normPhone(data.receiver_phone);
-        const existingCust = state.customers.find(c=>normPhone(c.phone)===phone);
-        if (!existingCust) state.customers.unshift({phone:data.receiver_phone, name:data.receiver_name, address:data.delivery_address, district:data.district, city:data.city, updated_at:new Date().toISOString()});
-        cacheSet('customers', state.customers);
-      }
+      const { data: created, error } = await supabase.from('orders').insert(data).select().single();
+      if (error) throw error;
+      state.orders.unshift(created);
+      await upsertCustomer(data);
+      await fetchCoreData();
       renderAll();
       clearForm(); showScreen('dashboard');
       toast('✅ Saved');
     }
-  } catch(e){
-    if (e.message==='OFFLINE'){
-      if (editing){
-        const o = state.orders.find(x=>x.id===editing);
-        if (o) Object.assign(o, data);
-        enqueue('update', {id:editing, data:data});
-        cacheSet('orders', state.orders); renderAll(); openDetail(editing);
-        toast('📴 Saved offline — will sync');
-      } else {
-        data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-        const local = Object.assign({id:'temp-'+Date.now(), status:'pending', created_at:new Date().toISOString(), quantity:data.quantity, stock_deducted:false, courier_charge:data.courier_charge}, data);
-        state.orders.unshift(local);
-        enqueue('create', {data:data});
-        cacheSet('orders', state.orders); renderAll();
-        clearForm(); showScreen('dashboard');
-        toast('📴 Saved offline — will sync');
-      }
-    } else toast(e.message,'error');
-  } finally { setLoading(false); }
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
 }
 
-// ===== ADMIN =====
 function switchAdminTab(tab){
-  if (['ranges','couriers','users','customers','logs'].indexOf(tab)!==-1 && state.user.role!=='admin') return;
   ['items','ranges','couriers','users','customers','logs'].forEach(t=>{ el('admin-'+t).hidden = t!==tab; el('atab-'+t).classList.toggle('active', t===tab); });
   renderAdmin();
 }
@@ -1532,69 +1485,64 @@ function renderAdmin(){
   if (!state.user) return;
   el('adminItemsList').innerHTML = state.items.length ? state.items.map(i=>
     '<div class="list-mini-item">'
-    +'<div style="flex:1;min-width:120px"><b>'+esc(i.name)+'</b><div class="mini-sub">Price: '+fmtRs(i.price)+' · Low alert: '+i.low_stock+'</div></div>'
+    +'<div style="flex:1;min-width:120px"><b>'+esc(i.name)+'</b><div class="mini-sub">Price: '+fmtRs(i.price)+' · Cost: '+fmtRs(i.cost)+' · Low: '+i.low_stock+'</div></div>'
     +'<div class="row-inline">'
     +'<input type="number" class="mini-input" id="stock_'+i.id+'" value="'+i.stock+'">'
-    +'<button class="mini-btn primary" onclick="updateStock(\''+i.id+'\')">Save Stock</button>'
+    +'<button class="mini-btn primary" onclick="updateStock(\''+i.id+'\')">Save</button>'
     +'<button class="mini-btn" onclick="editItem(\''+i.id+'\')">✏️</button>'
     +'<button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button>'
     +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No items</div>';
 
-  if (state.user.role==='admin'){
-    el('adminRangesList').innerHTML = state.ranges.length ? state.ranges.map(r=>
-      '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span>'
-      +'<div class="row-inline">'
-      +'<button class="mini-btn" onclick="editRange(\''+r.id+'\')">✏️ Edit</button>'
-      +'<button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">Delete</button>'
-      +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
+  el('adminRangesList').innerHTML = state.ranges.length ? state.ranges.map(r=>
+    '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span>'
+    +'<div class="row-inline">'
+    +'<button class="mini-btn" onclick="editRange(\''+r.id+'\')">✏️</button>'
+    +'<button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">✕</button>'
+    +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
 
-    el('adminCouriersList').innerHTML = state.couriers.length ? state.couriers.map(c=>
-      '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+'</span><button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">Delete</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
+  el('adminCouriersList').innerHTML = state.couriers.length ? state.couriers.map(c=>
+    '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+'</span><button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">✕</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
 
-    el('adminUsersList').innerHTML = state.users.map(u=>
-      '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.name||'')+'</span></span>'
+  if (state.roles){
+    el('adminUsersList').innerHTML = state.roles.map(u=>
+      '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.full_name||'')+'</span></span>'
       +'<div class="row-inline">'
-      +'<button class="mini-btn" onclick="editUser(\''+esc(u.username)+'\')">✏️ Edit</button>'
-      +(u.username!=='admin'?'<button class="mini-btn danger" onclick="deleteUser(\''+esc(u.username)+'\')">Delete</button>':'')
+      +'<button class="mini-btn danger" onclick="deleteUserRole(\''+esc(u.username)+'\')">✕</button>'
       +'</div></div>').join('');
-
-    renderCustomers();
-    el('logList').innerHTML = state.logs.length ? state.logs.slice(0,50).map(l=>
-      '<div class="list-mini-item" style="align-items:flex-start"><div style="flex:1"><div style="font-size:12px"><b>'+esc(l.action)+'</b> <span class="mini-sub">'+esc(l.username)+'</span></div><div class="mini-sub">'+esc(l.details)+'</div></div><div class="mini-sub" style="white-space:nowrap">'+fmtDateTime(l.timestamp)+'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No logs</div>';
   }
-}
 
-function renderCustomers(){
-  const q = (el('custSearch').value||'').toLowerCase();
-  const list = state.customers.filter(c=> !q || String(c.phone||'').toLowerCase().includes(q) || String(c.name||'').toLowerCase().includes(q));
-  el('custList').innerHTML = list.slice(0,100).map(c=>
-    '<div class="list-mini-item"><div style="flex:1"><b>'+esc(c.name||'-')+'</b><div class="mini-sub">'+esc(c.phone)+' • '+esc(c.city||'')+'</div></div><button class="mini-btn danger" onclick="deleteCustomer(\''+esc(c.phone)+'\')">✕</button></div>').join('') || '<div style="color:var(--faint);font-size:13px">No customers</div>';
+  el('custList').innerHTML = state.customers.slice(0,100).map(c=>
+    '<div class="list-mini-item"><div style="flex:1"><b>'+esc(c.name||'-')+'</b><div class="mini-sub">'+esc(c.phone)+' • '+esc(c.city||'')+'</div></div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No customers</div>';
+
+  if (state.logs){
+    el('logList').innerHTML = state.logs.slice(0,50).map(l=>
+      '<div class="list-mini-item" style="align-items:flex-start"><div style="flex:1"><div style="font-size:12px"><b>'+esc(l.action)+'</b> <span class="mini-sub">'+esc(l.username)+'</span></div><div class="mini-sub">'+esc(l.details)+'</div></div><div class="mini-sub" style="white-space:nowrap">'+fmtDateTime(l.timestamp)+'</div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No logs</div>';
+  }
 }
 
 async function addItem(){
   const name = el('newItemName').value.trim();
   const stock = Number(el('newItemStock').value)||0;
   const price = Number(el('newItemPrice').value)||0;
+  const cost = Number(el('newItemCost').value)||0;
   const low = Number(el('newItemLow').value)||0;
   if (!name){ toast('Item name required','error'); return; }
   try {
-    await api('createItem', {name:name, stock:stock, price:price, low_stock:low});
-    ['newItemName','newItemStock','newItemPrice','newItemLow'].forEach(i=>el(i).value='');
-    state.items.push({id:'temp-'+Date.now(), name, stock, price, low_stock:low});
-    cacheSet('items', state.items);
-    populateAllSelects(); renderAdmin();
+    const { error } = await supabase.from('items').insert({ name, stock, price, cost, low_stock: low });
+    if (error) throw error;
+    ['newItemName','newItemStock','newItemPrice','newItemCost','newItemLow'].forEach(i=>el(i).value='');
+    await fetchCoreData(); populateAllSelects(); renderAdmin();
     toast('✅ Item added');
-    loadAll(true);
   } catch(e){ toast(e.message,'error'); }
 }
 
 async function updateStock(id){
   const val = Number(el('stock_'+id).value)||0;
   try {
-    await api('updateItem', {id:id, stock:val});
+    const { error } = await supabase.from('items').update({ stock: val }).eq('id', id);
+    if (error) throw error;
     const it = state.items.find(x=>String(x.id)===String(id));
     if (it) it.stock = val;
-    cacheSet('items', state.items);
     renderAll(); renderAdmin();
     toast('✅ Stock updated');
   } catch(e){ toast(e.message,'error'); }
@@ -1604,19 +1552,19 @@ function editItem(id){
   const it = state.items.find(x=>String(x.id)===String(id)); if(!it) return;
   openModal('✏️ Edit Item',
     '<div class="form-group"><label class="form-label">Item Name</label><input id="mi_name" class="form-input" value="'+esc(it.name||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Price (Rs.)</label><input id="mi_price" class="form-input" type="number" value="'+(num(it.price)||0)+'"></div>'
+    +'<div class="form-group"><label class="form-label">Sale Price</label><input id="mi_price" class="form-input" type="number" value="'+(num(it.price)||0)+'"></div>'
+    +'<div class="form-group"><label class="form-label">Cost Price</label><input id="mi_cost" class="form-input" type="number" value="'+(num(it.cost)||0)+'"></div>'
     +'<div class="form-group"><label class="form-label">Low Stock Alert</label><input id="mi_low" class="form-input" type="number" value="'+(num(it.low_stock)||0)+'"></div>',
     async function(){
       const name = el('mi_name').value.trim();
       const price = Number(el('mi_price').value)||0;
+      const cost = Number(el('mi_cost').value)||0;
       const low = Number(el('mi_low').value)||0;
       if (!name){ toast('Item name required','error'); return; }
-      await api('updateItem', {id:id, name:name, price:price, low_stock:low});
-      it.name = name; it.price = price; it.low_stock = low;
-      cacheSet('items', state.items);
-      populateAllSelects(); renderAll(); renderAdmin();
-      closeModal();
-      toast('✅ Item updated');
+      const { error } = await supabase.from('items').update({ name, price, cost, low_stock: low }).eq('id', id);
+      if (error) throw error;
+      await fetchCoreData(); populateAllSelects(); renderAll(); renderAdmin();
+      closeModal(); toast('✅ Item updated');
     }
   );
 }
@@ -1624,10 +1572,9 @@ function editItem(id){
 async function deleteItem(id){
   if (!confirm('Delete item?')) return;
   try {
-    await api('deleteItem',{id:id});
-    state.items = state.items.filter(x=>String(x.id)!==String(id));
-    cacheSet('items', state.items);
-    populateAllSelects(); renderAll(); renderAdmin();
+    const { error } = await supabase.from('items').delete().eq('id', id);
+    if (error) throw error;
+    await fetchCoreData(); populateAllSelects(); renderAll(); renderAdmin();
     toast('🗑 Deleted');
   } catch(e){ toast(e.message,'error'); }
 }
@@ -1635,78 +1582,69 @@ async function deleteItem(id){
 async function addRange(){
   const label=el('newRangeLabel').value.trim(), start_code=el('newRangeStart').value.trim(), end_code=el('newRangeEnd').value.trim();
   if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
-  try{ await api('createRange',{label:label,start_code:start_code,end_code:end_code}); ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ Range added'); }catch(e){ toast(e.message,'error'); }
+  try {
+    const { error } = await supabase.from('waybill_ranges').insert({ label, start_code, end_code });
+    if (error) throw error;
+    ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>el(i).value='');
+    await fetchCoreData(); populateAllSelects(); renderAdmin();
+    toast('✅ Range added');
+  } catch(e){ toast(e.message,'error'); }
 }
 
 function editRange(id){
   const r = state.ranges.find(x=>String(x.id)===String(id)); if(!r) return;
-  openModal('✏️ Edit Waybill Range',
+  openModal('✏️ Edit Range',
     '<div class="form-group"><label class="form-label">Label</label><input id="mr_label" class="form-input" value="'+esc(r.label||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Start Code</label><input id="mr_start" class="form-input" value="'+esc(r.start_code||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">End Code</label><input id="mr_end" class="form-input" value="'+esc(r.end_code||'')+'"></div>',
+    +'<div class="form-group"><label class="form-label">Start</label><input id="mr_start" class="form-input" value="'+esc(r.start_code||'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">End</label><input id="mr_end" class="form-input" value="'+esc(r.end_code||'')+'"></div>',
     async function(){
       const label = el('mr_label').value.trim();
       const start_code = el('mr_start').value.trim();
       const end_code = el('mr_end').value.trim();
       if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
-      await api('updateRange', {id:id, label:label, start_code:start_code, end_code:end_code});
-      await loadAll(true);
-      closeModal();
-      toast('✅ Range updated');
+      const { error } = await supabase.from('waybill_ranges').update({ label, start_code, end_code }).eq('id', id);
+      if (error) throw error;
+      await fetchCoreData(); populateAllSelects(); renderAdmin();
+      closeModal(); toast('✅ Range updated');
     }
   );
 }
 
-async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await api('deleteRange',{id:id}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await supabase.from('waybill_ranges').delete().eq('id', id); await fetchCoreData(); populateAllSelects(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
 
 async function addCourier(){
   const name=el('newCourierName').value.trim(), phone=el('newCourierPhone').value.trim();
   if (!name){ toast('Courier name required','error'); return; }
-  try{ await api('createCourier',{name:name,phone:phone}); ['newCourierName','newCourierPhone'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ Courier added'); }catch(e){ toast(e.message,'error'); }
+  try {
+    const { error } = await supabase.from('couriers').insert({ name, phone });
+    if (error) throw error;
+    ['newCourierName','newCourierPhone'].forEach(i=>el(i).value='');
+    await fetchCoreData(); populateAllSelects(); renderAdmin();
+    toast('✅ Courier added');
+  } catch(e){ toast(e.message,'error'); }
 }
-async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await api('deleteCourier',{id:id}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await supabase.from('couriers').delete().eq('id', id); await fetchCoreData(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
 
-async function addUser(){
-  const username=el('newUserName').value.trim(), password=el('newUserPass').value.trim(), name=el('newUserFull').value.trim(), role=el('newUserRole').value;
-  if (!username||!password){ toast('Username & password required','error'); return; }
-  try{ await api('createUser',{data:{username:username,password:password,name:name,role:role}}); ['newUserName','newUserPass','newUserFull'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ User added'); }catch(e){ toast(e.message,'error'); }
+async function addUserRole(){
+  const email = el('newUserEmail').value.trim();
+  const full_name = el('newUserFull').value.trim();
+  const role = el('newUserRole').value;
+  if (!email){ toast('Email required','error'); return; }
+  try {
+    const { error } = await supabase.from('user_roles').insert({ username: email, role, full_name });
+    if (error) throw error;
+    ['newUserEmail','newUserFull'].forEach(i=>el(i).value='');
+    await loadAdminData(); renderAdmin();
+    toast('✅ Role added. Password create in Supabase Dashboard → Authentication → Users');
+  } catch(e){ toast(e.message,'error'); }
 }
-
-function editUser(username){
-  const u = state.users.find(x=>x.username===username); if(!u) return;
-  const isMainAdmin = u.username === 'admin';
-  openModal('✏️ Edit User',
-    '<div class="form-group"><label class="form-label">Username</label><input class="form-input" value="'+esc(u.username)+'" readonly></div>'
-    +'<div class="form-group"><label class="form-label">Full Name</label><input id="mu_name" class="form-input" value="'+esc(u.name||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Role</label><select id="mu_role" class="form-select" '+(isMainAdmin?'disabled':'')+'>'
-    +'<option value="user"'+(u.role==='user'?' selected':'')+'>User</option>'
-    +'<option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option></select></div>'
-    +'<div class="form-group"><label class="form-label">New Password (leave blank to keep)</label><input id="mu_pass" class="form-input" type="text" placeholder="Optional"></div>',
-    async function(){
-      const name = el('mu_name').value.trim();
-      const role = isMainAdmin ? 'admin' : el('mu_role').value;
-      const password = el('mu_pass').value.trim();
-      const payload = {username:u.username, name:name, role:role};
-      if (password) payload.password = password;
-      await api('updateUser', {data: payload});
-      await loadAll(true);
-      closeModal();
-      toast('✅ User updated');
-    }
-  );
-}
-
-async function deleteUser(username){ if(!confirm('Delete user '+username+'?')) return; try{ await api('deleteUser',{username:username}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
-async function deleteCustomer(phone){ if(!confirm('Delete customer '+phone+'?')) return; try{ await api('deleteCustomer',{phone:phone}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
-
-async function runBackupNow(){
-  setLoading(true,'Creating backup...');
-  try{ const r = await api('runBackup'); toast('✅ Backup: '+r.file); }
+async function deleteUserRole(username){
+  if (!confirm('Delete role for ' + username + '?')) return;
+  try { await supabase.from('user_roles').delete().eq('username', username); await loadAdminData(); renderAdmin(); toast('🗑 Deleted'); }
   catch(e){ toast(e.message,'error'); }
-  finally{ setLoading(false); }
 }
 
-// ===== EXPORT (EXACT COURIER TEMPLATE) =====
+// ===== EXPORT =====
 function filterForExport(){
   let list = state.orders.slice();
   const status = el('expStatus').value;
@@ -1714,25 +1652,19 @@ function filterForExport(){
   const dFrom = el('expDateFrom').value, dTo = el('expDateTo').value;
   if (dFrom){ const f = new Date(dFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
   if (dTo){ const t = new Date(dTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
-  const sort = el('expSort').value;
-  list.sort((a,b)=> sort==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
   return list;
 }
 
 function renderExportPreview(){
   const list = filterForExport();
   el('previewCount').textContent = list.length;
-
   const readyInFilter = list.filter(o => o.status === 'ready');
   const bulkCard = el('bulkCompleteCard');
   if (readyInFilter.length > 0) {
     bulkCard.hidden = false;
-    el('bulkReadyInfo2').innerHTML = '✅ Ready orders in this filter: <b>' + readyInFilter.length + '</b>';
+    el('bulkReadyInfo2').innerHTML = '✅ Ready orders: <b>' + readyInFilter.length + '</b>';
     el('bulkCompleteBtn').textContent = '📦 Complete ' + readyInFilter.length + ' Ready Order' + (readyInFilter.length !== 1 ? 's' : '');
-  } else {
-    bulkCard.hidden = true;
-  }
-
+  } else { bulkCard.hidden = true; }
   const box = el('exportPreview');
   if (!list.length){ box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--faint);font-size:13px">No matching orders</div>'; return; }
   box.innerHTML = list.slice(0,50).map(o=>
@@ -1740,7 +1672,7 @@ function renderExportPreview(){
     +'<div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.receiver_name)+' <span style="color:var(--muted);font-weight:400">('+(o.quantity||1)+'x '+esc(o.description)+')</span></div>'
     +'<div class="mini-sub">'+esc(o.waybill_id||'No WB')+' • '+fmtDate(o.created_at)+' • '+esc(o.status)+'</div>'
     +'</div><div style="font-weight:700;color:var(--primary);font-size:12px">'+fmtRs(o.cod)+'</div></div>'
-  ).join('') + (list.length>50 ? '<div style="text-align:center;font-size:11px;color:var(--muted);padding-top:8px">+ '+(list.length-50)+' more (export to see all)</div>' : '');
+  ).join('') + (list.length>50 ? '<div style="text-align:center;font-size:11px;color:var(--muted);padding-top:8px">+ '+(list.length-50)+' more</div>' : '');
 }
 
 async function bulkCompleteExported(){
@@ -1750,56 +1682,37 @@ async function bulkCompleteExported(){
   const ids = list.map(o => o.id);
   setLoading(true, 'Completing ' + ids.length + ' orders...');
   try {
-    const r = await api('bulkComplete', { ids: ids });
-    if (r && r.orders){
-      r.orders.forEach(uo => {
-        const idx = state.orders.findIndex(o=>o.id===uo.id);
-        if (idx !== -1) state.orders[idx] = uo;
-      });
-      cacheSet('orders', state.orders);
+    for (const o of list){
+      if (o.item_id && !o.stock_deducted){
+        const item = state.items.find(i=>String(i.id)===String(o.item_id));
+        if (item) await supabase.from('items').update({ stock: num(item.stock) - num(o.quantity) }).eq('id', o.item_id);
+      }
     }
-    renderAll(); renderExportPreview();
-    toast('✅ ' + (r.completed || 0) + ' orders completed');
-    api('bootstrap').then(data=>{ applyBootstrap(data); populateAllSelects(); renderAll(); renderExportPreview(); }).catch(()=>{});
-  } catch(e) {
-    toast(e.message, 'error');
-  } finally {
-    setLoading(false);
-  }
+    const { error } = await supabase.from('orders').update({ status:'completed', completed_at:new Date().toISOString(), stock_deducted:true, updated_at:new Date().toISOString() }).in('id', ids);
+    if (error) throw error;
+    await fetchCoreData(); renderAll(); renderExportPreview();
+    toast('✅ ' + ids.length + ' orders completed');
+  } catch(e) { toast(e.message, 'error'); }
+  finally { setLoading(false); }
 }
 
 function downloadCourierExcel(list, filename){
   if (!list.length){ toast('⚠️ No orders match','error'); return; }
-
-  // Sheet1: Exact 10 columns from courier template
   const headers = ['Waybill Id','Order Number','Receiver Name','Delivery Address','District Name','City','Receiver Phone','COD','Description','Actual Value'];
   const rows = list.map(o=>[
-    o.waybill_id||'',
-    o.order_number||'',
-    o.receiver_name||'',
-    o.delivery_address||'',
-    o.district||'',
-    o.city||'',
-    formatPhoneForCourier(o.receiver_phone),
-    num(o.cod),
-    o.description||'',
-    num(o.actual_value)
+    o.waybill_id||'', o.order_number||'', o.receiver_name||'', o.delivery_address||'',
+    o.district||'', o.city||'', formatPhoneForCourier(o.receiver_phone), num(o.cod),
+    o.description||'', num(o.actual_value)
   ]);
   const aoa = [headers].concat(rows);
   const ws1 = XLSX.utils.aoa_to_sheet(aoa);
-
-  // Sheet2: District list (no header, exact 25)
-  const districtsAoa = DISTRICTS.map(d=>[d]);
-  const ws2 = XLSX.utils.aoa_to_sheet(districtsAoa);
-
+  const ws2 = XLSX.utils.aoa_to_sheet(DISTRICTS.map(d=>[d]));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws1, 'Sheet1');
   XLSX.utils.book_append_sheet(wb, ws2, 'District');
-
   XLSX.writeFile(wb, filename);
-  toast('📥 Exported '+list.length+' orders (Courier template)');
+  toast('📥 Exported '+list.length+' orders');
 }
-
 function exportFiltered(){
   const list = filterForExport();
   const status = el('expStatus').value;
@@ -1823,44 +1736,30 @@ function showScreen(name){
   window.scrollTo({top:0, behavior:'smooth'});
   if (name==='export') renderExportPreview();
   if (name==='admin') renderAdmin();
-  if ((name==='dashboard' || name==='orders') && navigator.onLine && shouldRefresh()) loadAll(true);
 }
 
-(function boot(){
-  if (APPS_SCRIPT_URL.indexOf('PASTE_YOUR')!==-1){
-    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p style="margin-top:10px">Open index.html and paste your Apps Script URL.</p></div>';
+// ===== BOOT =====
+(async function boot(){
+  if (SUPABASE_URL.indexOf('PASTE_YOUR')!==-1){
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p style="margin-top:10px">Paste your Supabase URL and anon key in the CONFIG section.</p></div>';
     return;
   }
   if (localStorage.getItem(LS.dark)==='1') document.documentElement.setAttribute('data-theme','dark');
   updateThemeBtn();
   populateDistricts();
 
-  if (CUSTOMER_MODE){
-    initCustomerMode();
-    return;
-  }
+  if (CUSTOMER_MODE){ initCustomerMode(); return; }
 
-  state.queue = JSON.parse(localStorage.getItem(LS.queue)||'[]');
-  updateQueueBadge();
-  const saved = JSON.parse(localStorage.getItem(LS.session)||'null');
-  if (saved && saved.token){
-    state.token = saved.token;
-    state.user = {username:saved.username, role:saved.role, name:saved.name};
-    api('me').then(u=>{ state.user = u; initApp(); }).catch(err=>{
-      if (err.message==='AUTH_EXPIRED'){ clearSession(); showLogin(); }
-      else initApp();
-    });
+  const hasSession = await checkSession();
+  if (hasSession){
+    await initApp();
   } else {
     showLogin();
   }
-  window.addEventListener('online', ()=>{ toast('🌐 Online'); processQueue(); });
-  window.addEventListener('offline', ()=>{ toast('📴 Offline mode'); });
-  setInterval(()=>{
-    if (document.visibilityState==='visible' && state.token && !state.loading && navigator.onLine && state.currentScreen !== 'form' && state.currentScreen !== 'detail'){
-      loadAll(true);
-    }
-  }, AUTO_REFRESH_MS);
-  setInterval(updateSyncBadge, 10000);
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT'){ state.user = null; showLogin(); }
+  });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
