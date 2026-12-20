@@ -40,11 +40,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .form-label .req{color:var(--danger)}
 .auto-badge{display:inline-block;background:var(--success-light);color:var(--success);padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-left:5px;vertical-align:middle}
 .form-hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
-.form-input,.form-textarea,.form-select{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:15px;background:var(--input);color:var(--text);font-family:inherit}
+.form-input,.form-textarea,.form-select{width:100%;max-width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:15px;background:var(--input);color:var(--text);font-family:inherit}
 .form-input:focus,.form-textarea:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
 .form-input[readonly]{background:var(--soft);color:var(--muted)}
 .form-textarea{resize:vertical;min-height:56px}
-.row-inline{display:flex;gap:6px;align-items:center}
+.row-inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row-inline > *{min-width:0}
 .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.6}
@@ -115,7 +116,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .nav button.active{color:var(--primary)}
 .credit-bar{background:#111827;color:#9ca3af;text-align:center;font-size:11px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));letter-spacing:.2px}
 .fab{position:fixed;bottom:118px;right:18px;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:26px;box-shadow:var(--shadow-lg);cursor:pointer;z-index:85}
-.toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;transition:all .3s;z-index:1000;pointer-events:none;max-width:85%;text-align:center}
+.toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;transition:all .3s;z-index:1300;pointer-events:none;max-width:85%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.error{background:var(--danger)}
 .toast.success{background:var(--success)}
@@ -132,6 +133,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .scan-modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
 .scan-modal h3{color:#fff;margin-bottom:16px;font-size:16px}
 .scan-modal .qr-reader{width:100%;max-width:360px;border-radius:12px;overflow:hidden;background:#000}
+
+/* Waybill group (responsive, no overflow) */
+.wb-group{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.wb-group .form-input{flex:1 1 60%;min-width:0}
+.wb-scan{flex:0 0 auto;padding:0 14px;font-size:18px;border:1.5px solid var(--border);background:var(--input);color:var(--text);border-radius:var(--rs);cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+.wb-range{flex:1 1 60%;min-width:0;padding:9px 10px;font-size:13px}
+.wb-next{flex:1 1 30%;padding:10px 8px;font-size:12px;white-space:nowrap}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-card{background:var(--card);color:var(--text);border-radius:var(--r);padding:18px;width:100%;max-width:440px;box-shadow:var(--shadow-lg);max-height:88vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:12px}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-actions .btn{flex:1}
 
 /* ===== DESKTOP RESPONSIVE (>= 768px) ===== */
 @media (min-width: 768px){
@@ -155,7 +170,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   .fab{display:none}
   #exportPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
   .preview-order-item{border:1px solid var(--border);border-radius:8px;padding:10px;border-bottom:1px solid var(--border)}
-  #screen-form .card{max-width:800px;margin-left:auto;margin-right:auto}
+  #screen-form .card{max-width:800px;margin-left:auto;margin-right:10px}
+  .wb-group{flex-wrap:nowrap}
+  .wb-group .form-input{flex:1 1 auto}
+  .wb-range{flex:0 0 220px}
+  .wb-next{flex:0 0 auto}
   .bottom-bar{position:fixed;left:0;top:0;bottom:0;right:auto;width:240px;max-width:240px;margin:0;box-shadow:4px 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:95}
   .nav{flex:1;flex-direction:column;padding-top:20px;border-top:none;border-bottom:1px solid var(--border);overflow-y:auto}
   .nav button{flex:0 0 auto;flex-direction:row;padding:14px 22px;font-size:14px;gap:12px;justify-content:flex-start;text-align:left;border-left:3px solid transparent;border-radius:0;transition:all .15s}
@@ -235,15 +254,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div id="screen-form" class="screen">
   <div class="card">
     <div class="card-title" id="formTitle">➕ Add New Order</div>
+    <button type="button" class="btn btn-outline" style="margin-bottom:14px" onclick="openWhatsAppParser()">📋 Paste WhatsApp Order (Magic Paste)</button>
     <div class="form-group"><label class="form-label">Order Number (auto)</label><input id="f_orderNumber" class="form-input" readonly placeholder="Enter phone first"></div>
     <div class="form-group">
-      <label class="form-label">Waybill ID</label>
-      <div class="row-inline">
-        <input id="f_waybillId" class="form-input" placeholder="Scan or type" style="flex:1">
-        <button type="button" class="mini-btn primary" style="padding:10px 12px;font-size:16px" onclick="startScan()" title="Scan barcode">📷</button>
-        <select id="f_rangeSelect" class="form-select" style="max-width:120px;padding:9px"></select>
-        <button type="button" class="mini-btn primary" style="white-space:nowrap;padding:10px" onclick="nextWaybill()">Next</button>
+      <label class="form-label">Waybill ID <span class="auto-badge">AUTO</span></label>
+      <div class="wb-group">
+        <input id="f_waybillId" class="form-input" placeholder="Auto / Scan / Type">
+        <button type="button" class="wb-scan" onclick="startScan()" title="Scan barcode">📷</button>
+        <select id="f_rangeSelect" class="form-select wb-range" onchange="nextWaybill()"></select>
+        <button type="button" id="wbNextBtn" class="mini-btn primary wb-next" onclick="nextWaybill()">Next</button>
       </div>
+      <div class="form-hint">Range එකෙන් auto එනවා. Scan හෝ manual type කරන්නත් පුළුවන්.</div>
     </div>
     <div class="form-group"><label class="form-label">Receiver Name <span class="req">*</span></label><input id="f_receiverName" class="form-input"></div>
     <div class="form-group">
@@ -254,14 +275,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <div class="form-group"><label class="form-label">Delivery Address</label><textarea id="f_deliveryAddress" class="form-textarea" rows="2"></textarea></div>
     <div class="form-group">
       <label class="form-label">District</label>
-      <input id="f_district" class="form-input" list="districtList" placeholder="Select or type">
-      <datalist id="districtList">
-        <option value="Colombo"><option value="Gampaha"><option value="Kalutara"><option value="Kandy"><option value="Matale">
-        <option value="Nuwara Eliya"><option value="Galle"><option value="Matara"><option value="Hambantota"><option value="Jaffna">
-        <option value="Kilinochchi"><option value="Mannar"><option value="Mullaitivu"><option value="Vavuniya"><option value="Batticaloa">
-        <option value="Ampara"><option value="Trincomalee"><option value="Kurunegala"><option value="Puttalam"><option value="Anuradhapura">
-        <option value="Polonnaruwa"><option value="Badulla"><option value="Monaragala"><option value="Ratnapura"><option value="Kegalle">
-      </datalist>
+      <select id="f_district" class="form-select" onchange="onDistrictChange()">
+        <option value="">-- Select District --</option>
+        <option>Colombo</option><option>Gampaha</option><option>Kalutara</option><option>Kandy</option><option>Matale</option>
+        <option>Nuwara Eliya</option><option>Galle</option><option>Matara</option><option>Hambantota</option><option>Jaffna</option>
+        <option>Kilinochchi</option><option>Mannar</option><option>Mullaitivu</option><option>Vavuniya</option><option>Batticaloa</option>
+        <option>Ampara</option><option>Trincomalee</option><option>Kurunegala</option><option>Puttalam</option><option>Anuradhapura</option>
+        <option>Polonnaruwa</option><option>Badulla</option><option>Monaragala</option><option>Ratnapura</option><option>Kegalle</option>
+        <option value="__other__">➕ Other (type below)</option>
+      </select>
+      <input id="f_districtOther" class="form-input" placeholder="Type district name" hidden style="margin-top:6px">
     </div>
     <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
     <div class="form-group"><label class="form-label">Postal Code</label><input id="f_postalCode" class="form-input" inputmode="numeric" placeholder="e.g. 10250"></div>
@@ -458,6 +481,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <button class="btn btn-outline" style="margin-top:20px;max-width:280px" onclick="stopScan()">Cancel</button>
 </div>
 
+<div id="modalOverlay" class="modal-overlay" hidden>
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" type="button" id="modalSaveBtn" onclick="modalSaveClick()">Save</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
@@ -469,6 +503,7 @@ const PAGE = 40;
 const STALE_MS = 90000;
 const AUTO_REFRESH_MS = 180000;
 const SHOP = 'MS Glowing';
+const DISTRICTS = ['Colombo','Gampaha','Kalutara','Kandy','Matale','Nuwara Eliya','Galle','Matara','Hambantota','Jaffna','Kilinochchi','Mannar','Mullaitivu','Vavuniya','Batticaloa','Ampara','Trincomalee','Kurunegala','Puttalam','Anuradhapura','Polonnaruwa','Badulla','Monaragala','Ratnapura','Kegalle'];
 
 const state = {
   token:null, user:null,
@@ -478,6 +513,7 @@ const state = {
 };
 let processingQueue = false;
 let qrScanner = null;
+let modalOnSave = null;
 
 const el = id => document.getElementById(id);
 const num = n => Number(n)||0;
@@ -504,6 +540,23 @@ function updateSyncBadge(){
   else if (s<3600) txt = Math.floor(s/60)+'m ago';
   else txt = Math.floor(s/3600)+'h ago';
   el('syncBadge').textContent = '🔄 Synced ' + txt;
+}
+
+// ===== MODAL =====
+function openModal(title, bodyHtml, onSave, saveText){
+  el('modalTitle').textContent = title;
+  el('modalBody').innerHTML = bodyHtml;
+  modalOnSave = onSave || null;
+  el('modalSaveBtn').textContent = saveText || 'Save';
+  el('modalOverlay').hidden = false;
+}
+function closeModal(){ el('modalOverlay').hidden = true; modalOnSave = null; }
+async function modalSaveClick(){
+  if (typeof modalOnSave !== 'function'){ closeModal(); return; }
+  const btn = el('modalSaveBtn'); btn.disabled = true;
+  try { await modalOnSave(); }
+  catch(e){ toast(e.message||'Error','error'); }
+  finally { btn.disabled = false; }
 }
 
 async function api(action, params){
@@ -651,28 +704,50 @@ function populateAllSelects(){
   const sel = el('f_itemSelect'); const cur = sel.value;
   sel.innerHTML = '<option value="">-- Select item (optional) --</option>' + state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' (Stock: '+i.stock+' · Rs.'+i.price+')</option>').join('');
   if (cur) sel.value = cur;
+
   const rs = el('f_rangeSelect'); const curR = rs.value;
-  rs.innerHTML = state.ranges.length ? state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+'</option>').join('') : '<option value="">No range</option>';
+  rs.innerHTML = state.ranges.length ? state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+' ('+esc(r.start_code)+'-'+esc(r.end_code)+')</option>').join('') : '<option value="">No range</option>';
   if (curR) rs.value = curR;
+  const hasRanges = state.ranges.length > 0;
+  rs.hidden = !hasRanges;
+  el('wbNextBtn').hidden = !hasRanges;
+
   el('courierList').innerHTML = state.couriers.map(c=>'<option value="'+esc(c.name)+'">').join('');
   el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
 }
 
-// ============ AUTO-CALC (COD & ACTUAL VALUE) ============
+// ===== DISTRICT =====
+function onDistrictChange(){
+  const v = el('f_district').value;
+  const other = el('f_districtOther');
+  if (v === '__other__'){ other.hidden = false; other.focus(); }
+  else { other.hidden = true; other.value = ''; }
+}
+function getDistrictValue(){
+  const v = el('f_district').value;
+  if (v === '__other__') return el('f_districtOther').value.trim();
+  return v;
+}
+function setDistrictValue(val){
+  val = String(val||'').trim();
+  const sel = el('f_district'), other = el('f_districtOther');
+  if (!val){ sel.value=''; other.hidden=true; other.value=''; return; }
+  const match = DISTRICTS.find(d=>d.toLowerCase()===val.toLowerCase());
+  if (match){ sel.value = match; other.hidden=true; other.value=''; }
+  else { sel.value='__other__'; other.hidden=false; other.value = val; }
+}
+
+// ===== AUTO-CALC =====
 function recalcValues(){
   const itemId = el('f_itemSelect').value;
+  if (!itemId) return;
+  const it = state.items.find(i=>String(i.id)===String(itemId));
+  if (!it) return;
   const qty = Math.max(1, parseInt(el('f_quantity').value,10)||1);
   const charge = parseFloat(el('f_courierCharge').value)||0;
-  const it = itemId ? state.items.find(i=>String(i.id)===String(itemId)) : null;
-  const itemTotal = it ? (num(it.price) * qty) : 0;
-  const codTotal = itemTotal + charge;
-  
-  if (itemTotal > 0 || charge > 0) {
-    el('f_cod').value = codTotal;
-  }
-  if (itemTotal > 0) {
-    el('f_actualValue').value = itemTotal;
-  }
+  const itemTotal = num(it.price) * qty;
+  el('f_actualValue').value = itemTotal;
+  el('f_cod').value = itemTotal + charge;
 }
 
 function onItemSelect(){
@@ -684,7 +759,6 @@ function onItemSelect(){
   }
 }
 
-// Bind live recalculation
 el('f_quantity').addEventListener('input', recalcValues);
 el('f_courierCharge').addEventListener('input', recalcValues);
 
@@ -695,14 +769,27 @@ function onPhoneChange(){
   if (c){
     if (!el('f_receiverName').value) el('f_receiverName').value = c.name||'';
     if (!el('f_deliveryAddress').value) el('f_deliveryAddress').value = c.address||'';
-    if (!el('f_district').value) el('f_district').value = c.district||'';
+    if (!getDistrictValue()) setDistrictValue(c.district||'');
     if (!el('f_city').value) el('f_city').value = c.city||'';
     toast('👤 '+(c.name||'Customer')+' found');
   }
 }
+
+// ===== WAYBILL =====
+async function autoFillWaybill(){
+  if (!state.ranges.length) return;
+  try {
+    const r = await api('getNextWaybill', {rangeId: el('f_rangeSelect').value});
+    if (r && r.waybill) el('f_waybillId').value = r.waybill;
+  } catch(e){ /* silent */ }
+}
 async function nextWaybill(){
-  try { const r = await api('getNextWaybill', {rangeId: el('f_rangeSelect').value}); el('f_waybillId').value = r.waybill; toast('Waybill: '+r.waybill); }
-  catch(e){ toast(e.message,'error'); }
+  if (!state.ranges.length){ toast('Add a waybill range in Admin first','error'); return; }
+  try {
+    const r = await api('getNextWaybill', {rangeId: el('f_rangeSelect').value});
+    el('f_waybillId').value = r.waybill;
+    toast('Waybill: '+r.waybill);
+  } catch(e){ toast(e.message,'error'); }
 }
 
 // ===== SCAN =====
@@ -734,6 +821,162 @@ function stopScan(){
   el('scanModal').hidden = true;
 }
 
+// ===== WHATSAPP PARSER =====
+function parseWhatsAppOrder(raw){
+  const text = String(raw||'').replace(/\r/g,'');
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const full = text.replace(/\s+/g,' ').trim();
+  const out = {receiver_name:'', receiver_phone:'', delivery_address:'', district:'', city:'', postal_code:'', description:'', quantity:1, cod:'', waybill_id:'', item_id:''};
+
+  const labelMap = [
+    ['receiver_name', /^(?:name|full name|receiver(?: name)?|නම)\s*[:\-=]\s*(.+)$/i],
+    ['receiver_phone', /^(?:phone|tel|mobile|contact|phone number|receiver phone|දුරකථන(?: අංකය)?|ෆෝන්)\s*[:\-=]\s*(.+)$/i],
+    ['delivery_address', /^(?:address|delivery address|ලිපිනය)\s*[:\-=]\s*(.+)$/i],
+    ['district', /^(?:district(?: name)?|දිස්ත්‍රික්කය)\s*[:\-=]\s*(.+)$/i],
+    ['city', /^(?:city|town|නගරය)\s*[:\-=]\s*(.+)$/i],
+    ['postal_code', /^(?:postal(?: code)?|zip(?: code)?|තැපැල්)\s*[:\-=]\s*(.+)$/i],
+    ['description', /^(?:item|items|product|description|order|භාණ්ඩය)\s*[:\-=]\s*(.+)$/i],
+    ['quantity', /^(?:qty|quantity|count|ප්‍රමාණය)\s*[:\-=]\s*(.+)$/i],
+    ['cod', /^(?:cod|amount|total|මුදල)\s*[:\-=]\s*(.+)$/i],
+    ['waybill_id', /^(?:waybill(?: id)?|tracking(?: no| number)?)\s*[:\-=]\s*(.+)$/i]
+  ];
+  lines.forEach(function(line){
+    for (let i=0;i<labelMap.length;i++){
+      const key = labelMap[i][0], re = labelMap[i][1];
+      const m = line.match(re);
+      if (m){
+        const v = m[1].trim();
+        if (key==='quantity'){ const q=parseInt(v.replace(/\D/g,''),10); if (q>0) out.quantity=q; }
+        else if (key==='cod'){ const c=v.replace(/[^\d.]/g,''); if (c) out.cod=c; }
+        else out[key]=v;
+        return;
+      }
+    }
+  });
+
+  // Phone
+  if (!out.receiver_phone || !/7\d{8}/.test(String(out.receiver_phone).replace(/\D/g,''))){
+    const digitsOnly = text.replace(/[^\d]/g,'');
+    const pm = digitsOnly.match(/(?:\+?94|0)?7\d{8}/);
+    if (pm) out.receiver_phone = pm[0];
+  }
+  if (out.receiver_phone){
+    let p = String(out.receiver_phone).replace(/\D/g,'');
+    if (p.startsWith('94') && p.length===11) p = '0' + p.slice(2);
+    else if (p.length===9 && p.startsWith('7')) p = '0' + p;
+    out.receiver_phone = p;
+  }
+
+  // Name heuristic
+  if (!out.receiver_name){
+    const m = full.match(/(?:my name is|name is|i am|i'm|this is|මගේ නම)\s+([A-Za-z\u0D80-\u0DFF][A-Za-z\u0D80-\u0DFF .]{2,40})/i);
+    if (m) out.receiver_name = m[1].trim().replace(/\s+/g,' ');
+  }
+  if (!out.receiver_name){
+    for (let i=0;i<lines.length;i++){
+      const line = lines[i];
+      const words = line.split(/\s+/);
+      if (words.length>=2 && words.length<=4
+          && /^[A-Za-z][A-Za-z .]+$/.test(line)
+          && !/^(hi|hello|hey|dear|good|item|order|address|phone|name|i |we |want|need|please)/i.test(line)
+          && !/(road|street|lane|city|district|bag|rs|lkr|phone)/i.test(line)){
+        out.receiver_name = line; break;
+      }
+    }
+  }
+  if (out.receiver_name){
+    out.receiver_name = out.receiver_name.split(/\b(?:from|at|near|no\.?|#)\b/i)[0].trim().replace(/[.,;]+$/,'');
+  }
+
+  // Address heuristic
+  if (!out.delivery_address){
+    const addr = lines.filter(function(l){
+      return /(road|rd\b|street|st\b|lane|mawatha|mawata|avenue|ave\b|place|garden|colony|junction|no\.?\s*\d|#\s*\d|near|opposite)/i.test(l)
+        && !/^(?:name|phone|item|qty|cod|waybill)/i.test(l);
+    });
+    if (addr.length) out.delivery_address = addr.join(', ');
+  }
+
+  // District
+  if (!out.district){
+    for (let i=0;i<DISTRICTS.length;i++){
+      const d = DISTRICTS[i];
+      if (new RegExp('\\b'+d+'\\b','i').test(full)){ out.district = d; break; }
+    }
+  }
+
+  // Postal code
+  if (!out.postal_code){
+    const cleaned = text.replace(/(?:\+?94[\s\-]?|0)?7[\s\-]?\d{3}[\s\-]?\d{4}/g,' ');
+    const pc = cleaned.match(/\b\d{5}\b/);
+    if (pc) out.postal_code = pc[0];
+  }
+
+  // Item from stock
+  if (!out.item_id && state.items && state.items.length){
+    for (let i=0;i<state.items.length;i++){
+      const it = state.items[i];
+      if (!it.name) continue;
+      const escName = it.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      if (new RegExp(escName,'i').test(full)){ out.item_id = it.id; if(!out.description) out.description = it.name; break; }
+    }
+  }
+  // Description fallback
+  if (!out.description){
+    const km = full.match(/\b([A-Za-z]+(?:\s+[A-Za-z]+)?\s*(?:hand ?bag|school ?bag|travel ?bag|laptop ?bag|sling ?bag|backpack|bagpack|purse|wallet|clutch|bag))\b/i);
+    if (km) out.description = km[1].trim();
+  }
+  // Quantity
+  if (out.quantity === 1){
+    const qm = full.match(/\bx\s*(\d{1,3})\b/i) || full.match(/(\d{1,3})\s*(?:pcs|pc|pieces|units|nos|items)\b/i);
+    if (qm){ const q = parseInt(qm[1],10); if (q>0 && q<1000) out.quantity = q; }
+  }
+  // COD
+  if (!out.cod){
+    const cm = full.match(/(?:rs\.?|lkr|rupees|රු\.?)\s*([\d,]+)/i);
+    if (cm) out.cod = cm[1].replace(/,/g,'');
+  }
+
+  Object.keys(out).forEach(function(k){ if (typeof out[k]==='string') out[k]=out[k].trim(); });
+  return out;
+}
+
+function applyParsedOrder(p){
+  let filled = 0;
+  if (p.receiver_name){ el('f_receiverName').value = p.receiver_name; filled++; }
+  if (p.receiver_phone){ el('f_receiverPhone').value = p.receiver_phone; filled++;
+    if (!state.editingId && !el('f_orderNumber').value) el('f_orderNumber').value = genOrderNum(p.receiver_phone);
+  }
+  if (p.delivery_address){ el('f_deliveryAddress').value = p.delivery_address; filled++; }
+  if (p.district){ setDistrictValue(p.district); filled++; }
+  if (p.city){ el('f_city').value = p.city; filled++; }
+  if (p.postal_code){ el('f_postalCode').value = p.postal_code; filled++; }
+  if (p.waybill_id){ el('f_waybillId').value = p.waybill_id; filled++; }
+  if (p.item_id){ el('f_itemSelect').value = p.item_id; filled++; }
+  if (p.description){ el('f_description').value = p.description; filled++; }
+  if (p.quantity){ el('f_quantity').value = p.quantity; }
+  if (p.item_id){ recalcValues(); }
+  if (p.cod){ el('f_cod').value = p.cod; }
+  toast(filled ? '✅ Parsed '+filled+' fields — check & edit' : '⚠️ Could not parse — fill manually', filled ? 'success' : 'error');
+}
+
+function openWhatsAppParser(){
+  openModal('📋 Paste WhatsApp Order',
+    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer ගේ WhatsApp message එක copy කරලා මෙතන paste කරන්න. Name, Phone, Address, District, Item auto-fill වෙනවා.</p>'
+    +'<div class="form-group"><textarea id="waPaste" class="form-textarea" rows="7" placeholder="Paste message here..."></textarea></div>',
+    function(){
+      const text = el('waPaste').value;
+      if (!text.trim()){ toast('Paste a message first','error'); return; }
+      const p = parseWhatsAppOrder(text);
+      applyParsedOrder(p);
+      closeModal();
+    },
+    '🔎 Parse & Fill'
+  );
+  setTimeout(()=>el('waPaste').focus(), 150);
+}
+
+// ===== RENDER =====
 function renderAll(){ renderDashboard(); renderOrders(); }
 
 function renderDashboard(){
@@ -928,8 +1171,9 @@ async function deleteOrder(id){
 }
 
 function clearForm(){
-  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_district','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge'].forEach(id=>el(id).value='');
+  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge'].forEach(id=>el(id).value='');
   el('f_itemSelect').value=''; el('f_quantity').value='1';
+  el('f_district').value=''; el('f_districtOther').value=''; el('f_districtOther').hidden = true;
 }
 function startAdd(){
   state.editingId = null; clearForm();
@@ -937,6 +1181,7 @@ function startAdd(){
   el('saveBtn').textContent = '💾 Save Order';
   showScreen('form');
   setTimeout(()=>el('f_receiverName').focus(), 200);
+  autoFillWaybill();
 }
 function startEdit(id){
   const o = state.orders.find(x=>x.id===id); if(!o) return;
@@ -946,7 +1191,7 @@ function startEdit(id){
   el('f_receiverName').value = o.receiver_name||'';
   el('f_receiverPhone').value = o.receiver_phone||'';
   el('f_deliveryAddress').value = o.delivery_address||'';
-  el('f_district').value = o.district||'';
+  setDistrictValue(o.district||'');
   el('f_city').value = o.city||'';
   el('f_postalCode').value = o.postal_code||'';
   el('f_description').value = o.description||'';
@@ -976,7 +1221,7 @@ function collectForm(){
     receiver_name: el('f_receiverName').value.trim(),
     receiver_phone: el('f_receiverPhone').value.trim(),
     delivery_address: el('f_deliveryAddress').value.trim(),
-    district: el('f_district').value.trim(),
+    district: getDistrictValue(),
     city: el('f_city').value.trim(),
     postal_code: el('f_postalCode').value.trim(),
     item_id: el('f_itemSelect').value,
@@ -1045,6 +1290,7 @@ async function saveOrder(){
   } finally { setLoading(false); }
 }
 
+// ===== ADMIN =====
 function switchAdminTab(tab){
   if (['ranges','couriers','users','customers','logs'].indexOf(tab)!==-1 && state.user.role!=='admin') return;
   ['items','ranges','couriers','users','customers','logs'].forEach(t=>{ el('admin-'+t).hidden = t!==tab; el('atab-'+t).classList.toggle('active', t===tab); });
@@ -1065,14 +1311,21 @@ function renderAdmin(){
 
   if (state.user.role==='admin'){
     el('adminRangesList').innerHTML = state.ranges.length ? state.ranges.map(r=>
-      '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span><button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">Delete</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
+      '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span>'
+      +'<div class="row-inline">'
+      +'<button class="mini-btn" onclick="editRange(\''+r.id+'\')">✏️ Edit</button>'
+      +'<button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">Delete</button>'
+      +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
 
     el('adminCouriersList').innerHTML = state.couriers.length ? state.couriers.map(c=>
       '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+'</span><button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">Delete</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
 
     el('adminUsersList').innerHTML = state.users.map(u=>
       '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.name||'')+'</span></span>'
-      +(u.username!=='admin'?'<button class="mini-btn danger" onclick="deleteUser(\''+esc(u.username)+'\')">Delete</button>':'')+'</div>').join('');
+      +'<div class="row-inline">'
+      +'<button class="mini-btn" onclick="editUser(\''+esc(u.username)+'\')">✏️ Edit</button>'
+      +(u.username!=='admin'?'<button class="mini-btn danger" onclick="deleteUser(\''+esc(u.username)+'\')">Delete</button>':'')
+      +'</div></div>').join('');
 
     renderCustomers();
     el('logList').innerHTML = state.logs.length ? state.logs.slice(0,50).map(l=>
@@ -1116,20 +1369,25 @@ async function updateStock(id){
   } catch(e){ toast(e.message,'error'); }
 }
 
-async function editItem(id){
+function editItem(id){
   const it = state.items.find(x=>String(x.id)===String(id)); if(!it) return;
-  const name = prompt('Item Name:', it.name||''); if (name===null) return;
-  const price = prompt('Price (Rs):', it.price||0); if (price===null) return;
-  const low = prompt('Low Stock Alert:', it.low_stock||0); if (low===null) return;
-  try {
-    await api('updateItem', {id:id, name:name.trim(), price:Number(price)||0, low_stock:Number(low)||0});
-    it.name = name.trim();
-    it.price = Number(price)||0;
-    it.low_stock = Number(low)||0;
-    cacheSet('items', state.items);
-    populateAllSelects(); renderAll(); renderAdmin();
-    toast('✅ Item updated');
-  } catch(e){ toast(e.message,'error'); }
+  openModal('✏️ Edit Item',
+    '<div class="form-group"><label class="form-label">Item Name</label><input id="mi_name" class="form-input" value="'+esc(it.name||'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">Price (Rs.)</label><input id="mi_price" class="form-input" type="number" value="'+(num(it.price)||0)+'"></div>'
+    +'<div class="form-group"><label class="form-label">Low Stock Alert</label><input id="mi_low" class="form-input" type="number" value="'+(num(it.low_stock)||0)+'"></div>',
+    async function(){
+      const name = el('mi_name').value.trim();
+      const price = Number(el('mi_price').value)||0;
+      const low = Number(el('mi_low').value)||0;
+      if (!name){ toast('Item name required','error'); return; }
+      await api('updateItem', {id:id, name:name, price:price, low_stock:low});
+      it.name = name; it.price = price; it.low_stock = low;
+      cacheSet('items', state.items);
+      populateAllSelects(); renderAll(); renderAdmin();
+      closeModal();
+      toast('✅ Item updated');
+    }
+  );
 }
 
 async function deleteItem(id){
@@ -1148,18 +1406,65 @@ async function addRange(){
   if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
   try{ await api('createRange',{label:label,start_code:start_code,end_code:end_code}); ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ Range added'); }catch(e){ toast(e.message,'error'); }
 }
+
+function editRange(id){
+  const r = state.ranges.find(x=>String(x.id)===String(id)); if(!r) return;
+  openModal('✏️ Edit Waybill Range',
+    '<div class="form-group"><label class="form-label">Label</label><input id="mr_label" class="form-input" value="'+esc(r.label||'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">Start Code</label><input id="mr_start" class="form-input" value="'+esc(r.start_code||'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">End Code</label><input id="mr_end" class="form-input" value="'+esc(r.end_code||'')+'"></div>',
+    async function(){
+      const label = el('mr_label').value.trim();
+      const start_code = el('mr_start').value.trim();
+      const end_code = el('mr_end').value.trim();
+      if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
+      await api('updateRange', {id:id, label:label, start_code:start_code, end_code:end_code});
+      await loadAll(true);
+      closeModal();
+      toast('✅ Range updated');
+    }
+  );
+}
+
 async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await api('deleteRange',{id:id}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+
 async function addCourier(){
   const name=el('newCourierName').value.trim(), phone=el('newCourierPhone').value.trim();
   if (!name){ toast('Courier name required','error'); return; }
   try{ await api('createCourier',{name:name,phone:phone}); ['newCourierName','newCourierPhone'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ Courier added'); }catch(e){ toast(e.message,'error'); }
 }
 async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await api('deleteCourier',{id:id}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+
 async function addUser(){
   const username=el('newUserName').value.trim(), password=el('newUserPass').value.trim(), name=el('newUserFull').value.trim(), role=el('newUserRole').value;
   if (!username||!password){ toast('Username & password required','error'); return; }
   try{ await api('createUser',{data:{username:username,password:password,name:name,role:role}}); ['newUserName','newUserPass','newUserFull'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ User added'); }catch(e){ toast(e.message,'error'); }
 }
+
+function editUser(username){
+  const u = state.users.find(x=>x.username===username); if(!u) return;
+  const isMainAdmin = u.username === 'admin';
+  openModal('✏️ Edit User',
+    '<div class="form-group"><label class="form-label">Username</label><input class="form-input" value="'+esc(u.username)+'" readonly></div>'
+    +'<div class="form-group"><label class="form-label">Full Name</label><input id="mu_name" class="form-input" value="'+esc(u.name||'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">Role</label><select id="mu_role" class="form-select" '+(isMainAdmin?'disabled':'')+'>'
+    +'<option value="user"'+(u.role==='user'?' selected':'')+'>User</option>'
+    +'<option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option></select></div>'
+    +'<div class="form-group"><label class="form-label">New Password (leave blank to keep)</label><input id="mu_pass" class="form-input" type="text" placeholder="Optional"></div>',
+    async function(){
+      const name = el('mu_name').value.trim();
+      const role = isMainAdmin ? 'admin' : el('mu_role').value;
+      const password = el('mu_pass').value.trim();
+      const payload = {username:u.username, name:name, role:role};
+      if (password) payload.password = password;
+      await api('updateUser', {data: payload});
+      await loadAll(true);
+      closeModal();
+      toast('✅ User updated');
+    }
+  );
+}
+
 async function deleteUser(username){ if(!confirm('Delete user '+username+'?')) return; try{ await api('deleteUser',{username:username}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
 async function deleteCustomer(phone){ if(!confirm('Delete customer '+phone+'?')) return; try{ await api('deleteCustomer',{phone:phone}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
 
@@ -1170,6 +1475,7 @@ async function runBackupNow(){
   finally{ setLoading(false); }
 }
 
+// ===== EXPORT =====
 function filterForExport(){
   let list = state.orders.slice();
   const status = el('expStatus').value;
