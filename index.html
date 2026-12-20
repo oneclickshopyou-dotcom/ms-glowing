@@ -154,7 +154,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .cust-brand{text-align:center;padding:8px 0 14px}
 .cust-brand h2{font-size:20px;font-weight:800;color:var(--primary)}
 .cust-brand p{font-size:12px;color:var(--muted);margin-top:4px}
-
 @media (min-width: 768px){
   body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
   .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
@@ -236,32 +235,22 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
 </div>
 
 <div id="screen-customer" class="screen">
-  <div class="cust-brand">
-    <h2>🛍 MS Glowing</h2>
-    <p>Place your order easily — we'll contact you on WhatsApp</p>
-  </div>
+  <div class="cust-brand"><h2>🛍 MS Glowing</h2><p>Place your order easily — we'll contact you on WhatsApp</p></div>
   <div class="card">
     <div class="form-group"><label class="form-label">Your Name <span class="req">*</span></label><input id="c_name" class="form-input" placeholder="e.g. Nimal Perera"></div>
     <div class="form-group"><label class="form-label">Phone <span class="req">*</span></label><input id="c_phone" class="form-input" type="tel" placeholder="e.g. 0771234567"></div>
-    <div class="form-group"><label class="form-label">Address <span class="req">*</span></label><textarea id="c_address" class="form-textarea" rows="2" placeholder="No, Street, Town"></textarea></div>
-    <div class="form-group">
-      <label class="form-label">District</label>
-      <select id="c_district" class="form-select"><option value="">-- Select District --</option></select>
-    </div>
-    <div class="form-group"><label class="form-label">City</label><input id="c_city" class="form-input" placeholder="e.g. Maharagama"></div>
+    <div class="form-group"><label class="form-label">Address <span class="req">*</span></label><textarea id="c_address" class="form-textarea" rows="2"></textarea></div>
+    <div class="form-group"><label class="form-label">District</label><select id="c_district" class="form-select"><option value="">-- Select District --</option></select></div>
+    <div class="form-group"><label class="form-label">City</label><input id="c_city" class="form-input"></div>
     <div class="form-group">
       <label class="form-label">Item <span class="req">*</span></label>
-      <input id="c_item" class="form-input" list="publicItems" placeholder="e.g. Black Handbag" oninput="onCustomerItemChange()">
+      <input id="c_item" class="form-input" list="publicItems" oninput="onCustomerItemChange()">
       <datalist id="publicItems"></datalist>
       <div class="form-hint" id="c_item_hint"></div>
     </div>
-    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="c_qty" class="form-input" type="number" min="1" value="1" oninput="recalcCustomerTotal()"></div>
-    <div class="form-group">
-      <label class="form-label">Expected COD (Rs.)</label>
-      <input id="c_cod" class="form-input" type="number" inputmode="numeric" placeholder="Amount you expect to pay">
-      <div class="form-hint">Item price × qty + delivery (edit if needed)</div>
-    </div>
-    <div class="form-group"><label class="form-label">Note (optional)</label><input id="c_note" class="form-input" placeholder="Color, size, special request..."></div>
+    <div class="form-group"><label class="form-label">Quantity</label><input id="c_qty" class="form-input" type="number" min="1" value="1" oninput="recalcCustomerTotal()"></div>
+    <div class="form-group"><label class="form-label">Expected COD (Rs.)</label><input id="c_cod" class="form-input" type="number"></div>
+    <div class="form-group"><label class="form-label">Note</label><input id="c_note" class="form-input"></div>
     <div class="action-group">
       <button class="btn btn-wa" onclick="sendCustomerOrderWa()">💬 Send Order via WhatsApp</button>
       <button class="btn btn-outline" onclick="copyCustomerOrderMsg()">📋 Copy Message</button>
@@ -291,7 +280,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <div><div class="m-label">Pending COD</div><div class="m-val" id="mPendingCod" style="color:var(--warning)">Rs 0</div></div>
       <div><div class="m-label">Settled COD</div><div class="m-val" id="mSettledCod" style="color:var(--success)">Rs 0</div></div>
       <div><div class="m-label">Courier Charges</div><div class="m-val" id="mCharge">Rs 0</div></div>
-      <div><div class="m-label">Net (COD - Charge)</div><div class="m-val" id="mNet">Rs 0</div></div>
+      <div><div class="m-label">Net</div><div class="m-val" id="mNet">Rs 0</div></div>
     </div>
   </div>
   <div class="card" id="lowStockCard" hidden>
@@ -317,7 +306,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <label class="form-label">Waybill ID <span class="auto-badge">AUTO</span></label>
       <div class="wb-group">
         <input id="f_waybillId" class="form-input" placeholder="Auto / Scan / Type">
-        <button type="button" class="wb-scan" onclick="startScan()" title="Scan barcode">📷</button>
+        <button type="button" class="wb-scan" onclick="startScan()">📷</button>
         <select id="f_rangeSelect" class="form-select wb-range" onchange="nextWaybill()"></select>
         <button type="button" id="wbNextBtn" class="mini-btn primary wb-next" onclick="nextWaybill()">Next</button>
       </div>
@@ -335,30 +324,21 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <input id="f_districtOther" class="form-input" placeholder="Type district name" hidden style="margin-top:6px">
     </div>
     <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
-    <div class="form-group"><label class="form-label">Postal Code</label><input id="f_postalCode" class="form-input" inputmode="numeric" placeholder="e.g. 10250"></div>
+    <div class="form-group"><label class="form-label">Postal Code</label><input id="f_postalCode" class="form-input" inputmode="numeric"></div>
     <div class="form-group">
-      <label class="form-label">Item (from Stock List)</label>
+      <label class="form-label">Item (from Stock)</label>
       <select id="f_itemSelect" class="form-select" onchange="onItemSelect()"><option value="">-- Select item (optional) --</option></select>
     </div>
-    <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2" placeholder="Type or select item above"></textarea></div>
-    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="f_quantity" class="form-input" type="number" inputmode="numeric" min="1" value="1"></div>
+    <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2"></textarea></div>
+    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="f_quantity" class="form-input" type="number" min="1" value="1"></div>
     <div class="form-group">
       <label class="form-label">Courier</label>
-      <input id="f_courier" class="form-input" list="courierList" placeholder="e.g. Koombiyo">
+      <input id="f_courier" class="form-input" list="courierList">
       <datalist id="courierList"></datalist>
     </div>
-    <div class="form-group">
-      <label class="form-label">Courier Charge (Rs.)</label>
-      <input id="f_courierCharge" class="form-input" type="number" inputmode="numeric" placeholder="0">
-    </div>
-    <div class="form-group">
-      <label class="form-label">COD (Rs.) <span class="auto-badge">AUTO</span></label>
-      <input id="f_cod" class="form-input" type="number" inputmode="numeric" placeholder="0">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Actual Product Value <span class="auto-badge">AUTO</span></label>
-      <input id="f_actualValue" class="form-input" type="number" inputmode="numeric" placeholder="0">
-    </div>
+    <div class="form-group"><label class="form-label">Courier Charge</label><input id="f_courierCharge" class="form-input" type="number"></div>
+    <div class="form-group"><label class="form-label">COD <span class="auto-badge">AUTO</span></label><input id="f_cod" class="form-input" type="number"></div>
+    <div class="form-group"><label class="form-label">Actual Value <span class="auto-badge">AUTO</span></label><input id="f_actualValue" class="form-input" type="number"></div>
     <div class="action-group">
       <button class="btn btn-primary" id="saveBtn" onclick="saveOrder()">💾 Save Order</button>
       <button class="btn btn-outline" onclick="cancelForm()">Cancel</button>
@@ -386,10 +366,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div class="date-row">
     <input id="dateFrom" class="form-input" type="date" onchange="onDateChange()">
     <input id="dateTo" class="form-input" type="date" onchange="onDateChange()">
-    <select id="sortSel" class="form-select" onchange="onDateChange()">
-      <option value="desc">Newest</option>
-      <option value="asc">Oldest</option>
-    </select>
+    <select id="sortSel" class="form-select" onchange="onDateChange()"><option value="desc">Newest</option><option value="asc">Oldest</option></select>
   </div>
   <div class="bulk-bar" id="bulkReadyBar" hidden>
     <span class="bulk-info" id="bulkReadyInfo">0 selected</span>
@@ -477,7 +454,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   </div>
   <div id="admin-users" hidden>
     <div class="card">
-      <div class="card-title">Add User (Admin)</div>
+      <div class="card-title">Add User Role</div>
       <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Users Supabase Dashboard → Authentication → Users වලින් add කරන්න. Role මෙතනින් set කරන්න.</p>
       <div class="form-group"><input id="newUserEmail" class="form-input" placeholder="Email"></div>
       <div class="form-group"><input id="newUserFull" class="form-input" placeholder="Full Name"></div>
@@ -487,10 +464,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div class="card"><div class="card-title">User Roles</div><div id="adminUsersList"></div></div>
   </div>
   <div id="admin-customers" hidden>
-    <div class="card">
-      <div class="card-title">Customers</div>
-      <div id="custList"></div>
-    </div>
+    <div class="card"><div class="card-title">Customers</div><div id="custList"></div></div>
   </div>
   <div id="admin-logs" hidden>
     <div class="card"><div class="card-title">Activity Logs</div><div id="logList"></div></div>
@@ -534,24 +508,23 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ========== SUPABASE CONFIG ==========
-const SUPABASE_URL = 'https://ytihobstbiztqrxhpmhe.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://ytihobstbiztqrxhpmhe.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_pGOd1W4iSCR8Vk7fPT3BFw_oMoz8jwO';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // =====================================
 
 const OWNER_WHATSAPP = '94713422529';
-const LS = { dark:'bs_dark', queue:'bs_queue' };
+const LS = { dark:'bs_dark' };
 const SHOP = 'MS Glowing';
 const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
 
 const state = {
   user:null,
-  orders:[], items:[], ranges:[], couriers:[], customers:[], logs:[],
+  orders:[], items:[], ranges:[], couriers:[], customers:[], logs:[], roles:[],
   filter:'all', search:'', dateFrom:'', dateTo:'', sort:'desc', shown:40,
-  editingId:null, loading:false, queue:[], selectedPending:new Set(),
+  editingId:null, loading:false, selectedPending:new Set(),
   currentScreen:'login', realtimeChannel:null, publicCatalog:[]
 };
-let processingQueue = false;
 let qrScanner = null;
 let modalOnSave = null;
 const CUSTOMER_MODE = (new URLSearchParams(location.search).get('order') === '1') || (location.hash === '#order');
@@ -573,7 +546,7 @@ function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='
 function setLoading(show, text){ state.loading=!!show; el('loading').classList.toggle('show', !!show); if(text) el('loadingText').textContent=text; }
 function populateDistricts(){
   const sel = el('f_district');
-  sel.innerHTML = '<option value="">-- Select District --</option>' + DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('') + '<option value="__other__">➕ Other (type below)</option>';
+  sel.innerHTML = '<option value="">-- Select District --</option>' + DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('') + '<option value="__other__">➕ Other</option>';
   const csel = el('c_district');
   if (csel) csel.innerHTML = '<option value="">-- Select District --</option>' + DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('');
 }
@@ -604,11 +577,11 @@ async function modalSaveClick(){
 // ===== SUPABASE HELPERS =====
 async function fetchCoreData(){
   const [orders, items, ranges, couriers, customers] = await Promise.all([
-    supabase.from('orders').select('*').order('created_at',{ascending:false}).limit(200),
-    supabase.from('items').select('*').order('name'),
-    supabase.from('waybill_ranges').select('*').order('created_at'),
-    supabase.from('couriers').select('*').order('name'),
-    supabase.from('customers').select('*').order('updated_at',{ascending:false}).limit(500)
+    sb.from('orders').select('*').order('created_at',{ascending:false}).limit(500),
+    sb.from('items').select('*').order('name'),
+    sb.from('waybill_ranges').select('*').order('created_at'),
+    sb.from('couriers').select('*').order('name'),
+    sb.from('customers').select('*').order('updated_at',{ascending:false}).limit(1000)
   ]);
   if (orders.error) throw orders.error;
   if (items.error) throw items.error;
@@ -625,8 +598,8 @@ async function fetchCoreData(){
 async function loadAdminData(){
   if (!state.user || state.user.role!=='admin') return;
   const [logs, roles] = await Promise.all([
-    supabase.from('activity_logs').select('*').order('timestamp',{ascending:false}).limit(100),
-    supabase.from('user_roles').select('*').order('username')
+    sb.from('activity_logs').select('*').order('timestamp',{ascending:false}).limit(100),
+    sb.from('user_roles').select('*').order('username')
   ]);
   state.logs = logs.data || [];
   state.roles = roles.data || [];
@@ -634,7 +607,7 @@ async function loadAdminData(){
 
 async function logActivity(action, details){
   try {
-    await supabase.from('activity_logs').insert({
+    await sb.from('activity_logs').insert({
       username: state.user ? state.user.email : 'system',
       action: action,
       details: details || ''
@@ -645,7 +618,7 @@ async function logActivity(action, details){
 async function upsertCustomer(data){
   const phone = String(data.receiver_phone||'').trim();
   if (!phone) return;
-  await supabase.from('customers').upsert({
+  await sb.from('customers').upsert({
     phone: phone,
     name: data.receiver_name||'',
     address: data.delivery_address||'',
@@ -657,10 +630,10 @@ async function upsertCustomer(data){
 
 // ===== AUTH =====
 async function checkSession(){
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session } } = await sb.auth.getSession();
   if (session && session.user){
     const email = session.user.email;
-    const { data: roleData } = await supabase.from('user_roles').select('*').eq('username', email).single();
+    const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).single();
     state.user = {
       email: email,
       role: roleData ? roleData.role : 'user',
@@ -678,9 +651,9 @@ async function doLogin(){
   if (!email || !password){ toast('Enter email & password','error'); return; }
   setLoading(true,'Logging in...');
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: password });
+    const { data, error } = await sb.auth.signInWithPassword({ email: email, password: password });
     if (error) throw error;
-    const { data: roleData } = await supabase.from('user_roles').select('*').eq('username', email).single();
+    const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).single();
     state.user = {
       email: email,
       role: roleData ? roleData.role : 'user',
@@ -688,15 +661,19 @@ async function doLogin(){
       id: data.user.id
     };
     await initApp();
-  } catch(e){ toast('❌ ' + (e.message || 'Login failed'),'error'); }
+  } catch(e){
+    let msg = e.message || 'Login failed';
+    if (msg.includes('Invalid login')) msg = 'Invalid email or password';
+    toast('❌ ' + msg,'error');
+  }
   finally { setLoading(false); }
 }
 
 async function logout(){
   if (!confirm('Logout?')) return;
-  await supabase.auth.signOut();
+  await sb.auth.signOut();
   state.user = null;
-  if (state.realtimeChannel){ supabase.removeChannel(state.realtimeChannel); state.realtimeChannel = null; }
+  if (state.realtimeChannel){ sb.removeChannel(state.realtimeChannel); state.realtimeChannel = null; }
   location.reload();
 }
 
@@ -712,7 +689,7 @@ function showLogin(){
 // ===== REALTIME =====
 function setupRealtime(){
   if (state.realtimeChannel) return;
-  state.realtimeChannel = supabase
+  state.realtimeChannel = sb
     .channel('ms-glowing-changes')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
       handleOrderChange(payload);
@@ -720,9 +697,7 @@ function setupRealtime(){
     .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, (payload) => {
       handleItemChange(payload);
     })
-    .subscribe((status) => {
-      console.log('Realtime:', status);
-    });
+    .subscribe((status) => { console.log('Realtime:', status); });
 }
 
 function handleOrderChange(payload){
@@ -1026,7 +1001,7 @@ async function initCustomerMode(){
   el('screen-customer').classList.add('active');
   populateDistricts();
   try {
-    const { data, error } = await supabase.from('items').select('name, price, stock').order('name');
+    const { data, error } = await sb.from('items').select('name, price, stock').order('name');
     if (error) throw error;
     state.publicCatalog = data || [];
     el('publicItems').innerHTML = state.publicCatalog.map(i=>'<option value="'+esc(i.name)+'">').join('');
@@ -1192,7 +1167,7 @@ async function bulkMarkReady(){
   if (!confirm('Mark ' + ids.length + ' pending orders as READY?')) return;
   setLoading(true,'Updating '+ids.length+' orders...');
   try {
-    const { error } = await supabase.from('orders').update({ status:'ready', ready_at:new Date().toISOString(), updated_at:new Date().toISOString() }).in('id', ids).eq('status','pending');
+    const { error } = await sb.from('orders').update({ status:'ready', ready_at:new Date().toISOString(), updated_at:new Date().toISOString() }).in('id', ids).eq('status','pending');
     if (error) throw error;
     state.selectedPending.clear();
     await fetchCoreData(); renderAll();
@@ -1230,7 +1205,6 @@ function renderOrders(){
 }
 
 function openDetail(id){
-  if (String(id).startsWith('temp-')){ toast('⏳ Waiting to sync...'); return; }
   const o = state.orders.find(x=>x.id===id); if(!o) return;
   const waBase = 'Hi '+o.receiver_name+', ';
   const confirmMsg = waBase+'We received your order '+o.order_number+': '+o.description+' x'+(o.quantity||1)+'. COD: Rs.'+num(o.cod)+' | Item Price: Rs.'+num(o.actual_value)+'. Thank you! - '+SHOP;
@@ -1298,7 +1272,7 @@ function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).t
 async function markCodReceived(id, received){
   setLoading(true, received ? 'Marking COD received...' : 'Unmarking COD...');
   try {
-    const { data, error } = await supabase.from('orders').update({
+    const { data, error } = await sb.from('orders').update({
       cod_received: received,
       cod_received_at: received ? new Date().toISOString() : null,
       updated_at: new Date().toISOString()
@@ -1313,7 +1287,6 @@ async function markCodReceived(id, received){
 }
 
 async function updateStatus(id, status){
-  if (String(id).startsWith('temp-')){ toast('Not synced yet'); return; }
   const o = state.orders.find(x=>x.id===id); if(!o) return;
   const data = {status:status, updated_at:new Date().toISOString()};
   if (status==='ready') data.ready_at = new Date().toISOString();
@@ -1321,23 +1294,21 @@ async function updateStatus(id, status){
   if (status==='completed') data.completed_at = new Date().toISOString();
   setLoading(true,'Updating...');
   try {
-    // If completing, deduct stock
     if (status==='completed' && o.item_id && !o.stock_deducted){
       const item = state.items.find(i=>String(i.id)===String(o.item_id));
       if (item){
-        await supabase.from('items').update({ stock: num(item.stock) - num(o.quantity) }).eq('id', o.item_id);
+        await sb.from('items').update({ stock: num(item.stock) - num(o.quantity) }).eq('id', o.item_id);
       }
       data.stock_deducted = true;
     }
-    // If returning from completed, restore stock
     if (status==='returned' && o.stock_deducted && o.item_id){
       const item = state.items.find(i=>String(i.id)===String(o.item_id));
       if (item){
-        await supabase.from('items').update({ stock: num(item.stock) + num(o.quantity) }).eq('id', o.item_id);
+        await sb.from('items').update({ stock: num(item.stock) + num(o.quantity) }).eq('id', o.item_id);
       }
       data.stock_deducted = false;
     }
-    const { data: updated, error } = await supabase.from('orders').update(data).eq('id', id).select().single();
+    const { data: updated, error } = await sb.from('orders').update(data).eq('id', id).select().single();
     if (error) throw error;
     const idx = state.orders.findIndex(x=>x.id===id);
     if (idx !== -1) state.orders[idx] = updated;
@@ -1352,13 +1323,12 @@ async function deleteOrder(id){
   if (!confirm('Delete this order permanently?')) return;
   setLoading(true,'Deleting...');
   try {
-    // If stock was deducted, restore it first
     const o = state.orders.find(x=>x.id===id);
     if (o && o.stock_deducted && o.item_id){
       const item = state.items.find(i=>String(i.id)===String(o.item_id));
-      if (item) await supabase.from('items').update({ stock: num(item.stock) + num(o.quantity) }).eq('id', o.item_id);
+      if (item) await sb.from('items').update({ stock: num(item.stock) + num(o.quantity) }).eq('id', o.item_id);
     }
-    const { error } = await supabase.from('orders').delete().eq('id', id);
+    const { error } = await sb.from('orders').delete().eq('id', id);
     if (error) throw error;
     state.orders = state.orders.filter(x=>x.id!==id);
     await fetchCoreData();
@@ -1452,7 +1422,7 @@ async function saveOrder(){
   setLoading(true, editing?'Updating...':'Saving...');
   try {
     if (editing){
-      const { data: updated, error } = await supabase.from('orders').update(data).eq('id', editing).select().single();
+      const { data: updated, error } = await sb.from('orders').update(data).eq('id', editing).select().single();
       if (error) throw error;
       const idx = state.orders.findIndex(x=>x.id===editing);
       if (idx !== -1) state.orders[idx] = updated;
@@ -1463,7 +1433,7 @@ async function saveOrder(){
     } else {
       data.created_by = state.user.email;
       data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-      const { data: created, error } = await supabase.from('orders').insert(data).select().single();
+      const { data: created, error } = await sb.from('orders').insert(data).select().single();
       if (error) throw error;
       state.orders.unshift(created);
       await upsertCustomer(data);
@@ -1508,7 +1478,7 @@ function renderAdmin(){
       '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.full_name||'')+'</span></span>'
       +'<div class="row-inline">'
       +'<button class="mini-btn danger" onclick="deleteUserRole(\''+esc(u.username)+'\')">✕</button>'
-      +'</div></div>').join('');
+      +'</div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No user roles</div>';
   }
 
   el('custList').innerHTML = state.customers.slice(0,100).map(c=>
@@ -1528,7 +1498,7 @@ async function addItem(){
   const low = Number(el('newItemLow').value)||0;
   if (!name){ toast('Item name required','error'); return; }
   try {
-    const { error } = await supabase.from('items').insert({ name, stock, price, cost, low_stock: low });
+    const { error } = await sb.from('items').insert({ name, stock, price, cost, low_stock: low });
     if (error) throw error;
     ['newItemName','newItemStock','newItemPrice','newItemCost','newItemLow'].forEach(i=>el(i).value='');
     await fetchCoreData(); populateAllSelects(); renderAdmin();
@@ -1539,7 +1509,7 @@ async function addItem(){
 async function updateStock(id){
   const val = Number(el('stock_'+id).value)||0;
   try {
-    const { error } = await supabase.from('items').update({ stock: val }).eq('id', id);
+    const { error } = await sb.from('items').update({ stock: val }).eq('id', id);
     if (error) throw error;
     const it = state.items.find(x=>String(x.id)===String(id));
     if (it) it.stock = val;
@@ -1561,7 +1531,7 @@ function editItem(id){
       const cost = Number(el('mi_cost').value)||0;
       const low = Number(el('mi_low').value)||0;
       if (!name){ toast('Item name required','error'); return; }
-      const { error } = await supabase.from('items').update({ name, price, cost, low_stock: low }).eq('id', id);
+      const { error } = await sb.from('items').update({ name, price, cost, low_stock: low }).eq('id', id);
       if (error) throw error;
       await fetchCoreData(); populateAllSelects(); renderAll(); renderAdmin();
       closeModal(); toast('✅ Item updated');
@@ -1572,7 +1542,7 @@ function editItem(id){
 async function deleteItem(id){
   if (!confirm('Delete item?')) return;
   try {
-    const { error } = await supabase.from('items').delete().eq('id', id);
+    const { error } = await sb.from('items').delete().eq('id', id);
     if (error) throw error;
     await fetchCoreData(); populateAllSelects(); renderAll(); renderAdmin();
     toast('🗑 Deleted');
@@ -1583,7 +1553,7 @@ async function addRange(){
   const label=el('newRangeLabel').value.trim(), start_code=el('newRangeStart').value.trim(), end_code=el('newRangeEnd').value.trim();
   if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
   try {
-    const { error } = await supabase.from('waybill_ranges').insert({ label, start_code, end_code });
+    const { error } = await sb.from('waybill_ranges').insert({ label, start_code, end_code });
     if (error) throw error;
     ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>el(i).value='');
     await fetchCoreData(); populateAllSelects(); renderAdmin();
@@ -1602,7 +1572,7 @@ function editRange(id){
       const start_code = el('mr_start').value.trim();
       const end_code = el('mr_end').value.trim();
       if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
-      const { error } = await supabase.from('waybill_ranges').update({ label, start_code, end_code }).eq('id', id);
+      const { error } = await sb.from('waybill_ranges').update({ label, start_code, end_code }).eq('id', id);
       if (error) throw error;
       await fetchCoreData(); populateAllSelects(); renderAdmin();
       closeModal(); toast('✅ Range updated');
@@ -1610,20 +1580,20 @@ function editRange(id){
   );
 }
 
-async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await supabase.from('waybill_ranges').delete().eq('id', id); await fetchCoreData(); populateAllSelects(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await sb.from('waybill_ranges').delete().eq('id', id); await fetchCoreData(); populateAllSelects(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
 
 async function addCourier(){
   const name=el('newCourierName').value.trim(), phone=el('newCourierPhone').value.trim();
   if (!name){ toast('Courier name required','error'); return; }
   try {
-    const { error } = await supabase.from('couriers').insert({ name, phone });
+    const { error } = await sb.from('couriers').insert({ name, phone });
     if (error) throw error;
     ['newCourierName','newCourierPhone'].forEach(i=>el(i).value='');
     await fetchCoreData(); populateAllSelects(); renderAdmin();
     toast('✅ Courier added');
   } catch(e){ toast(e.message,'error'); }
 }
-async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await supabase.from('couriers').delete().eq('id', id); await fetchCoreData(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
+async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await sb.from('couriers').delete().eq('id', id); await fetchCoreData(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
 
 async function addUserRole(){
   const email = el('newUserEmail').value.trim();
@@ -1631,16 +1601,16 @@ async function addUserRole(){
   const role = el('newUserRole').value;
   if (!email){ toast('Email required','error'); return; }
   try {
-    const { error } = await supabase.from('user_roles').insert({ username: email, role, full_name });
+    const { error } = await sb.from('user_roles').insert({ username: email, role, full_name });
     if (error) throw error;
     ['newUserEmail','newUserFull'].forEach(i=>el(i).value='');
     await loadAdminData(); renderAdmin();
-    toast('✅ Role added. Password create in Supabase Dashboard → Authentication → Users');
+    toast('✅ Role added. Password: Supabase Dashboard → Auth → Users');
   } catch(e){ toast(e.message,'error'); }
 }
 async function deleteUserRole(username){
   if (!confirm('Delete role for ' + username + '?')) return;
-  try { await supabase.from('user_roles').delete().eq('username', username); await loadAdminData(); renderAdmin(); toast('🗑 Deleted'); }
+  try { await sb.from('user_roles').delete().eq('username', username); await loadAdminData(); renderAdmin(); toast('🗑 Deleted'); }
   catch(e){ toast(e.message,'error'); }
 }
 
@@ -1685,10 +1655,10 @@ async function bulkCompleteExported(){
     for (const o of list){
       if (o.item_id && !o.stock_deducted){
         const item = state.items.find(i=>String(i.id)===String(o.item_id));
-        if (item) await supabase.from('items').update({ stock: num(item.stock) - num(o.quantity) }).eq('id', o.item_id);
+        if (item) await sb.from('items').update({ stock: num(item.stock) - num(o.quantity) }).eq('id', o.item_id);
       }
     }
-    const { error } = await supabase.from('orders').update({ status:'completed', completed_at:new Date().toISOString(), stock_deducted:true, updated_at:new Date().toISOString() }).in('id', ids);
+    const { error } = await sb.from('orders').update({ status:'completed', completed_at:new Date().toISOString(), stock_deducted:true, updated_at:new Date().toISOString() }).in('id', ids);
     if (error) throw error;
     await fetchCoreData(); renderAll(); renderExportPreview();
     toast('✅ ' + ids.length + ' orders completed');
@@ -1750,14 +1720,19 @@ function showScreen(name){
 
   if (CUSTOMER_MODE){ initCustomerMode(); return; }
 
-  const hasSession = await checkSession();
-  if (hasSession){
-    await initApp();
-  } else {
+  try {
+    const hasSession = await checkSession();
+    if (hasSession){
+      await initApp();
+    } else {
+      showLogin();
+    }
+  } catch(e){
+    console.error('Boot error:', e);
     showLogin();
   }
 
-  supabase.auth.onAuthStateChange((event, session) => {
+  sb.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT'){ state.user = null; showLogin(); }
   });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
