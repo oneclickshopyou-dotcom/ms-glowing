@@ -1,1619 +1,628 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#2563eb">
-<title>MS Glowing Orders</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
-<style>
-:root{--primary:#2563eb;--primary-dark:#1d4ed8;--primary-light:#eff6ff;--success:#16a34a;--success-light:#dcfce7;--warning:#d97706;--warning-light:#fef3c7;--danger:#dc2626;--danger-light:#fee2e2;--purple:#7c3aed;--purple-light:#ede9fe;--bg:#f3f4f6;--card:#fff;--text:#1f2937;--muted:#6b7280;--faint:#9ca3af;--border:#e5e7eb;--input:#fff;--soft:#f9fafb;--shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);--shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);--shadow-lg:0 10px 15px rgba(0,0,0,.1),0 4px 6px rgba(0,0,0,.05);--r:14px;--rs:10px;}
-[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--faint:#64748b;--border:#334155;--input:#0f172a;--soft:#0f172a;--primary-light:#1e3a8a;--success-light:#14532d;--warning-light:#78350f;--danger-light:#7f1d1d;--purple-light:#3b0764;}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;padding-bottom:128px;max-width:520px;margin:0 auto;min-height:100vh;-webkit-font-smoothing:antialiased}
-.header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:16px 18px 18px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md);border-bottom-left-radius:20px;border-bottom-right-radius:20px;margin-bottom:16px}
-.header-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.header h1{font-size:19px;font-weight:700}
-.header-subtitle{font-size:11px;opacity:.85;margin-top:2px}
-.sync-badge{font-size:10px;opacity:.75;margin-top:2px}
-.header-btns{display:flex;gap:6px}
-.icon-btn{background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.icon-btn:active{transform:scale(.9)}
-.queue-badge{margin-top:4px;display:inline-block;background:rgba(255,255,255,.25);font-size:10.5px;padding:2px 8px;border-radius:10px}
-.screen{display:none;padding:0 16px}
-.screen.active{display:block}
-.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
-.card-title{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.stat-card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
-.stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
-.stat-icon.pending{background:var(--warning-light)}.stat-icon.ready{background:var(--success-light)}.stat-icon.dispatched{background:var(--primary-light)}.stat-icon.done{background:var(--purple-light)}
-.stat-num{font-size:20px;font-weight:700}
-.stat-label{font-size:11px;color:var(--muted);font-weight:500}
-.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.m-label{font-size:11px;color:var(--muted)}.m-val{font-size:16px;font-weight:700;margin-top:2px}
-.form-group{margin-bottom:12px}
-.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
-.form-label .req{color:var(--danger)}
-.auto-badge{display:inline-block;background:var(--success-light);color:var(--success);padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-left:5px;vertical-align:middle}
-.form-hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
-.form-input,.form-textarea,.form-select{width:100%;max-width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:15px;background:var(--input);color:var(--text);font-family:inherit}
-.form-input:focus,.form-textarea:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
-.form-input[readonly]{background:var(--soft);color:var(--muted)}
-.form-textarea{resize:vertical;min-height:56px}
-.row-inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.row-inline > *{min-width:0}
-.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
-.btn:active{transform:scale(.98)}
-.btn:disabled{opacity:.6}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-success{background:var(--success);color:#fff}
-.btn-danger{background:var(--danger);color:#fff}
-.btn-purple{background:var(--purple);color:#fff}
-.btn-outline{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
-.btn-wa{background:#25D366;color:#fff}
-.btn-row{display:flex;gap:8px}.btn-row .btn{flex:1}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex-shrink:0;padding:7px 13px;border-radius:16px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap}
-.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.order-card{background:var(--card);border-radius:var(--r);padding:13px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer;display:flex;gap:11px;align-items:center}
-.order-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
-.order-info{flex:1;min-width:0}
-.order-name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.order-desc{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.order-meta{font-size:11px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.order-right{text-align:right;flex-shrink:0}
-.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
-.badge-pending{background:var(--warning-light);color:var(--warning)}
-.badge-ready{background:var(--success-light);color:var(--success)}
-.badge-dispatched{background:var(--primary-light);color:var(--primary-dark)}
-.badge-completed{background:var(--purple-light);color:var(--purple)}
-.badge-returned{background:var(--danger-light);color:var(--danger)}
-.badge-cancelled{background:var(--border);color:var(--muted)}
-.order-cod{font-size:12.5px;font-weight:700;color:var(--primary);margin-top:3px}
-.search-box{position:relative;margin-bottom:10px}
-.search-box input{width:100%;padding:11px 13px 11px 38px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14.5px;background:var(--input);color:var(--text)}
-.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--faint)}
-.date-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
-.date-row .form-input,.date-row .form-select{padding:9px 8px;font-size:12.5px}
-.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.detail-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
-.detail-name{font-size:17px;font-weight:700}
-.detail-order-num{font-size:12px;color:var(--muted)}
-.detail-row{display:flex;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
-.detail-row:last-child{border-bottom:none}
-.detail-label{color:var(--muted);min-width:105px;flex-shrink:0}
-.detail-value{color:var(--text);font-weight:500;word-break:break-word;flex:1}
-.detail-value.copyable{color:var(--primary);cursor:pointer}
-.action-group{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.empty-state{text-align:center;padding:36px 20px;color:var(--faint)}
-.empty-icon{font-size:44px;margin-bottom:8px}
-.ready-item{padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;font-size:13px}
-.ready-item:last-child{border-bottom:none}
-.ready-name{font-weight:600}
-.ready-desc{font-size:11.5px;color:var(--muted)}
-.ready-cod{color:var(--primary);font-weight:700}
-.summary-item{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13.5px}
-.summary-item:last-child{border-bottom:none}
-.summary-qty{font-weight:700;color:var(--primary);background:var(--primary-light);padding:2px 9px;border-radius:12px;font-size:12px}
-.list-mini-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;gap:6px;flex-wrap:wrap}
-.list-mini-item:last-child{border-bottom:none}
-.mini-sub{font-size:11px;color:var(--muted)}
-.mini-input{width:58px;padding:5px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--input);color:var(--text)}
-.mini-btn{padding:5px 9px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text);font-family:inherit}
-.mini-btn.primary{background:var(--primary);color:#fff}
-.mini-btn.danger{background:var(--danger);color:#fff}
-.preview-order-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;gap:8px}
-.preview-order-item:last-child{border-bottom:none}
-.bottom-bar{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:90;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
-.nav{background:var(--card);display:flex;border-top:1px solid var(--border)}
-.nav button{flex:1;padding:8px 2px;background:none;border:none;font-size:10px;font-weight:600;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit}
-.nav button .nav-icon{font-size:19px}
-.nav button.active{color:var(--primary)}
-.credit-bar{background:#111827;color:#9ca3af;text-align:center;font-size:11px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));letter-spacing:.2px}
-.fab{position:fixed;bottom:118px;right:18px;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:26px;box-shadow:var(--shadow-lg);cursor:pointer;z-index:85}
-.toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;transition:all .3s;z-index:1300;pointer-events:none;max-width:85%;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.error{background:var(--danger)}
-.toast.success{background:var(--success)}
-.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:999;font-size:13px;color:var(--muted)}
-[data-theme="dark"] .loading-overlay{background:rgba(15,23,42,.75)}
-.loading-overlay.show{display:flex}
-.spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#screen-login{display:none;flex-direction:column;justify-content:center;min-height:88vh;padding-top:30px}
-#screen-login.active{display:flex}
-.login-card{max-width:400px;margin:0 auto;width:100%}
-.low-stock-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px}
-.low-stock-badge{background:var(--danger-light);color:var(--danger);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
-.scan-modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
-.scan-modal h3{color:#fff;margin-bottom:16px;font-size:16px}
-.scan-modal .qr-reader{width:100%;max-width:360px;border-radius:12px;overflow:hidden;background:#000}
+const ORDER_HEADERS = ['id','order_number','waybill_id','receiver_name','delivery_address','district','city','receiver_phone','cod','description','actual_value','status','created_at','ready_at','quantity','stock_deducted','item_id','courier','courier_charge','dispatched_at','completed_at','updated_at','client_request_id','postal_code'];
+const ITEM_HEADERS = ['id','name','stock','price','low_stock'];
+const USER_HEADERS = ['username','password','role','name'];
+const RANGE_HEADERS = ['id','label','start_code','end_code'];
+const SESSION_HEADERS = ['token','username','role','name','expires_at'];
+const CUSTOMER_HEADERS = ['phone','name','address','district','city','updated_at'];
+const COURIER_HEADERS = ['id','name','phone'];
+const LOG_HEADERS = ['timestamp','username','action','details'];
 
-/* Waybill group (responsive, no overflow) */
-.wb-group{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.wb-group .form-input{flex:1 1 60%;min-width:0}
-.wb-scan{flex:0 0 auto;padding:0 14px;font-size:18px;border:1.5px solid var(--border);background:var(--input);color:var(--text);border-radius:var(--rs);cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
-.wb-range{flex:1 1 60%;min-width:0;padding:9px 10px;font-size:13px}
-.wb-next{flex:1 1 30%;padding:10px 8px;font-size:12px;white-space:nowrap}
+const READ_ACTIONS = ['me','list','listItems','listRanges','listCouriers','listCustomers','listUsers','listLogs','bootstrap','getNextWaybill'];
+const ADMIN_ACTIONS = ['listUsers','createUser','updateUser','deleteUser','createRange','updateRange','deleteRange','createCourier','deleteCourier','deleteCustomer','listLogs','runBackup'];
 
-/* Modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px}
-.modal-card{background:var(--card);color:var(--text);border-radius:var(--r);padding:18px;width:100%;max-width:440px;box-shadow:var(--shadow-lg);max-height:88vh;overflow-y:auto}
-.modal-title{font-size:16px;font-weight:700;margin-bottom:12px}
-.modal-actions{display:flex;gap:8px;margin-top:16px}
-.modal-actions .btn{flex:1}
+function doGet(e){ return handle(e); }
+function doPost(e){ return handle(e); }
 
-/* ===== DESKTOP RESPONSIVE (>= 768px) ===== */
-@media (min-width: 768px){
-  body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
-  .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
-  .header h1{font-size:22px}
-  .header-subtitle{font-size:12px}
-  .screen{padding:0 24px;max-width:1280px;margin:0 auto}
-  .stats-grid{grid-template-columns:repeat(4,1fr);gap:14px}
-  .money-grid{grid-template-columns:repeat(4,1fr);gap:14px}
-  .card{padding:20px;border-radius:16px;margin-bottom:16px}
-  .card-title{font-size:16px}
-  .stat-card{padding:18px}
-  .stat-num{font-size:24px}
-  .stat-label{font-size:12px}
-  .m-val{font-size:18px}
-  #ordersList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  #ordersList .order-card{margin-bottom:0}
-  #ordersList .empty-state{grid-column:1 / -1}
-  #loadMoreBtn{margin-top:14px}
-  .fab{display:none}
-  #exportPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  .preview-order-item{border:1px solid var(--border);border-radius:8px;padding:10px;border-bottom:1px solid var(--border)}
-  #screen-form .card{max-width:800px;margin-left:auto;margin-right:10px}
-  .wb-group{flex-wrap:nowrap}
-  .wb-group .form-input{flex:1 1 auto}
-  .wb-range{flex:0 0 220px}
-  .wb-next{flex:0 0 auto}
-  .bottom-bar{position:fixed;left:0;top:0;bottom:0;right:auto;width:240px;max-width:240px;margin:0;box-shadow:4px 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:95}
-  .nav{flex:1;flex-direction:column;padding-top:20px;border-top:none;border-bottom:1px solid var(--border);overflow-y:auto}
-  .nav button{flex:0 0 auto;flex-direction:row;padding:14px 22px;font-size:14px;gap:12px;justify-content:flex-start;text-align:left;border-left:3px solid transparent;border-radius:0;transition:all .15s}
-  .nav button:hover{background:var(--soft)}
-  .nav button.active{background:var(--primary-light);border-left-color:var(--primary)}
-  .nav button .nav-icon{font-size:22px}
-  .credit-bar{padding:14px 18px;font-size:11px;text-align:center;letter-spacing:.1px}
-  .toast{bottom:40px}
-}
-@media (min-width: 1200px){
-  #ordersList{grid-template-columns:repeat(3,1fr)}
-}
-</style>
-</head>
-<body>
-
-<div class="header" id="mainHeader" hidden>
-  <div class="header-top">
-    <div>
-      <h1 id="headerTitle">MS Glowing</h1>
-      <div class="header-subtitle" id="headerSubtitle"></div>
-      <div class="sync-badge" id="syncBadge"></div>
-      <div class="queue-badge" id="queueBadge" hidden>⏳ <span id="queueCount">0</span> offline changes</div>
-    </div>
-    <div class="header-btns">
-      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
-      <button class="icon-btn" onclick="refreshData()">↻</button>
-      <button class="icon-btn" onclick="logout()">🚪</button>
-    </div>
-  </div>
-</div>
-
-<div id="screen-login" class="screen active">
-  <div class="card login-card">
-    <div style="text-align:center;margin-bottom:16px">
-      <div style="font-size:36px">📦</div>
-      <h2 style="font-size:19px;margin-top:6px">MS Glowing Orders</h2>
-      <p style="font-size:12px;color:var(--muted)">Login to continue</p>
-    </div>
-    <div class="form-group"><label class="form-label">Username</label><input id="loginUser" class="form-input" placeholder="admin or user" autocomplete="username"></div>
-    <div class="form-group"><label class="form-label">Password</label><input id="loginPass" class="form-input" type="password" placeholder="Password" autocomplete="current-password"></div>
-    <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
-    <p style="font-size:11px;color:var(--faint);margin-top:12px;text-align:center">Default Admin: <b>admin / admin123</b><br>Default User: <b>user / user123</b></p>
-  </div>
-</div>
-
-<div id="screen-dashboard" class="screen">
-  <div class="stats-grid">
-    <div class="stat-card"><div class="stat-icon pending">⏳</div><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending</div></div>
-    <div class="stat-card"><div class="stat-icon ready">✅</div><div class="stat-num" id="statReady">0</div><div class="stat-label">Ready</div></div>
-    <div class="stat-card"><div class="stat-icon dispatched">🚚</div><div class="stat-num" id="statDispatched">0</div><div class="stat-label">Dispatched</div></div>
-    <div class="stat-card"><div class="stat-icon done">📦</div><div class="stat-num" id="statCompleted">0</div><div class="stat-label">Completed</div></div>
-  </div>
-  <div class="card">
-    <div class="card-title">💰 Money (Completed)</div>
-    <div class="money-grid">
-      <div><div class="m-label">Today COD</div><div class="m-val" id="mToday">Rs 0</div></div>
-      <div><div class="m-label">Total COD</div><div class="m-val" id="mCod">Rs 0</div></div>
-      <div><div class="m-label">Courier Charges</div><div class="m-val" id="mCharge">Rs 0</div></div>
-      <div><div class="m-label">Net (COD - Charge)</div><div class="m-val" id="mNet" style="color:var(--success)">Rs 0</div></div>
-    </div>
-  </div>
-  <div class="card" id="lowStockCard" hidden>
-    <div class="card-title">⚠️ Low Stock Alerts</div>
-    <div id="lowStockList"></div>
-  </div>
-  <div class="card">
-    <div class="card-title">📦 Active Items (Pending / Ready / Dispatched)</div>
-    <div id="itemSummaryList"></div>
-  </div>
-  <div class="card">
-    <div class="card-title">🚚 Ready to Dispatch</div>
-    <div id="readyList"></div>
-  </div>
-</div>
-
-<div id="screen-form" class="screen">
-  <div class="card">
-    <div class="card-title" id="formTitle">➕ Add New Order</div>
-    <button type="button" class="btn btn-outline" style="margin-bottom:14px" onclick="openWhatsAppParser()">📋 Paste WhatsApp Order (Magic Paste)</button>
-    <div class="form-group"><label class="form-label">Order Number (auto)</label><input id="f_orderNumber" class="form-input" readonly placeholder="Enter phone first"></div>
-    <div class="form-group">
-      <label class="form-label">Waybill ID <span class="auto-badge">AUTO</span></label>
-      <div class="wb-group">
-        <input id="f_waybillId" class="form-input" placeholder="Auto / Scan / Type">
-        <button type="button" class="wb-scan" onclick="startScan()" title="Scan barcode">📷</button>
-        <select id="f_rangeSelect" class="form-select wb-range" onchange="nextWaybill()"></select>
-        <button type="button" id="wbNextBtn" class="mini-btn primary wb-next" onclick="nextWaybill()">Next</button>
-      </div>
-      <div class="form-hint">Range එකෙන් auto එනවා. Scan හෝ manual type කරන්නත් පුළුවන්.</div>
-    </div>
-    <div class="form-group"><label class="form-label">Receiver Name <span class="req">*</span></label><input id="f_receiverName" class="form-input"></div>
-    <div class="form-group">
-      <label class="form-label">Receiver Phone <span class="req">*</span></label>
-      <input id="f_receiverPhone" class="form-input" type="tel" list="customerPhones" onchange="onPhoneChange()">
-      <datalist id="customerPhones"></datalist>
-    </div>
-    <div class="form-group"><label class="form-label">Delivery Address</label><textarea id="f_deliveryAddress" class="form-textarea" rows="2"></textarea></div>
-    <div class="form-group">
-      <label class="form-label">District</label>
-      <select id="f_district" class="form-select" onchange="onDistrictChange()">
-        <option value="">-- Select District --</option>
-        <option>Colombo</option><option>Gampaha</option><option>Kalutara</option><option>Kandy</option><option>Matale</option>
-        <option>Nuwara Eliya</option><option>Galle</option><option>Matara</option><option>Hambantota</option><option>Jaffna</option>
-        <option>Kilinochchi</option><option>Mannar</option><option>Mullaitivu</option><option>Vavuniya</option><option>Batticaloa</option>
-        <option>Ampara</option><option>Trincomalee</option><option>Kurunegala</option><option>Puttalam</option><option>Anuradhapura</option>
-        <option>Polonnaruwa</option><option>Badulla</option><option>Monaragala</option><option>Ratnapura</option><option>Kegalle</option>
-        <option value="__other__">➕ Other (type below)</option>
-      </select>
-      <input id="f_districtOther" class="form-input" placeholder="Type district name" hidden style="margin-top:6px">
-    </div>
-    <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
-    <div class="form-group"><label class="form-label">Postal Code</label><input id="f_postalCode" class="form-input" inputmode="numeric" placeholder="e.g. 10250"></div>
-    <div class="form-group">
-      <label class="form-label">Item (from Stock List)</label>
-      <select id="f_itemSelect" class="form-select" onchange="onItemSelect()"><option value="">-- Select item (optional) --</option></select>
-    </div>
-    <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2" placeholder="Type or select item above"></textarea></div>
-    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="f_quantity" class="form-input" type="number" inputmode="numeric" min="1" value="1"></div>
-    <div class="form-group">
-      <label class="form-label">Courier</label>
-      <input id="f_courier" class="form-input" list="courierList" placeholder="e.g. Koombiyo">
-      <datalist id="courierList"></datalist>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Courier Charge (Rs.)</label>
-      <input id="f_courierCharge" class="form-input" type="number" inputmode="numeric" placeholder="0">
-      <div class="form-hint">Delivery fee</div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">COD (Rs.) <span class="auto-badge">AUTO</span></label>
-      <input id="f_cod" class="form-input" type="number" inputmode="numeric" placeholder="0">
-      <div class="form-hint">Item Price × Qty + Courier Charge (editable)</div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Actual Product Value (if COD 0.00) <span class="auto-badge">AUTO</span></label>
-      <input id="f_actualValue" class="form-input" type="number" inputmode="numeric" placeholder="0">
-      <div class="form-hint">Item Price × Qty (used when COD is 0.00)</div>
-    </div>
-    <div class="action-group">
-      <button class="btn btn-primary" id="saveBtn" onclick="saveOrder()">💾 Save Order</button>
-      <button class="btn btn-outline" onclick="cancelForm()">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<div id="screen-orders" class="screen">
-  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search name, phone, waybill, item..." oninput="onSearch()"></div>
-  <div class="chips" id="statusChips">
-    <button class="chip active" data-f="all" onclick="setFilter('all',this)">All</button>
-    <button class="chip" data-f="pending" onclick="setFilter('pending',this)">Pending</button>
-    <button class="chip" data-f="ready" onclick="setFilter('ready',this)">Ready</button>
-    <button class="chip" data-f="dispatched" onclick="setFilter('dispatched',this)">Dispatched</button>
-    <button class="chip" data-f="completed" onclick="setFilter('completed',this)">Completed</button>
-    <button class="chip" data-f="returned" onclick="setFilter('returned',this)">Returned</button>
-    <button class="chip" data-f="cancelled" onclick="setFilter('cancelled',this)">Cancelled</button>
-  </div>
-  <div class="chips">
-    <button class="chip" onclick="setQuickDate('all',this)">All Dates</button>
-    <button class="chip" onclick="setQuickDate('today',this)">Today</button>
-    <button class="chip" onclick="setQuickDate('7d',this)">7 Days</button>
-    <button class="chip" onclick="setQuickDate('month',this)">This Month</button>
-  </div>
-  <div class="date-row">
-    <input id="dateFrom" class="form-input" type="date" onchange="onDateChange()">
-    <input id="dateTo" class="form-input" type="date" onchange="onDateChange()">
-    <select id="sortSel" class="form-select" onchange="onDateChange()">
-      <option value="desc">Newest</option>
-      <option value="asc">Oldest</option>
-    </select>
-  </div>
-  <div id="ordersList"></div>
-  <button class="btn btn-outline" id="loadMoreBtn" hidden onclick="loadMore()">Load more</button>
-</div>
-
-<div id="screen-detail" class="screen"><div id="detailContent"></div></div>
-
-<div id="screen-export" class="screen">
-  <div class="card">
-    <div class="card-title">📊 Export</div>
-    <div class="form-group"><label class="form-label">Date From (optional)</label><input id="expDateFrom" class="form-input" type="date" onchange="renderExportPreview()"></div>
-    <div class="form-group"><label class="form-label">Date To (optional)</label><input id="expDateTo" class="form-input" type="date" onchange="renderExportPreview()"></div>
-    <div class="form-group">
-      <label class="form-label">Status</label>
-      <select id="expStatus" class="form-select" onchange="renderExportPreview()">
-        <option value="ready" selected>Ready (Default)</option>
-        <option value="pending">Pending</option>
-        <option value="dispatched">Dispatched</option>
-        <option value="completed">Completed</option>
-        <option value="returned">Returned</option>
-        <option value="cancelled">Cancelled</option>
-        <option value="all">All</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Sort by Date</label>
-      <select id="expSort" class="form-select" onchange="renderExportPreview()">
-        <option value="desc">Newest First</option>
-        <option value="asc">Oldest First</option>
-      </select>
-    </div>
-    <button class="btn btn-primary" onclick="exportFiltered()">📥 Export Excel</button>
-  </div>
-
-  <div class="card">
-    <div class="card-title">👁 Preview (<span id="previewCount">0</span>)</div>
-    <div id="exportPreview"></div>
-  </div>
-
-  <div class="card" id="bulkCompleteCard" hidden>
-    <div class="card-title">✅ After Export — Complete Orders</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Courier එකට දුන්නට පස්සේ, මේ ready orders ඔක්කොම එක click එකෙන් completed කරන්න. Stock auto අඩු වෙනවා.</p>
-    <div id="bulkReadyInfo" style="font-size:13px;margin-bottom:10px;padding:10px;background:var(--soft);border-radius:8px"></div>
-    <button class="btn btn-purple" id="bulkCompleteBtn" onclick="bulkCompleteExported()">📦 Complete Ready Orders</button>
-  </div>
-</div>
-
-<div id="screen-admin" class="screen">
-  <div class="card" id="backupCard" hidden>
-    <div class="card-title">🛡 System</div>
-    <button class="btn btn-outline" onclick="runBackupNow()">💾 Run Google Drive Backup Now</button>
-  </div>
-  <div class="chips">
-    <button class="chip active" id="atab-items" onclick="switchAdminTab('items')">📦 Items</button>
-    <button class="chip" id="atab-ranges" onclick="switchAdminTab('ranges')">🚚 Waybill</button>
-    <button class="chip" id="atab-couriers" onclick="switchAdminTab('couriers')">🚛 Couriers</button>
-    <button class="chip" id="atab-users" onclick="switchAdminTab('users')">👥 Users</button>
-    <button class="chip" id="atab-customers" onclick="switchAdminTab('customers')">👤 Customers</button>
-    <button class="chip" id="atab-logs" onclick="switchAdminTab('logs')">📜 Logs</button>
-  </div>
-  <div id="admin-items">
-    <div class="card">
-      <div class="card-title">Add New Item & Stock</div>
-      <div class="form-group"><input id="newItemName" class="form-input" placeholder="Item name (e.g. Ladies Handbag)"></div>
-      <div class="row-inline" style="margin-bottom:12px">
-        <input id="newItemStock" class="form-input" type="number" placeholder="Stock" style="flex:1">
-        <input id="newItemPrice" class="form-input" type="number" placeholder="Price" style="flex:1">
-        <input id="newItemLow" class="form-input" type="number" placeholder="Low alert" style="flex:1">
-      </div>
-      <button class="btn btn-primary" onclick="addItem()">➕ Add Item</button>
-    </div>
-    <div class="card"><div class="card-title">Items & Stock List</div><div id="adminItemsList"></div></div>
-  </div>
-  <div id="admin-ranges" hidden>
-    <div class="card">
-      <div class="card-title">Add Waybill Range</div>
-      <div class="form-group"><input id="newRangeLabel" class="form-input" placeholder="Label (e.g. Dec Batch)"></div>
-      <div class="form-group"><input id="newRangeStart" class="form-input" placeholder="Start (e.g. WB1001)"></div>
-      <div class="form-group"><input id="newRangeEnd" class="form-input" placeholder="End (e.g. WB1100)"></div>
-      <button class="btn btn-primary" onclick="addRange()">➕ Add Range</button>
-    </div>
-    <div class="card"><div class="card-title">Saved Ranges</div><div id="adminRangesList"></div></div>
-  </div>
-  <div id="admin-couriers" hidden>
-    <div class="card">
-      <div class="card-title">Add Courier</div>
-      <div class="form-group"><input id="newCourierName" class="form-input" placeholder="Courier name (e.g. Koombiyo)"></div>
-      <div class="form-group"><input id="newCourierPhone" class="form-input" placeholder="Phone (optional)"></div>
-      <button class="btn btn-primary" onclick="addCourier()">➕ Add Courier</button>
-    </div>
-    <div class="card"><div class="card-title">Couriers List</div><div id="adminCouriersList"></div></div>
-  </div>
-  <div id="admin-users" hidden>
-    <div class="card">
-      <div class="card-title">Add User</div>
-      <div class="form-group"><input id="newUserName" class="form-input" placeholder="Username"></div>
-      <div class="form-group"><input id="newUserPass" class="form-input" placeholder="Password"></div>
-      <div class="form-group"><input id="newUserFull" class="form-input" placeholder="Full Name"></div>
-      <div class="form-group"><select id="newUserRole" class="form-select"><option value="user">User</option><option value="admin">Admin</option></select></div>
-      <button class="btn btn-primary" onclick="addUser()">➕ Add User</button>
-    </div>
-    <div class="card"><div class="card-title">Users List</div><div id="adminUsersList"></div></div>
-  </div>
-  <div id="admin-customers" hidden>
-    <div class="card">
-      <div class="card-title">Customers (auto-collected)</div>
-      <div class="search-box"><span class="search-icon">🔍</span><input id="custSearch" placeholder="Search phone / name..." oninput="renderCustomers()"></div>
-      <div id="custList"></div>
-    </div>
-  </div>
-  <div id="admin-logs" hidden>
-    <div class="card"><div class="card-title">Activity Logs (last 100)</div><div id="logList"></div></div>
-  </div>
-</div>
-
-<div class="bottom-bar" id="bottomBar" hidden>
-  <div class="nav">
-    <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Home</button>
-    <button data-screen="form" onclick="startAdd()"><span class="nav-icon">➕</span>Add</button>
-    <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders</button>
-    <button data-screen="export" onclick="showScreen('export')"><span class="nav-icon">📊</span>Export</button>
-    <button data-screen="admin" id="navAdminBtn" onclick="showScreen('admin')"><span class="nav-icon">⚙️</span>Admin</button>
-  </div>
-  <div class="credit-bar">Develop by Prabhath Sudarsha - 071 3422529</div>
-</div>
-
-<button class="fab" id="fab" hidden onclick="startAdd()">+</button>
-<div class="toast" id="toast"></div>
-<div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingText">Loading...</div></div>
-
-<div id="scanModal" class="scan-modal" hidden>
-  <h3>📷 Scan Waybill Barcode</h3>
-  <div id="qrReader" class="qr-reader"></div>
-  <button class="btn btn-outline" style="margin-top:20px;max-width:280px" onclick="stopScan()">Cancel</button>
-</div>
-
-<div id="modalOverlay" class="modal-overlay" hidden>
-  <div class="modal-card">
-    <div class="modal-title" id="modalTitle"></div>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-primary" type="button" id="modalSaveBtn" onclick="modalSaveClick()">Save</button>
-    </div>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script>
-// ================= CONFIG =================
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2c3CXrcYausqBSh14dyIScY1KiBpsuVzcF22y-HcxOZP3YitCwea-E5ZVS7ceoIUU/exec';
-// ==========================================
-const LS = { session:'bs_session', dark:'bs_dark', queue:'bs_queue', lastSync:'bs_lastSync' };
-const PAGE = 40;
-const STALE_MS = 90000;
-const AUTO_REFRESH_MS = 180000;
-const SHOP = 'MS Glowing';
-const DISTRICTS = ['Colombo','Gampaha','Kalutara','Kandy','Matale','Nuwara Eliya','Galle','Matara','Hambantota','Jaffna','Kilinochchi','Mannar','Mullaitivu','Vavuniya','Batticaloa','Ampara','Trincomalee','Kurunegala','Puttalam','Anuradhapura','Polonnaruwa','Badulla','Monaragala','Ratnapura','Kegalle'];
-
-const state = {
-  token:null, user:null,
-  orders:[], items:[], ranges:[], couriers:[], customers:[], users:[], logs:[],
-  filter:'all', search:'', dateFrom:'', dateTo:'', sort:'desc', shown:PAGE,
-  editingId:null, loading:false, queue:[], lastFetch:0, currentScreen:'login'
-};
-let processingQueue = false;
-let qrScanner = null;
-let modalOnSave = null;
-
-const el = id => document.getElementById(id);
-const num = n => Number(n)||0;
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const fmtRs = n => 'Rs ' + num(n).toLocaleString('en-US');
-const fmtDate = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); };
-const fmtDateTime = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
-const initials = n => { if(!n) return '?'; const p=String(n).trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); };
-const normPhone = p => String(p||'').replace(/\D/g,'').slice(-9);
-function waNumber(p){ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d='94'+d.slice(1); else if(d.startsWith('94')){} else if(d.length===9) d='94'+d; else if(d.length>9) d='94'+d.slice(-9); return d; }
-function waLink(phone, text){ return 'https://wa.me/'+waNumber(phone)+'?text='+encodeURIComponent(text||''); }
-function genOrderNum(phone){ const last4=(String(phone||'0000').replace(/\D/g,'').slice(-4)||'0000').padStart(4,'0'); const n=new Date(); const dd=String(n.getDate()).padStart(2,'0'), mm=String(n.getMonth()+1).padStart(2,'0'), yy=String(n.getFullYear()).slice(-2); return last4+'-'+dd+mm+yy+'-'+Math.floor(Math.random()*9000+1000); }
-
-function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2400); }
-function setLoading(show, text){ state.loading=!!show; el('loading').classList.toggle('show', !!show); if(text) el('loadingText').textContent=text; }
-function cacheSet(k,v){ try{ localStorage.setItem('bs_cache_'+k, JSON.stringify(v)); }catch(e){} }
-function cacheGet(k){ try{ return JSON.parse(localStorage.getItem('bs_cache_'+k)||'null'); }catch(e){ return null; } }
-function updateSyncBadge(){
-  if (!state.lastFetch){ el('syncBadge').textContent = ''; return; }
-  const s = Math.floor((Date.now()-state.lastFetch)/1000);
-  let txt;
-  if (s<5) txt='just now';
-  else if (s<60) txt = s+'s ago';
-  else if (s<3600) txt = Math.floor(s/60)+'m ago';
-  else txt = Math.floor(s/3600)+'h ago';
-  el('syncBadge').textContent = '🔄 Synced ' + txt;
-}
-
-// ===== MODAL =====
-function openModal(title, bodyHtml, onSave, saveText){
-  el('modalTitle').textContent = title;
-  el('modalBody').innerHTML = bodyHtml;
-  modalOnSave = onSave || null;
-  el('modalSaveBtn').textContent = saveText || 'Save';
-  el('modalOverlay').hidden = false;
-}
-function closeModal(){ el('modalOverlay').hidden = true; modalOnSave = null; }
-async function modalSaveClick(){
-  if (typeof modalOnSave !== 'function'){ closeModal(); return; }
-  const btn = el('modalSaveBtn'); btn.disabled = true;
-  try { await modalOnSave(); }
-  catch(e){ toast(e.message||'Error','error'); }
-  finally { btn.disabled = false; }
-}
-
-async function api(action, params){
-  if (!navigator.onLine && action!=='login') throw new Error('OFFLINE');
-  let res;
+function handle(e){
   try {
-    res = await fetch(APPS_SCRIPT_URL, {
-      method:'POST',
-      body: JSON.stringify(Object.assign({action:action, token:state.token}, params||{})),
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      redirect:'follow'
-    });
-  } catch(e){ throw new Error('OFFLINE'); }
-  const text = await res.text();
-  let json;
-  try{ json = JSON.parse(text); } catch(e){ throw new Error('Invalid server response'); }
-  if (!json.ok){
-    if (json.error==='AUTH_EXPIRED'){ handleAuthExpired(); }
-    throw new Error(json.error||'Error');
-  }
-  return json.data;
-}
+    let params = {};
+    try { params = e.postData ? JSON.parse(e.postData.contents) : (e.parameter||{}); } catch(err){ params = e.parameter||{}; }
+    const action = params.action || 'list';
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-function handleAuthExpired(){ clearSession(); toast('Session expired — login again','error'); showLogin(); }
-function clearSession(){ localStorage.removeItem(LS.session); state.token=null; state.user=null; }
-function showLogin(){ state.currentScreen='login'; el('screen-login').classList.add('active'); el('mainHeader').hidden=true; el('bottomBar').hidden=true; document.querySelectorAll('.screen').forEach(s=>{ if(s.id!=='screen-login') s.classList.remove('active'); }); }
+    // Public endpoints (no token required)
+    if (action === 'login') return jsonResponse({ok:true, data: login(ss, params.username, params.password)});
+    if (action === 'publicCatalog') return jsonResponse({ok:true, data: publicCatalog(ss)});
 
-function toggleTheme(){
-  const dark = document.documentElement.getAttribute('data-theme')==='dark';
-  if (dark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem(LS.dark,'0'); }
-  else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem(LS.dark,'1'); }
-  updateThemeBtn();
-}
-function updateThemeBtn(){ el('themeBtn').textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; }
+    const session = verifyToken(ss, params.token);
+    if (!session) throw new Error('AUTH_EXPIRED');
+    if (ADMIN_ACTIONS.indexOf(action)!==-1 && session.role !== 'admin') throw new Error('Admin permission required');
 
-function saveQueue(){ localStorage.setItem(LS.queue, JSON.stringify(state.queue)); updateQueueBadge(); }
-function enqueue(action, params){ state.queue.push({action:action, params:params, ts:Date.now()}); saveQueue(); }
-function updateQueueBadge(){ const b=el('queueBadge'); if(!b) return; b.hidden = !state.queue.length; el('queueCount').textContent = state.queue.length; }
-async function processQueue(){
-  if (processingQueue || !state.queue.length || !navigator.onLine || !state.token) return;
-  processingQueue = true;
-  setLoading(true,'Syncing...');
-  let remaining = [];
-  for (let i=0;i<state.queue.length;i++){
-    const q = state.queue[i];
-    try { await api(q.action, q.params); }
-    catch(e){
-      if (e.message==='OFFLINE'){ remaining = state.queue.slice(i); break; }
-      console.error('Queue drop', q, e);
+    const isRead = READ_ACTIONS.indexOf(action) !== -1;
+    let lock = null;
+    if (!isRead){
+      lock = LockService.getScriptLock();
+      try { lock.waitLock(10000); } catch(err){}
     }
-  }
-  state.queue = remaining; saveQueue();
-  processingQueue = false; setLoading(false);
-  if (!remaining.length){
-    toast('✅ Offline changes synced');
-    try { await loadAll(true); } catch(e){}
-  }
-}
 
-async function doLogin(){
-  const u = el('loginUser').value.trim(), p = el('loginPass').value.trim();
-  if (!u || !p){ toast('Enter username & password','error'); return; }
-  setLoading(true,'Logging in...');
-  try {
-    const user = await api('login', {username:u, password:p});
-    state.token = user.token; state.user = {username:user.username, role:user.role, name:user.name};
-    localStorage.setItem(LS.session, JSON.stringify(state.user));
-    await initApp();
-  } catch(e){ toast('❌ '+e.message,'error'); }
-  finally { setLoading(false); }
-}
-function logout(){ if(!confirm('Logout?')) return; clearSession(); location.reload(); }
-
-function applyBootstrap(data){
-  if (!data) return;
-  if (data.orders) state.orders = data.orders;
-  if (data.items) state.items = data.items;
-  if (data.ranges) state.ranges = data.ranges;
-  if (data.couriers) state.couriers = data.couriers;
-  if (data.customers) state.customers = data.customers;
-  if (data.users) state.users = data.users;
-  if (data.logs) state.logs = data.logs;
-  cacheSet('orders', state.orders); cacheSet('items', state.items);
-  cacheSet('ranges', state.ranges); cacheSet('couriers', state.couriers);
-  cacheSet('customers', state.customers);
-  state.lastFetch = Date.now();
-  localStorage.setItem(LS.lastSync, String(state.lastFetch));
-}
-
-async function loadAll(silent){
-  if (!navigator.onLine){
-    if (!silent) toast('📴 Offline — showing cached','error');
-    return;
-  }
-  if (!silent) setLoading(true,'Loading...');
-  try {
-    const data = await api('bootstrap');
-    applyBootstrap(data);
-    populateAllSelects();
-    renderAll();
-    if (state.currentScreen === 'export') renderExportPreview();
-    if (state.currentScreen === 'admin') renderAdmin();
-    updateSyncBadge();
-  } catch(e){
-    if (e.message==='OFFLINE'){ if (!silent) toast('📴 Offline','error'); }
-    else { if (!silent) toast(e.message,'error'); else console.error(e); }
-  } finally { if (!silent) setLoading(false); }
-}
-
-async function initApp(){
-  el('screen-login').classList.remove('active');
-  el('mainHeader').hidden = false;
-  el('bottomBar').hidden = false;
-  const admin = state.user.role==='admin';
-  el('headerSubtitle').textContent = state.user.name + ' (' + state.user.role + ')';
-  el('navAdminBtn').innerHTML = '<span class="nav-icon">'+(admin?'⚙️':'📦')+'</span>'+(admin?'Admin':'Stock');
-  ['ranges','couriers','users','customers','logs'].forEach(t=>{ el('atab-'+t).style.display = admin?'':'none'; });
-  el('backupCard').hidden = !admin;
-
-  state.orders = cacheGet('orders')||[];
-  state.items = cacheGet('items')||[];
-  state.ranges = cacheGet('ranges')||[];
-  state.couriers = cacheGet('couriers')||[];
-  state.customers = cacheGet('customers')||[];
-  state.lastFetch = Number(localStorage.getItem(LS.lastSync))||0;
-  populateAllSelects();
-  renderAll();
-  updateSyncBadge();
-  showScreen('dashboard');
-
-  if (navigator.onLine){ processQueue(); loadAll(true); }
-}
-
-async function refreshData(){
-  if (!navigator.onLine){ toast('📴 Offline','error'); return; }
-  setLoading(true,'Refreshing...');
-  try { await processQueue(); await loadAll(true); toast('✅ Refreshed'); }
-  catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-function shouldRefresh(){ return !state.lastFetch || (Date.now()-state.lastFetch) > STALE_MS; }
-
-function populateAllSelects(){
-  const sel = el('f_itemSelect'); const cur = sel.value;
-  sel.innerHTML = '<option value="">-- Select item (optional) --</option>' + state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' (Stock: '+i.stock+' · Rs.'+i.price+')</option>').join('');
-  if (cur) sel.value = cur;
-
-  const rs = el('f_rangeSelect'); const curR = rs.value;
-  rs.innerHTML = state.ranges.length ? state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+' ('+esc(r.start_code)+'-'+esc(r.end_code)+')</option>').join('') : '<option value="">No range</option>';
-  if (curR) rs.value = curR;
-  const hasRanges = state.ranges.length > 0;
-  rs.hidden = !hasRanges;
-  el('wbNextBtn').hidden = !hasRanges;
-
-  el('courierList').innerHTML = state.couriers.map(c=>'<option value="'+esc(c.name)+'">').join('');
-  el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
-}
-
-// ===== DISTRICT =====
-function onDistrictChange(){
-  const v = el('f_district').value;
-  const other = el('f_districtOther');
-  if (v === '__other__'){ other.hidden = false; other.focus(); }
-  else { other.hidden = true; other.value = ''; }
-}
-function getDistrictValue(){
-  const v = el('f_district').value;
-  if (v === '__other__') return el('f_districtOther').value.trim();
-  return v;
-}
-function setDistrictValue(val){
-  val = String(val||'').trim();
-  const sel = el('f_district'), other = el('f_districtOther');
-  if (!val){ sel.value=''; other.hidden=true; other.value=''; return; }
-  const match = DISTRICTS.find(d=>d.toLowerCase()===val.toLowerCase());
-  if (match){ sel.value = match; other.hidden=true; other.value=''; }
-  else { sel.value='__other__'; other.hidden=false; other.value = val; }
-}
-
-// ===== AUTO-CALC =====
-function recalcValues(){
-  const itemId = el('f_itemSelect').value;
-  if (!itemId) return;
-  const it = state.items.find(i=>String(i.id)===String(itemId));
-  if (!it) return;
-  const qty = Math.max(1, parseInt(el('f_quantity').value,10)||1);
-  const charge = parseFloat(el('f_courierCharge').value)||0;
-  const itemTotal = num(it.price) * qty;
-  el('f_actualValue').value = itemTotal;
-  el('f_cod').value = itemTotal + charge;
-}
-
-function onItemSelect(){
-  const id = el('f_itemSelect').value; if(!id) return;
-  const it = state.items.find(i=>String(i.id)===String(id));
-  if (it){
-    el('f_description').value = it.name;
-    recalcValues();
-  }
-}
-
-el('f_quantity').addEventListener('input', recalcValues);
-el('f_courierCharge').addEventListener('input', recalcValues);
-
-function onPhoneChange(){
-  const p = normPhone(el('f_receiverPhone').value);
-  if (p.length < 9) return;
-  const c = state.customers.find(c=>normPhone(c.phone)===p);
-  if (c){
-    if (!el('f_receiverName').value) el('f_receiverName').value = c.name||'';
-    if (!el('f_deliveryAddress').value) el('f_deliveryAddress').value = c.address||'';
-    if (!getDistrictValue()) setDistrictValue(c.district||'');
-    if (!el('f_city').value) el('f_city').value = c.city||'';
-    toast('👤 '+(c.name||'Customer')+' found');
-  }
-}
-
-// ===== WAYBILL =====
-async function autoFillWaybill(){
-  if (!state.ranges.length) return;
-  try {
-    const r = await api('getNextWaybill', {rangeId: el('f_rangeSelect').value});
-    if (r && r.waybill) el('f_waybillId').value = r.waybill;
-  } catch(e){ /* silent */ }
-}
-async function nextWaybill(){
-  if (!state.ranges.length){ toast('Add a waybill range in Admin first','error'); return; }
-  try {
-    const r = await api('getNextWaybill', {rangeId: el('f_rangeSelect').value});
-    el('f_waybillId').value = r.waybill;
-    toast('Waybill: '+r.waybill);
-  } catch(e){ toast(e.message,'error'); }
-}
-
-// ===== SCAN =====
-function startScan(){
-  el('scanModal').hidden = false;
-  if (typeof Html5Qrcode === 'undefined'){ toast('Scanner library not loaded','error'); stopScan(); return; }
-  try {
-    qrScanner = new Html5Qrcode("qrReader");
-    qrScanner.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 260, height: 140 } },
-      (text) => {
-        el('f_waybillId').value = text;
-        stopScan();
-        toast('📷 Scanned: '+text);
-      },
-      () => {}
-    ).catch(err => {
-      toast('Camera error: '+err,'error');
-      stopScan();
-    });
-  } catch(e){ toast('Error: '+e.message,'error'); stopScan(); }
-}
-function stopScan(){
-  if (qrScanner){
-    try { qrScanner.stop().then(()=>{ qrScanner.clear(); qrScanner = null; }).catch(()=>{ qrScanner = null; }); }
-    catch(e){ qrScanner = null; }
-  }
-  el('scanModal').hidden = true;
-}
-
-// ===== WHATSAPP PARSER =====
-function parseWhatsAppOrder(raw){
-  const text = String(raw||'').replace(/\r/g,'');
-  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
-  const full = text.replace(/\s+/g,' ').trim();
-  const out = {receiver_name:'', receiver_phone:'', delivery_address:'', district:'', city:'', postal_code:'', description:'', quantity:1, cod:'', waybill_id:'', item_id:''};
-
-  const labelMap = [
-    ['receiver_name', /^(?:name|full name|receiver(?: name)?|නම)\s*[:\-=]\s*(.+)$/i],
-    ['receiver_phone', /^(?:phone|tel|mobile|contact|phone number|receiver phone|දුරකථන(?: අංකය)?|ෆෝන්)\s*[:\-=]\s*(.+)$/i],
-    ['delivery_address', /^(?:address|delivery address|ලිපිනය)\s*[:\-=]\s*(.+)$/i],
-    ['district', /^(?:district(?: name)?|දිස්ත්‍රික්කය)\s*[:\-=]\s*(.+)$/i],
-    ['city', /^(?:city|town|නගරය)\s*[:\-=]\s*(.+)$/i],
-    ['postal_code', /^(?:postal(?: code)?|zip(?: code)?|තැපැල්)\s*[:\-=]\s*(.+)$/i],
-    ['description', /^(?:item|items|product|description|order|භාණ්ඩය)\s*[:\-=]\s*(.+)$/i],
-    ['quantity', /^(?:qty|quantity|count|ප්‍රමාණය)\s*[:\-=]\s*(.+)$/i],
-    ['cod', /^(?:cod|amount|total|මුදල)\s*[:\-=]\s*(.+)$/i],
-    ['waybill_id', /^(?:waybill(?: id)?|tracking(?: no| number)?)\s*[:\-=]\s*(.+)$/i]
-  ];
-  lines.forEach(function(line){
-    for (let i=0;i<labelMap.length;i++){
-      const key = labelMap[i][0], re = labelMap[i][1];
-      const m = line.match(re);
-      if (m){
-        const v = m[1].trim();
-        if (key==='quantity'){ const q=parseInt(v.replace(/\D/g,''),10); if (q>0) out.quantity=q; }
-        else if (key==='cod'){ const c=v.replace(/[^\d.]/g,''); if (c) out.cod=c; }
-        else out[key]=v;
-        return;
+    try {
+      let result;
+      switch(action){
+        case 'me': result = {username:session.username, role:session.role, name:session.name}; break;
+        case 'bootstrap': result = bootstrap(ss, session); break;
+        case 'list': result = listOrders(ss); break;
+        case 'create': result = createOrder(ss, session, params.data||{}); break;
+        case 'update': result = updateOrder(ss, session, params.id, params.data||{}); break;
+        case 'delete': result = deleteOrder(ss, session, params.id); break;
+        case 'listItems': result = listItems(ss); break;
+        case 'createItem': result = createItem(ss, session, params); break;
+        case 'updateItem': result = updateItem(ss, session, params); break;
+        case 'deleteItem': result = deleteItem(ss, session, params.id); break;
+        case 'listRanges': result = readTable(ss,'WaybillRanges',RANGE_HEADERS); break;
+        case 'createRange': result = createRange(ss, session, params); break;
+        case 'updateRange': result = updateRange(ss, session, params); break;
+        case 'deleteRange': result = deleteSimple(ss,'WaybillRanges',RANGE_HEADERS,session,'delete_range',params.id); break;
+        case 'listCouriers': result = readTable(ss,'Couriers',COURIER_HEADERS); break;
+        case 'createCourier': result = createCourier(ss, session, params); break;
+        case 'deleteCourier': result = deleteSimple(ss,'Couriers',COURIER_HEADERS,session,'delete_courier',params.id); break;
+        case 'listCustomers': result = readTable(ss,'Customers',CUSTOMER_HEADERS); break;
+        case 'deleteCustomer': result = deleteCustomer(ss, session, params.phone); break;
+        case 'listUsers': result = listUsers(ss); break;
+        case 'createUser': result = createUser(ss, session, params.data||{}); break;
+        case 'updateUser': result = updateUser(ss, session, params.data||{}); break;
+        case 'deleteUser': result = deleteUser(ss, session, params.username); break;
+        case 'listLogs': result = listLogs(ss); break;
+        case 'runBackup': result = runBackup(ss, session); break;
+        case 'getNextWaybill': result = getNextWaybill(ss, params.rangeId); break;
+        case 'bulkReady': result = bulkReady(ss, session, params.ids||[]); break;
+        case 'bulkComplete': result = bulkComplete(ss, session, params.ids||[]); break;
+        default: throw new Error('Unknown action: '+action);
       }
+      if (!isRead) invalidateCache();
+      return jsonResponse({ok:true, data: result});
+    } finally {
+      if (lock) try{ lock.releaseLock(); } catch(e){}
     }
+  } catch(err){
+    return jsonResponse({ok:false, error: String(err && err.message ? err.message : err)});
+  }
+}
+
+function jsonResponse(obj){ return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
+
+function invalidateCache(){
+  try { const c = CacheService.getScriptCache(); c.remove('bs_admin'); c.remove('bs_user'); c.remove('bs_catalog'); } catch(e){}
+}
+
+function getCached(key, ttlSec, producer){
+  try {
+    const cache = CacheService.getScriptCache();
+    const cached = cache.get(key);
+    if (cached){ try { return JSON.parse(cached); } catch(e){} }
+    const data = producer();
+    try { const str = JSON.stringify(data); if (str.length < 95000) cache.put(key, str, ttlSec || 60); } catch(e){}
+    return data;
+  } catch(e){ return producer(); }
+}
+
+function publicCatalog(ss){
+  return getCached('bs_catalog', 120, function(){
+    return listItems(ss).map(i=>({ name:i.name||'', price:Number(i.price)||0, stock:Number(i.stock)||0 }));
   });
+}
 
-  // Phone
-  if (!out.receiver_phone || !/7\d{8}/.test(String(out.receiver_phone).replace(/\D/g,''))){
-    const digitsOnly = text.replace(/[^\d]/g,'');
-    const pm = digitsOnly.match(/(?:\+?94|0)?7\d{8}/);
-    if (pm) out.receiver_phone = pm[0];
-  }
-  if (out.receiver_phone){
-    let p = String(out.receiver_phone).replace(/\D/g,'');
-    if (p.startsWith('94') && p.length===11) p = '0' + p.slice(2);
-    else if (p.length===9 && p.startsWith('7')) p = '0' + p;
-    out.receiver_phone = p;
-  }
-
-  // Name heuristic
-  if (!out.receiver_name){
-    const m = full.match(/(?:my name is|name is|i am|i'm|this is|මගේ නම)\s+([A-Za-z\u0D80-\u0DFF][A-Za-z\u0D80-\u0DFF .]{2,40})/i);
-    if (m) out.receiver_name = m[1].trim().replace(/\s+/g,' ');
-  }
-  if (!out.receiver_name){
-    for (let i=0;i<lines.length;i++){
-      const line = lines[i];
-      const words = line.split(/\s+/);
-      if (words.length>=2 && words.length<=4
-          && /^[A-Za-z][A-Za-z .]+$/.test(line)
-          && !/^(hi|hello|hey|dear|good|item|order|address|phone|name|i |we |want|need|please)/i.test(line)
-          && !/(road|street|lane|city|district|bag|rs|lkr|phone)/i.test(line)){
-        out.receiver_name = line; break;
+function getSheet(ss, name, headers){
+  let sheet = ss.getSheetByName(name);
+  if (!sheet){
+    sheet = ss.insertSheet(name);
+    sheet.getRange(1,1,1,headers.length).setValues([headers]);
+  } else {
+    try {
+      const existing = sheet.getRange(1,1,1,headers.length).getValues()[0];
+      let needsUpdate = false;
+      for (let i=0;i<headers.length;i++){
+        if (String(existing[i]||'') !== String(headers[i])) { needsUpdate = true; break; }
       }
-    }
+      if (needsUpdate) sheet.getRange(1,1,1,headers.length).setValues([headers]);
+    } catch(e){}
   }
-  if (out.receiver_name){
-    out.receiver_name = out.receiver_name.split(/\b(?:from|at|near|no\.?|#)\b/i)[0].trim().replace(/[.,;]+$/,'');
-  }
-
-  // Address heuristic
-  if (!out.delivery_address){
-    const addr = lines.filter(function(l){
-      return /(road|rd\b|street|st\b|lane|mawatha|mawata|avenue|ave\b|place|garden|colony|junction|no\.?\s*\d|#\s*\d|near|opposite)/i.test(l)
-        && !/^(?:name|phone|item|qty|cod|waybill)/i.test(l);
-    });
-    if (addr.length) out.delivery_address = addr.join(', ');
-  }
-
-  // District
-  if (!out.district){
-    for (let i=0;i<DISTRICTS.length;i++){
-      const d = DISTRICTS[i];
-      if (new RegExp('\\b'+d+'\\b','i').test(full)){ out.district = d; break; }
-    }
-  }
-
-  // Postal code
-  if (!out.postal_code){
-    const cleaned = text.replace(/(?:\+?94[\s\-]?|0)?7[\s\-]?\d{3}[\s\-]?\d{4}/g,' ');
-    const pc = cleaned.match(/\b\d{5}\b/);
-    if (pc) out.postal_code = pc[0];
-  }
-
-  // Item from stock
-  if (!out.item_id && state.items && state.items.length){
-    for (let i=0;i<state.items.length;i++){
-      const it = state.items[i];
-      if (!it.name) continue;
-      const escName = it.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      if (new RegExp(escName,'i').test(full)){ out.item_id = it.id; if(!out.description) out.description = it.name; break; }
-    }
-  }
-  // Description fallback
-  if (!out.description){
-    const km = full.match(/\b([A-Za-z]+(?:\s+[A-Za-z]+)?\s*(?:hand ?bag|school ?bag|travel ?bag|laptop ?bag|sling ?bag|backpack|bagpack|purse|wallet|clutch|bag))\b/i);
-    if (km) out.description = km[1].trim();
-  }
-  // Quantity
-  if (out.quantity === 1){
-    const qm = full.match(/\bx\s*(\d{1,3})\b/i) || full.match(/(\d{1,3})\s*(?:pcs|pc|pieces|units|nos|items)\b/i);
-    if (qm){ const q = parseInt(qm[1],10); if (q>0 && q<1000) out.quantity = q; }
-  }
-  // COD
-  if (!out.cod){
-    const cm = full.match(/(?:rs\.?|lkr|rupees|රු\.?)\s*([\d,]+)/i);
-    if (cm) out.cod = cm[1].replace(/,/g,'');
-  }
-
-  Object.keys(out).forEach(function(k){ if (typeof out[k]==='string') out[k]=out[k].trim(); });
-  return out;
+  return sheet;
 }
 
-function applyParsedOrder(p){
-  let filled = 0;
-  if (p.receiver_name){ el('f_receiverName').value = p.receiver_name; filled++; }
-  if (p.receiver_phone){ el('f_receiverPhone').value = p.receiver_phone; filled++;
-    if (!state.editingId && !el('f_orderNumber').value) el('f_orderNumber').value = genOrderNum(p.receiver_phone);
+function readTable(ss, name, headers){
+  const sheet = getSheet(ss, name, headers);
+  const vals = sheet.getDataRange().getValues();
+  const list = [];
+  for (let i=1;i<vals.length;i++){
+    const row = vals[i];
+    if (row.every(c=>c===''||c===null||c===undefined)) continue;
+    const o = {};
+    headers.forEach((h,idx)=>o[h]=row[idx]);
+    list.push(o);
   }
-  if (p.delivery_address){ el('f_deliveryAddress').value = p.delivery_address; filled++; }
-  if (p.district){ setDistrictValue(p.district); filled++; }
-  if (p.city){ el('f_city').value = p.city; filled++; }
-  if (p.postal_code){ el('f_postalCode').value = p.postal_code; filled++; }
-  if (p.waybill_id){ el('f_waybillId').value = p.waybill_id; filled++; }
-  if (p.item_id){ el('f_itemSelect').value = p.item_id; filled++; }
-  if (p.description){ el('f_description').value = p.description; filled++; }
-  if (p.quantity){ el('f_quantity').value = p.quantity; }
-  if (p.item_id){ recalcValues(); }
-  if (p.cod){ el('f_cod').value = p.cod; }
-  toast(filled ? '✅ Parsed '+filled+' fields — check & edit' : '⚠️ Could not parse — fill manually', filled ? 'success' : 'error');
-}
-
-function openWhatsAppParser(){
-  openModal('📋 Paste WhatsApp Order',
-    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer ගේ WhatsApp message එක copy කරලා මෙතන paste කරන්න. Name, Phone, Address, District, Item auto-fill වෙනවා.</p>'
-    +'<div class="form-group"><textarea id="waPaste" class="form-textarea" rows="7" placeholder="Paste message here..."></textarea></div>',
-    function(){
-      const text = el('waPaste').value;
-      if (!text.trim()){ toast('Paste a message first','error'); return; }
-      const p = parseWhatsAppOrder(text);
-      applyParsedOrder(p);
-      closeModal();
-    },
-    '🔎 Parse & Fill'
-  );
-  setTimeout(()=>el('waPaste').focus(), 150);
-}
-
-// ===== RENDER =====
-function renderAll(){ renderDashboard(); renderOrders(); }
-
-function renderDashboard(){
-  const o = state.orders;
-  const pending = o.filter(x=>x.status==='pending');
-  const ready = o.filter(x=>x.status==='ready');
-  const dispatched = o.filter(x=>x.status==='dispatched');
-  const completed = o.filter(x=>x.status==='completed');
-  el('statPending').textContent = pending.length;
-  el('statReady').textContent = ready.length;
-  el('statDispatched').textContent = dispatched.length;
-  el('statCompleted').textContent = completed.length;
-
-  const todayStr = new Date().toDateString();
-  const compToday = completed.filter(x=>x.completed_at && new Date(x.completed_at).toDateString()===todayStr);
-  const todayCod = compToday.reduce((s,x)=>s+num(x.cod),0);
-  const totalCod = completed.reduce((s,x)=>s+num(x.cod),0);
-  const totalCharge = completed.reduce((s,x)=>s+num(x.courier_charge),0);
-  el('mToday').textContent = fmtRs(todayCod);
-  el('mCod').textContent = fmtRs(totalCod);
-  el('mCharge').textContent = fmtRs(totalCharge);
-  el('mNet').textContent = fmtRs(totalCod - totalCharge);
-
-  const low = state.items.filter(i => i.low_stock>0 ? (i.stock<=i.low_stock) : (i.stock<=0));
-  el('lowStockCard').hidden = !low.length;
-  el('lowStockList').innerHTML = low.map(i=>'<div class="low-stock-item"><span>'+esc(i.name)+'</span><span class="low-stock-badge">Stock: '+i.stock+'</span></div>').join('');
-
-  const map = {};
-  o.filter(x=>['pending','ready','dispatched'].indexOf(x.status)!==-1).forEach(x=>{
-    const key = x.description || 'Unknown';
-    map[key] = (map[key]||0) + (num(x.quantity)||1);
-  });
-  const keys = Object.keys(map).sort((a,b)=>map[b]-map[a]);
-  el('itemSummaryList').innerHTML = keys.length ? keys.map(k=>'<div class="summary-item"><span>'+esc(k)+'</span><span class="summary-qty">'+map[k]+' pcs</span></div>').join('') : '<div style="text-align:center;padding:10px;color:var(--faint);font-size:13px">No active orders</div>';
-
-  el('readyList').innerHTML = ready.length ? ready.slice(0,10).map(x=>'<div class="ready-item"><div><div class="ready-name">'+esc(x.receiver_name)+' ('+(x.quantity||1)+'x)</div><div class="ready-desc">'+esc(x.description)+' • '+esc(x.waybill_id||'No WB')+'</div></div><div class="ready-cod">'+fmtRs(x.cod)+'</div></div>').join('') : '<div style="text-align:center;padding:14px;color:var(--faint);font-size:13px">No ready orders</div>';
-}
-
-function onSearch(){ state.search = el('searchInput').value; state.shown = PAGE; renderOrders(); }
-function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); state.shown = PAGE; renderOrders(); }
-function setQuickDate(type, btn){
-  const today = new Date();
-  const iso = d => d.toISOString().slice(0,10);
-  if (type==='all'){ el('dateFrom').value=''; el('dateTo').value=''; }
-  else if (type==='today'){ el('dateFrom').value = iso(today); el('dateTo').value = iso(today); }
-  else if (type==='7d'){ const f=new Date(today); f.setDate(f.getDate()-6); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
-  else if (type==='month'){ const f=new Date(today.getFullYear(), today.getMonth(), 1); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
-  state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value;
-  state.shown = PAGE; renderOrders();
-  btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active');
-}
-function onDateChange(){ state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value; state.sort = el('sortSel').value; state.shown = PAGE; renderOrders(); }
-function loadMore(){ state.shown += PAGE; renderOrders(); }
-
-function filteredOrders(){
-  let list = state.orders.slice();
-  if (state.filter!=='all') list = list.filter(o=>o.status===state.filter);
-  if (state.search){
-    const q = state.search.toLowerCase();
-    list = list.filter(o=> [o.receiver_name,o.receiver_phone,o.order_number,o.waybill_id,o.description,o.city,o.postal_code].some(v=>String(v||'').toLowerCase().includes(q)));
-  }
-  if (state.dateFrom){ const f = new Date(state.dateFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
-  if (state.dateTo){ const t = new Date(state.dateTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
-  list.sort((a,b)=> state.sort==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
   return list;
 }
 
-function orderCard(o){
-  return '<div class="order-card" onclick="openDetail(\''+o.id+'\')">'
-    +'<div class="order-avatar">'+esc(initials(o.receiver_name))+'</div>'
-    +'<div class="order-info">'
-    +'<div class="order-name">'+esc(o.receiver_name)+'</div>'
-    +'<div class="order-desc">'+(o.quantity||1)+'x '+esc(o.description)+'</div>'
-    +'<div class="order-meta">'+esc(o.order_number)+' • '+esc(o.waybill_id||'No WB')+(o.courier?' • '+esc(o.courier):'')+'</div>'
-    +'</div>'
-    +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status+'</span><div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
-    +'</div>';
-}
+function toIso(v){ if(!v) return ''; if(v instanceof Date) return v.toISOString(); const d=new Date(v); return isNaN(d)?'':d.toISOString(); }
+function toDateOrEmpty(v){ if(!v) return ''; if(v instanceof Date) return v; const d=new Date(v); return isNaN(d)?'':d; }
 
-function renderOrders(){
-  const list = filteredOrders();
-  const box = el('ordersList');
-  if (!list.length){ box.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; el('loadMoreBtn').hidden = true; return; }
-  const shown = list.slice(0, state.shown);
-  box.innerHTML = shown.map(orderCard).join('');
-  const more = list.length - state.shown;
-  el('loadMoreBtn').hidden = more <= 0;
-  el('loadMoreBtn').textContent = 'Load more ('+more+' more)';
-}
-
-function openDetail(id){
-  if (String(id).startsWith('temp-')){ toast('⏳ Waiting to sync...'); return; }
-  const o = state.orders.find(x=>x.id===id); if(!o) return;
-  const waBase = 'Hi '+o.receiver_name+', ';
-  const confirmMsg = waBase+'We received your order '+o.order_number+': '+o.description+' x'+(o.quantity||1)+'. COD: Rs.'+num(o.cod)+' | Item Price: Rs.'+num(o.actual_value)+'. Thank you! - '+SHOP;
-  const dispatchMsg = waBase+'Your order '+o.order_number+' has been dispatched via '+(o.courier||'courier')+'. Waybill: '+(o.waybill_id||'-')+'. COD: Rs.'+num(o.cod)+'. Thank you! - '+SHOP;
-  const deliveredMsg = waBase+'Your order '+o.order_number+' has been delivered. Thank you for shopping with us! - '+SHOP;
-
-  const statusOptions = ['pending','ready','dispatched','completed','returned','cancelled'];
-  const statusSelect = '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label><select class="form-select" onchange="if(this.value&&this.value!==\''+o.status+'\') updateStatus(\''+o.id+'\', this.value)">'
-    + statusOptions.map(s=>'<option value="'+s+'"'+(s===o.status?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>').join('') + '</select></div>';
-
-  const btns = [];
-  if (o.status==='pending'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>'); }
-  if (o.status==='ready'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>'); }
-  if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed (Deduct Stock)</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
-  if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned (Restore Stock)</button>'); }
-  if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open as Pending</button>'); }
-
-  el('detailContent').innerHTML =
-    '<div class="card">'
-    +'<div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status+'</span></div>'
-    +'<div class="detail-row"><div class="detail-label">Waybill ID</div><div class="detail-value">'+esc(o.waybill_id||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">'+esc(o.courier||'-')+(o.courier_charge?' ('+fmtRs(o.courier_charge)+')':'')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText(\''+esc(o.receiver_phone)+'\')">'+esc(o.receiver_phone)+' 📋</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">'+esc(o.delivery_address||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">'+esc(o.district||'-')+' / '+esc(o.city||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Postal Code</div><div class="detail-value">'+esc(o.postal_code||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">'+esc(o.description)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
-    +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">'+fmtRs(o.actual_value)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
-    +(o.dispatched_at?'<div class="detail-row"><div class="detail-label">Dispatched</div><div class="detail-value">'+fmtDateTime(o.dispatched_at)+'</div></div>':'')
-    +(o.completed_at?'<div class="detail-row"><div class="detail-label">Completed</div><div class="detail-value">'+fmtDateTime(o.completed_at)+'</div></div>':'')
-    +'</div>'
-    +(o.receiver_phone? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm Message</a>'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, dispatchMsg)+'">🚚 Send Dispatched + Waybill</a>'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered Message</a>'
-      +'</div></div>' : '')
-    +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
-    + btns.join('') + statusSelect
-    +'<div class="btn-row"><button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder(\''+o.id+'\')">🗑 Delete</button></div>'
-    +'<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
-    +'</div></div>';
-  showScreen('detail');
-}
-function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
-
-async function updateStatus(id, status){
-  if (String(id).startsWith('temp-')){ toast('Not synced yet'); return; }
-  const o = state.orders.find(x=>x.id===id); if(!o) return;
-  const data = {status:status};
-  if (status==='ready') data.ready_at = new Date().toISOString();
-  if (status==='dispatched') data.dispatched_at = new Date().toISOString();
-  if (status==='completed') data.completed_at = new Date().toISOString();
-  setLoading(true,'Updating...');
-  try {
-    const r = await api('update', {id:id, data:data});
-    if (r && r.order){
-      const idx = state.orders.findIndex(x=>x.id===id);
-      if (idx !== -1) state.orders[idx] = r.order;
-      cacheSet('orders', state.orders);
-      if (status==='completed' || status==='returned' || status==='pending'){
-        api('bootstrap').then(d=>{ applyBootstrap(d); populateAllSelects(); renderAll(); if(state.currentScreen==='export') renderExportPreview(); if(state.currentScreen==='admin') renderAdmin(); }).catch(()=>{});
-      }
-    }
-    renderAll();
-    openDetail(id);
-    toast('✅ Status: '+status);
-  } catch(e){
-    if (e.message==='OFFLINE'){
-      Object.assign(o, data); enqueue('update', {id:id, data:data});
-      cacheSet('orders', state.orders); renderAll(); openDetail(id);
-      toast('📴 Queued offline');
-    } else toast(e.message,'error');
-  } finally { setLoading(false); }
-}
-
-async function deleteOrder(id){
-  if (!confirm('Delete this order permanently?')) return;
-  const o = state.orders.find(x=>x.id===id);
-  if (String(id).startsWith('temp-')){
-    if (o && o.client_request_id){ state.queue = state.queue.filter(q => !(q.action==='create' && q.params && q.params.data && q.params.data.client_request_id===o.client_request_id)); saveQueue(); }
-    state.orders = state.orders.filter(x=>x.id!==id);
-    cacheSet('orders', state.orders); renderAll(); showScreen('orders'); toast('Removed local order'); return;
-  }
-  setLoading(true,'Deleting...');
-  try {
-    await api('delete', {id:id});
-    state.orders = state.orders.filter(x=>x.id!==id);
-    cacheSet('orders', state.orders);
-    renderAll(); showScreen('orders'); toast('🗑 Deleted');
-  } catch(e){
-    if (e.message==='OFFLINE'){
-      state.orders = state.orders.filter(x=>x.id!==id);
-      cacheSet('orders', state.orders); enqueue('delete', {id:id});
-      renderAll(); showScreen('orders'); toast('📴 Delete queued');
-    } else toast(e.message,'error');
-  } finally { setLoading(false); }
-}
-
-function clearForm(){
-  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge'].forEach(id=>el(id).value='');
-  el('f_itemSelect').value=''; el('f_quantity').value='1';
-  el('f_district').value=''; el('f_districtOther').value=''; el('f_districtOther').hidden = true;
-}
-function startAdd(){
-  state.editingId = null; clearForm();
-  el('formTitle').textContent = '➕ Add New Order';
-  el('saveBtn').textContent = '💾 Save Order';
-  showScreen('form');
-  setTimeout(()=>el('f_receiverName').focus(), 200);
-  autoFillWaybill();
-}
-function startEdit(id){
-  const o = state.orders.find(x=>x.id===id); if(!o) return;
-  state.editingId = id;
-  el('f_orderNumber').value = o.order_number||'';
-  el('f_waybillId').value = o.waybill_id||'';
-  el('f_receiverName').value = o.receiver_name||'';
-  el('f_receiverPhone').value = o.receiver_phone||'';
-  el('f_deliveryAddress').value = o.delivery_address||'';
-  setDistrictValue(o.district||'');
-  el('f_city').value = o.city||'';
-  el('f_postalCode').value = o.postal_code||'';
-  el('f_description').value = o.description||'';
-  el('f_quantity').value = o.quantity||1;
-  el('f_courier').value = o.courier||'';
-  el('f_courierCharge').value = o.courier_charge||'';
-  el('f_cod').value = o.cod||'';
-  el('f_actualValue').value = o.actual_value||'';
-  populateAllSelects();
-  el('f_itemSelect').value = o.item_id||'';
-  el('formTitle').textContent = '✏️ Edit Order';
-  el('saveBtn').textContent = '💾 Update Order';
-  showScreen('form');
-}
-function cancelForm(){ if(state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
-
-el('f_receiverPhone').addEventListener('input', e=>{
-  if (state.editingId) return;
-  const digits = e.target.value.replace(/\D/g,'');
-  el('f_orderNumber').value = digits.length>=4 ? genOrderNum(e.target.value) : '';
-});
-
-function collectForm(){
+function orderFromRow(row){
+  const o = {};
+  if (Array.isArray(row)) { ORDER_HEADERS.forEach((h,idx)=>o[h]=row[idx]); }
+  else { ORDER_HEADERS.forEach(h=>o[h]=row[h]); }
   return {
-    order_number: el('f_orderNumber').value.trim() || genOrderNum(el('f_receiverPhone').value),
-    waybill_id: el('f_waybillId').value.trim(),
-    receiver_name: el('f_receiverName').value.trim(),
-    receiver_phone: el('f_receiverPhone').value.trim(),
-    delivery_address: el('f_deliveryAddress').value.trim(),
-    district: getDistrictValue(),
-    city: el('f_city').value.trim(),
-    postal_code: el('f_postalCode').value.trim(),
-    item_id: el('f_itemSelect').value,
-    description: el('f_description').value.trim(),
-    quantity: Math.max(1, parseInt(el('f_quantity').value,10)||1),
-    courier: el('f_courier').value.trim(),
-    courier_charge: parseFloat(el('f_courierCharge').value)||0,
-    cod: parseFloat(el('f_cod').value)||0,
-    actual_value: parseFloat(el('f_actualValue').value)||0
+    id:o.id, order_number:o.order_number||'', waybill_id:o.waybill_id||'',
+    receiver_name:o.receiver_name||'', delivery_address:o.delivery_address||'',
+    district:o.district||'', city:o.city||'', receiver_phone:String(o.receiver_phone||''),
+    cod:Number(o.cod)||0, description:o.description||'', actual_value:Number(o.actual_value)||0,
+    status:o.status||'pending',
+    created_at:toIso(o.created_at), ready_at:toIso(o.ready_at),
+    quantity:Math.max(1,Number(o.quantity)||1),
+    stock_deducted: o.stock_deducted===true || String(o.stock_deducted).toLowerCase()==='true',
+    item_id:o.item_id||'', courier:o.courier||'', courier_charge:Number(o.courier_charge)||0,
+    dispatched_at:toIso(o.dispatched_at), completed_at:toIso(o.completed_at),
+    updated_at:toIso(o.updated_at), client_request_id:o.client_request_id||'',
+    postal_code:String(o.postal_code||'')
   };
 }
 
-async function saveOrder(){
-  if (state.loading) return;
-  const data = collectForm();
-  if (!data.receiver_name || !data.receiver_phone || !data.description){ toast('⚠️ Name, Phone, Description required','error'); return; }
-  if (data.item_id){
-    const it = state.items.find(i=>String(i.id)===String(data.item_id));
-    if (it && it.stock < data.quantity && !confirm('⚠️ Low stock ('+it.stock+' available, '+data.quantity+' needed). Continue?')) return;
-  }
-  const editing = state.editingId;
-  setLoading(true, editing?'Updating...':'Saving...');
-  try {
-    if (editing){
-      const r = await api('update', {id:editing, data:data});
-      if (r && r.order){
-        const idx = state.orders.findIndex(x=>x.id===editing);
-        if (idx !== -1) state.orders[idx] = r.order;
-        cacheSet('orders', state.orders);
-      }
-      renderAll(); openDetail(editing);
-      toast('✅ Updated');
-    } else {
-      data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-      const r = await api('create', {data:data});
-      if (r && r.order){
-        state.orders.unshift(r.order);
-        cacheSet('orders', state.orders);
-        const phone = normPhone(data.receiver_phone);
-        const existingCust = state.customers.find(c=>normPhone(c.phone)===phone);
-        if (!existingCust) state.customers.unshift({phone:data.receiver_phone, name:data.receiver_name, address:data.delivery_address, district:data.district, city:data.city, updated_at:new Date().toISOString()});
-        cacheSet('customers', state.customers);
-      }
-      renderAll();
-      clearForm(); showScreen('dashboard');
-      toast('✅ Saved');
-    }
-  } catch(e){
-    if (e.message==='OFFLINE'){
-      if (editing){
-        const o = state.orders.find(x=>x.id===editing);
-        if (o) Object.assign(o, data);
-        enqueue('update', {id:editing, data:data});
-        cacheSet('orders', state.orders); renderAll(); openDetail(editing);
-        toast('📴 Saved offline — will sync');
-      } else {
-        data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-        const local = Object.assign({id:'temp-'+Date.now(), status:'pending', created_at:new Date().toISOString(), quantity:data.quantity, stock_deducted:false, courier_charge:data.courier_charge}, data);
-        state.orders.unshift(local);
-        enqueue('create', {data:data});
-        cacheSet('orders', state.orders); renderAll();
-        clearForm(); showScreen('dashboard');
-        toast('📴 Saved offline — will sync');
-      }
-    } else toast(e.message,'error');
-  } finally { setLoading(false); }
-}
-
-// ===== ADMIN =====
-function switchAdminTab(tab){
-  if (['ranges','couriers','users','customers','logs'].indexOf(tab)!==-1 && state.user.role!=='admin') return;
-  ['items','ranges','couriers','users','customers','logs'].forEach(t=>{ el('admin-'+t).hidden = t!==tab; el('atab-'+t).classList.toggle('active', t===tab); });
-  renderAdmin();
-}
-
-function renderAdmin(){
-  if (!state.user) return;
-  el('adminItemsList').innerHTML = state.items.length ? state.items.map(i=>
-    '<div class="list-mini-item">'
-    +'<div style="flex:1;min-width:120px"><b>'+esc(i.name)+'</b><div class="mini-sub">Price: '+fmtRs(i.price)+' · Low alert: '+i.low_stock+'</div></div>'
-    +'<div class="row-inline">'
-    +'<input type="number" class="mini-input" id="stock_'+i.id+'" value="'+i.stock+'">'
-    +'<button class="mini-btn primary" onclick="updateStock(\''+i.id+'\')">Save Stock</button>'
-    +'<button class="mini-btn" onclick="editItem(\''+i.id+'\')">✏️</button>'
-    +'<button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button>'
-    +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No items</div>';
-
-  if (state.user.role==='admin'){
-    el('adminRangesList').innerHTML = state.ranges.length ? state.ranges.map(r=>
-      '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span>'
-      +'<div class="row-inline">'
-      +'<button class="mini-btn" onclick="editRange(\''+r.id+'\')">✏️ Edit</button>'
-      +'<button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">Delete</button>'
-      +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
-
-    el('adminCouriersList').innerHTML = state.couriers.length ? state.couriers.map(c=>
-      '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+'</span><button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">Delete</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
-
-    el('adminUsersList').innerHTML = state.users.map(u=>
-      '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.name||'')+'</span></span>'
-      +'<div class="row-inline">'
-      +'<button class="mini-btn" onclick="editUser(\''+esc(u.username)+'\')">✏️ Edit</button>'
-      +(u.username!=='admin'?'<button class="mini-btn danger" onclick="deleteUser(\''+esc(u.username)+'\')">Delete</button>':'')
-      +'</div></div>').join('');
-
-    renderCustomers();
-    el('logList').innerHTML = state.logs.length ? state.logs.slice(0,50).map(l=>
-      '<div class="list-mini-item" style="align-items:flex-start"><div style="flex:1"><div style="font-size:12px"><b>'+esc(l.action)+'</b> <span class="mini-sub">'+esc(l.username)+'</span></div><div class="mini-sub">'+esc(l.details)+'</div></div><div class="mini-sub" style="white-space:nowrap">'+fmtDateTime(l.timestamp)+'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No logs</div>';
+function ensureUsers(ss){
+  const sheet = getSheet(ss,'Users',USER_HEADERS);
+  if (sheet.getLastRow() <= 1){
+    sheet.appendRow(['admin','admin123','admin','Administrator']);
+    sheet.appendRow(['user','user123','user','Store User']);
   }
 }
 
-function renderCustomers(){
-  const q = (el('custSearch').value||'').toLowerCase();
-  const list = state.customers.filter(c=> !q || String(c.phone||'').toLowerCase().includes(q) || String(c.name||'').toLowerCase().includes(q));
-  el('custList').innerHTML = list.slice(0,100).map(c=>
-    '<div class="list-mini-item"><div style="flex:1"><b>'+esc(c.name||'-')+'</b><div class="mini-sub">'+esc(c.phone)+' • '+esc(c.city||'')+'</div></div><button class="mini-btn danger" onclick="deleteCustomer(\''+esc(c.phone)+'\')">✕</button></div>').join('') || '<div style="color:var(--faint);font-size:13px">No customers</div>';
+function login(ss, username, password){
+  ensureUsers(ss);
+  const users = readTable(ss,'Users',USER_HEADERS);
+  const u = users.find(x=>String(x.username).trim()===String(username||'').trim() && String(x.password).trim()===String(password||'').trim());
+  if (!u) throw new Error('Invalid username or password');
+  pruneSessions(ss);
+  const token = Utilities.getUuid()+Utilities.getUuid();
+  const exp = new Date(Date.now()+7*24*3600*1000);
+  getSheet(ss,'Sessions',SESSION_HEADERS).appendRow([token,u.username,u.role,u.name,exp]);
+  return {token, username:u.username, role:u.role, name:u.name};
 }
 
-async function addItem(){
-  const name = el('newItemName').value.trim();
-  const stock = Number(el('newItemStock').value)||0;
-  const price = Number(el('newItemPrice').value)||0;
-  const low = Number(el('newItemLow').value)||0;
-  if (!name){ toast('Item name required','error'); return; }
-  try {
-    await api('createItem', {name:name, stock:stock, price:price, low_stock:low});
-    ['newItemName','newItemStock','newItemPrice','newItemLow'].forEach(i=>el(i).value='');
-    state.items.push({id:'temp-'+Date.now(), name, stock, price, low_stock:low});
-    cacheSet('items', state.items);
-    populateAllSelects(); renderAdmin();
-    toast('✅ Item added');
-    loadAll(true);
-  } catch(e){ toast(e.message,'error'); }
+function pruneSessions(ss){
+  const sheet = getSheet(ss,'Sessions',SESSION_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  const now = Date.now();
+  for (let i=vals.length-1;i>=1;i--){
+    const exp = vals[i][4];
+    const expMs = exp instanceof Date ? exp.getTime() : new Date(exp).getTime();
+    if (!expMs || expMs < now) sheet.deleteRow(i+1);
+  }
 }
 
-async function updateStock(id){
-  const val = Number(el('stock_'+id).value)||0;
-  try {
-    await api('updateItem', {id:id, stock:val});
-    const it = state.items.find(x=>String(x.id)===String(id));
-    if (it) it.stock = val;
-    cacheSet('items', state.items);
-    renderAll(); renderAdmin();
-    toast('✅ Stock updated');
-  } catch(e){ toast(e.message,'error'); }
+function verifyToken(ss, token){
+  if (!token) return null;
+  const sessions = readTable(ss,'Sessions',SESSION_HEADERS);
+  const s = sessions.find(x=>String(x.token)===String(token));
+  if (!s) return null;
+  const expMs = s.expires_at instanceof Date ? s.expires_at.getTime() : new Date(s.expires_at).getTime();
+  if (!expMs || expMs < Date.now()) return null;
+  return {username:s.username, role:s.role, name:s.name};
 }
 
-function editItem(id){
-  const it = state.items.find(x=>String(x.id)===String(id)); if(!it) return;
-  openModal('✏️ Edit Item',
-    '<div class="form-group"><label class="form-label">Item Name</label><input id="mi_name" class="form-input" value="'+esc(it.name||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Price (Rs.)</label><input id="mi_price" class="form-input" type="number" value="'+(num(it.price)||0)+'"></div>'
-    +'<div class="form-group"><label class="form-label">Low Stock Alert</label><input id="mi_low" class="form-input" type="number" value="'+(num(it.low_stock)||0)+'"></div>',
-    async function(){
-      const name = el('mi_name').value.trim();
-      const price = Number(el('mi_price').value)||0;
-      const low = Number(el('mi_low').value)||0;
-      if (!name){ toast('Item name required','error'); return; }
-      await api('updateItem', {id:id, name:name, price:price, low_stock:low});
-      it.name = name; it.price = price; it.low_stock = low;
-      cacheSet('items', state.items);
-      populateAllSelects(); renderAll(); renderAdmin();
-      closeModal();
-      toast('✅ Item updated');
-    }
-  );
+function logActivity(ss, session, action, details){
+  const sheet = getSheet(ss,'ActivityLog',LOG_HEADERS);
+  sheet.appendRow([new Date(), session?session.username:'system', action, details||'']);
+  const last = sheet.getLastRow();
+  if (last > 2001) sheet.deleteRows(2, last-2001);
 }
 
-async function deleteItem(id){
-  if (!confirm('Delete item?')) return;
-  try {
-    await api('deleteItem',{id:id});
-    state.items = state.items.filter(x=>String(x.id)!==String(id));
-    cacheSet('items', state.items);
-    populateAllSelects(); renderAll(); renderAdmin();
-    toast('🗑 Deleted');
-  } catch(e){ toast(e.message,'error'); }
+function bootstrap(ss, session){
+  const key = 'bs_' + (session.role === 'admin' ? 'admin' : 'user');
+  return getCached(key, 60, function(){
+    const result = {
+      orders: listOrders(ss), items: listItems(ss),
+      ranges: readTable(ss,'WaybillRanges',RANGE_HEADERS),
+      couriers: readTable(ss,'Couriers',COURIER_HEADERS),
+      customers: readTable(ss,'Customers',CUSTOMER_HEADERS)
+    };
+    if (session.role === 'admin'){ result.users = listUsers(ss); result.logs = listLogs(ss); }
+    return result;
+  });
 }
 
-async function addRange(){
-  const label=el('newRangeLabel').value.trim(), start_code=el('newRangeStart').value.trim(), end_code=el('newRangeEnd').value.trim();
-  if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
-  try{ await api('createRange',{label:label,start_code:start_code,end_code:end_code}); ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ Range added'); }catch(e){ toast(e.message,'error'); }
-}
-
-function editRange(id){
-  const r = state.ranges.find(x=>String(x.id)===String(id)); if(!r) return;
-  openModal('✏️ Edit Waybill Range',
-    '<div class="form-group"><label class="form-label">Label</label><input id="mr_label" class="form-input" value="'+esc(r.label||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Start Code</label><input id="mr_start" class="form-input" value="'+esc(r.start_code||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">End Code</label><input id="mr_end" class="form-input" value="'+esc(r.end_code||'')+'"></div>',
-    async function(){
-      const label = el('mr_label').value.trim();
-      const start_code = el('mr_start').value.trim();
-      const end_code = el('mr_end').value.trim();
-      if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
-      await api('updateRange', {id:id, label:label, start_code:start_code, end_code:end_code});
-      await loadAll(true);
-      closeModal();
-      toast('✅ Range updated');
-    }
-  );
-}
-
-async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await api('deleteRange',{id:id}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
-
-async function addCourier(){
-  const name=el('newCourierName').value.trim(), phone=el('newCourierPhone').value.trim();
-  if (!name){ toast('Courier name required','error'); return; }
-  try{ await api('createCourier',{name:name,phone:phone}); ['newCourierName','newCourierPhone'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ Courier added'); }catch(e){ toast(e.message,'error'); }
-}
-async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await api('deleteCourier',{id:id}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
-
-async function addUser(){
-  const username=el('newUserName').value.trim(), password=el('newUserPass').value.trim(), name=el('newUserFull').value.trim(), role=el('newUserRole').value;
-  if (!username||!password){ toast('Username & password required','error'); return; }
-  try{ await api('createUser',{data:{username:username,password:password,name:name,role:role}}); ['newUserName','newUserPass','newUserFull'].forEach(i=>el(i).value=''); await loadAll(true); toast('✅ User added'); }catch(e){ toast(e.message,'error'); }
-}
-
-function editUser(username){
-  const u = state.users.find(x=>x.username===username); if(!u) return;
-  const isMainAdmin = u.username === 'admin';
-  openModal('✏️ Edit User',
-    '<div class="form-group"><label class="form-label">Username</label><input class="form-input" value="'+esc(u.username)+'" readonly></div>'
-    +'<div class="form-group"><label class="form-label">Full Name</label><input id="mu_name" class="form-input" value="'+esc(u.name||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Role</label><select id="mu_role" class="form-select" '+(isMainAdmin?'disabled':'')+'>'
-    +'<option value="user"'+(u.role==='user'?' selected':'')+'>User</option>'
-    +'<option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option></select></div>'
-    +'<div class="form-group"><label class="form-label">New Password (leave blank to keep)</label><input id="mu_pass" class="form-input" type="text" placeholder="Optional"></div>',
-    async function(){
-      const name = el('mu_name').value.trim();
-      const role = isMainAdmin ? 'admin' : el('mu_role').value;
-      const password = el('mu_pass').value.trim();
-      const payload = {username:u.username, name:name, role:role};
-      if (password) payload.password = password;
-      await api('updateUser', {data: payload});
-      await loadAll(true);
-      closeModal();
-      toast('✅ User updated');
-    }
-  );
-}
-
-async function deleteUser(username){ if(!confirm('Delete user '+username+'?')) return; try{ await api('deleteUser',{username:username}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
-async function deleteCustomer(phone){ if(!confirm('Delete customer '+phone+'?')) return; try{ await api('deleteCustomer',{phone:phone}); await loadAll(true); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
-
-async function runBackupNow(){
-  setLoading(true,'Creating backup...');
-  try{ const r = await api('runBackup'); toast('✅ Backup: '+r.file); }
-  catch(e){ toast(e.message,'error'); }
-  finally{ setLoading(false); }
-}
-
-// ===== EXPORT =====
-function filterForExport(){
-  let list = state.orders.slice();
-  const status = el('expStatus').value;
-  if (status!=='all') list = list.filter(o=>o.status===status);
-  const dFrom = el('expDateFrom').value, dTo = el('expDateTo').value;
-  if (dFrom){ const f = new Date(dFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
-  if (dTo){ const t = new Date(dTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
-  const sort = el('expSort').value;
-  list.sort((a,b)=> sort==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
+function listOrders(ss){
+  const raw = readTable(ss,'Orders',ORDER_HEADERS);
+  const list = raw.map(function(item){ return orderFromRow(item); });
+  list.sort((a,b)=> new Date(b.created_at||0) - new Date(a.created_at||0));
   return list;
 }
 
-function renderExportPreview(){
-  const list = filterForExport();
-  el('previewCount').textContent = list.length;
-
-  const readyInFilter = list.filter(o => o.status === 'ready');
-  const bulkCard = el('bulkCompleteCard');
-  if (readyInFilter.length > 0) {
-    bulkCard.hidden = false;
-    el('bulkReadyInfo').innerHTML = '✅ Ready orders in this filter: <b>' + readyInFilter.length + '</b>';
-    el('bulkCompleteBtn').textContent = '📦 Complete ' + readyInFilter.length + ' Ready Order' + (readyInFilter.length !== 1 ? 's' : '');
-  } else {
-    bulkCard.hidden = true;
-  }
-
-  const box = el('exportPreview');
-  if (!list.length){ box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--faint);font-size:13px">No matching orders</div>'; return; }
-  box.innerHTML = list.slice(0,50).map(o=>
-    '<div class="preview-order-item"><div style="flex:1;min-width:0">'
-    +'<div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.receiver_name)+' <span style="color:var(--muted);font-weight:400">('+(o.quantity||1)+'x '+esc(o.description)+')</span></div>'
-    +'<div class="mini-sub">'+esc(o.waybill_id||'No WB')+' • '+fmtDate(o.created_at)+' • '+esc(o.status)+'</div>'
-    +'</div><div style="font-weight:700;color:var(--primary);font-size:12px">'+fmtRs(o.cod)+'</div></div>'
-  ).join('') + (list.length>50 ? '<div style="text-align:center;font-size:11px;color:var(--muted);padding-top:8px">+ '+(list.length-50)+' more (export to see all)</div>' : '');
-}
-
-async function bulkCompleteExported(){
-  const list = filterForExport().filter(o => o.status === 'ready');
-  if (!list.length) { toast('No ready orders in filter', 'error'); return; }
-  if (!confirm('Mark ' + list.length + ' Ready orders as COMPLETED?\n\n✅ Stock will be deducted')) return;
-  const ids = list.map(o => o.id);
-  setLoading(true, 'Completing ' + ids.length + ' orders...');
-  try {
-    const r = await api('bulkComplete', { ids: ids });
-    if (r && r.orders){
-      r.orders.forEach(uo => {
-        const idx = state.orders.findIndex(o=>o.id===uo.id);
-        if (idx !== -1) state.orders[idx] = uo;
-      });
-      cacheSet('orders', state.orders);
+function createOrder(ss, session, data){
+  const sheet = getSheet(ss,'Orders',ORDER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  if (data.client_request_id){
+    for (let i=1;i<vals.length;i++){
+      const cid = vals[i][ORDER_HEADERS.indexOf('client_request_id')];
+      if (String(cid)===String(data.client_request_id)) return {id: vals[i][0], duplicate:true, order: orderFromRow(vals[i])};
     }
-    renderAll(); renderExportPreview();
-    toast('✅ ' + (r.completed || 0) + ' orders completed');
-    api('bootstrap').then(data=>{ applyBootstrap(data); populateAllSelects(); renderAll(); renderExportPreview(); }).catch(()=>{});
-  } catch(e) {
-    toast(e.message, 'error');
-  } finally {
-    setLoading(false);
+  }
+  const existing = new Set();
+  for (let i=1;i<vals.length;i++) existing.add(String(vals[i][1]));
+  let orderNumber = String(data.order_number||'').trim() || ('ORD-'+Date.now());
+  while (existing.has(orderNumber)) orderNumber += '-' + Math.floor(Math.random()*90+10);
+  const id = Utilities.getUuid();
+  const now = new Date();
+  const o = {
+    id:id, order_number:orderNumber, waybill_id:data.waybill_id||'',
+    receiver_name:data.receiver_name||'', delivery_address:data.delivery_address||'',
+    district:data.district||'', city:data.city||'', receiver_phone:data.receiver_phone||'',
+    cod:Number(data.cod)||0, description:data.description||'', actual_value:Number(data.actual_value)||0,
+    status:data.status||'pending', created_at:now, ready_at:'',
+    quantity:Math.max(1, Number(data.quantity)||1), stock_deducted:false,
+    item_id:data.item_id||'', courier:data.courier||'', courier_charge:Number(data.courier_charge)||0,
+    dispatched_at:'', completed_at:'', updated_at:now,
+    client_request_id:data.client_request_id||'', postal_code:String(data.postal_code||'')
+  };
+  const rowArr = ORDER_HEADERS.map(h=>o[h]);
+  sheet.appendRow(rowArr);
+  upsertCustomer(ss, o);
+  logActivity(ss, session, 'create_order', o.order_number+' - '+o.receiver_name+' (COD: '+o.cod+' · Actual: '+o.actual_value+')');
+  return {id:id, order: orderFromRow(rowArr)};
+}
+
+function upsertCustomer(ss, data){
+  const phone = String(data.receiver_phone||'').trim();
+  if (!phone) return;
+  const sheet = getSheet(ss,'Customers',CUSTOMER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  for (let i=1;i<vals.length;i++){
+    if (String(vals[i][0]).trim()===phone){
+      sheet.getRange(i+1,1,1,CUSTOMER_HEADERS.length).setValues([[phone, data.receiver_name||vals[i][1], data.delivery_address||vals[i][2], data.district||vals[i][3], data.city||vals[i][4], new Date()]]);
+      return;
+    }
+  }
+  sheet.appendRow([phone, data.receiver_name||'', data.delivery_address||'', data.district||'', data.city||'', new Date()]);
+}
+
+function adjustStock(ss, itemId, delta){
+  if (!itemId || !delta) return;
+  const sheet = getSheet(ss,'Items',ITEM_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  for (let i=1;i<vals.length;i++){
+    if (String(vals[i][0])===String(itemId)){
+      const cur = Number(vals[i][2])||0;
+      sheet.getRange(i+1,3).setValue(cur + delta);
+      return;
+    }
   }
 }
 
-function downloadExcel(list, filename){
-  if (!list.length){ toast('⚠️ No orders match','error'); return; }
-  const data = list.map(o=>({
-    'Waybill Id': o.waybill_id||'',
-    'Order Number': o.order_number||'',
-    'Receiver Name': o.receiver_name||'',
-    'Delivery Address': o.delivery_address||'',
-    'Postal Code': o.postal_code||'',
-    'District Name': o.district||'',
-    'City': o.city||'',
-    'Receiver Phone': o.receiver_phone||'',
-    'COD': num(o.cod),
-    'Description': o.description||'',
-    'Actual Value': num(o.actual_value)
-  }));
-  const ws = XLSX.utils.json_to_sheet(data);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Orders');
-  XLSX.writeFile(wb, filename);
-  toast('📥 Exported '+list.length+' orders');
-}
+function updateOrder(ss, session, id, data){
+  const sheet = getSheet(ss,'Orders',ORDER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  const H = ORDER_HEADERS;
+  let rowIdx = -1;
+  for (let i=1;i<vals.length;i++) if (String(vals[i][0])===String(id)) { rowIdx=i; break; }
+  if (rowIdx===-1) throw new Error('Order not found');
+  const old = {};
+  H.forEach((h,idx)=>old[h]=vals[rowIdx][idx]);
+  const merged = Object.assign({}, old);
+  Object.keys(data||{}).forEach(k=>{ if (H.indexOf(k)!==-1) merged[k]=data[k]; });
+  merged.cod = Number(merged.cod)||0;
+  merged.actual_value = Number(merged.actual_value)||0;
+  merged.quantity = Math.max(1, Number(merged.quantity)||1);
+  merged.courier_charge = Number(merged.courier_charge)||0;
+  merged.postal_code = String(merged.postal_code||'');
 
-function exportFiltered(){
-  const list = filterForExport();
-  const status = el('expStatus').value;
-  downloadExcel(list, 'MS-Glowing-'+status+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
-}
+  const oldStatus = String(old.status||'');
+  const newStatus = String(merged.status||'pending');
+  let deducted = old.stock_deducted===true || String(old.stock_deducted).toLowerCase()==='true';
+  const oldItem = String(old.item_id||''), newItem = String(merged.item_id||'');
+  const oldQty = Math.max(1, Number(old.quantity)||1), newQty = merged.quantity;
 
-function showScreen(name){
-  if (name==='admin' && !state.user) return;
-  state.currentScreen = name;
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const s = el('screen-'+name); if (s) s.classList.add('active');
-  if (name==='admin') el('headerTitle').textContent = state.user && state.user.role==='admin' ? 'Admin Panel' : 'Items & Stock';
-  else el('headerTitle').textContent = ({dashboard:SHOP, form:'Order Form', orders:'All Orders', detail:'Order Details', export:'Export'})[name] || SHOP;
-  const fab = el('fab');
-  fab.hidden = !(name==='dashboard' || name==='orders');
-  document.querySelectorAll('.nav button').forEach(b=>{
-    const ds = b.dataset.screen;
-    b.classList.toggle('active', ds===name || (name==='detail' && ds==='orders'));
+  if (deducted && (newStatus!=='completed' || newItem!==oldItem || newQty!==oldQty)){
+    adjustStock(ss, oldItem, oldQty);
+    deducted = false;
+    if (newStatus==='completed'){ adjustStock(ss, newItem, -newQty); deducted = true; }
+  } else if (!deducted && newStatus==='completed'){
+    adjustStock(ss, newItem, -newQty);
+    deducted = true;
+  }
+  merged.stock_deducted = deducted;
+
+  const now = new Date();
+  if (newStatus !== oldStatus){
+    if (newStatus==='ready' && !merged.ready_at) merged.ready_at = now;
+    if (newStatus==='dispatched' && !merged.dispatched_at) merged.dispatched_at = now;
+    if (newStatus==='completed' && !merged.completed_at) merged.completed_at = now;
+  }
+  merged.updated_at = now;
+  if (!merged.created_at) merged.created_at = now;
+
+  const rowOut = H.map(h=>{
+    let v = merged[h];
+    if (['created_at','ready_at','dispatched_at','completed_at','updated_at'].indexOf(h)!==-1) v = toDateOrEmpty(v);
+    return v;
   });
-  window.scrollTo({top:0, behavior:'smooth'});
-  if (name==='export') renderExportPreview();
-  if (name==='admin') renderAdmin();
-  if ((name==='dashboard' || name==='orders') && navigator.onLine && shouldRefresh()) loadAll(true);
+  sheet.getRange(rowIdx+1,1,1,H.length).setValues([rowOut]);
+  upsertCustomer(ss, merged);
+  logActivity(ss, session, 'update_order', (merged.order_number||id)+': '+oldStatus+' -> '+newStatus);
+  return {updated:true, order: orderFromRow(rowOut)};
 }
 
-(function boot(){
-  if (APPS_SCRIPT_URL.indexOf('PASTE_YOUR')!==-1){
-    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p style="margin-top:10px">Open index.html and paste your Apps Script URL.</p></div>';
-    return;
-  }
-  if (localStorage.getItem(LS.dark)==='1') document.documentElement.setAttribute('data-theme','dark');
-  updateThemeBtn();
-  state.queue = JSON.parse(localStorage.getItem(LS.queue)||'[]');
-  updateQueueBadge();
-  const saved = JSON.parse(localStorage.getItem(LS.session)||'null');
-  if (saved && saved.token){
-    state.token = saved.token;
-    state.user = {username:saved.username, role:saved.role, name:saved.name};
-    api('me').then(u=>{ state.user = u; initApp(); }).catch(err=>{
-      if (err.message==='AUTH_EXPIRED'){ clearSession(); showLogin(); }
-      else initApp();
-    });
-  } else {
-    showLogin();
-  }
-  window.addEventListener('online', ()=>{ toast('🌐 Online'); processQueue(); });
-  window.addEventListener('offline', ()=>{ toast('📴 Offline mode'); });
-  setInterval(()=>{
-    if (document.visibilityState==='visible' && state.token && !state.loading && navigator.onLine && state.currentScreen !== 'form' && state.currentScreen !== 'detail'){
-      loadAll(true);
+function deleteOrder(ss, session, id){
+  const sheet = getSheet(ss,'Orders',ORDER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  const idxQty = ORDER_HEADERS.indexOf('quantity');
+  const idxDed = ORDER_HEADERS.indexOf('stock_deducted');
+  const idxItem = ORDER_HEADERS.indexOf('item_id');
+  for (let i=1;i<vals.length;i++){
+    if (String(vals[i][0])===String(id)){
+      const deducted = vals[i][idxDed]===true || String(vals[i][idxDed]).toLowerCase()==='true';
+      const itemId = String(vals[i][idxItem]||'');
+      const qty = Math.max(1, Number(vals[i][idxQty])||1);
+      if (deducted && itemId) adjustStock(ss, itemId, qty);
+      const ordNum = vals[i][1];
+      sheet.deleteRow(i+1);
+      logActivity(ss, session, 'delete_order', String(ordNum||id));
+      return {deleted:true};
     }
-  }, AUTO_REFRESH_MS);
-  setInterval(updateSyncBadge, 10000);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-})();
-</script>
-</body>
-</html>
+  }
+  throw new Error('Order not found');
+}
+
+function listItems(ss){
+  return readTable(ss,'Items',ITEM_HEADERS).map(i=>({
+    id:i.id, name:i.name||'', stock:Number(i.stock)||0, price:Number(i.price)||0, low_stock:Number(i.low_stock)||0
+  }));
+}
+
+function createItem(ss, session, p){
+  const name = String(p.name||'').trim();
+  if (!name) throw new Error('Item name required');
+  const items = readTable(ss,'Items',ITEM_HEADERS);
+  if (items.some(i=>String(i.name).trim().toLowerCase()===name.toLowerCase())) throw new Error('Item already exists');
+  const id = Utilities.getUuid();
+  getSheet(ss,'Items',ITEM_HEADERS).appendRow([id, name, Number(p.stock)||0, Number(p.price)||0, Number(p.low_stock)||0]);
+  logActivity(ss, session, 'create_item', name);
+  return {id:id};
+}
+
+function updateItem(ss, session, p){
+  const sheet = getSheet(ss,'Items',ITEM_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  for (let i=1;i<vals.length;i++){
+    if (String(vals[i][0])===String(p.id)){
+      if (p.name!==undefined && p.name!=='') sheet.getRange(i+1,2).setValue(p.name);
+      if (p.stock!==undefined && p.stock!==null && p.stock!=='') sheet.getRange(i+1,3).setValue(Number(p.stock)||0);
+      if (p.price!==undefined && p.price!==null && p.price!=='') sheet.getRange(i+1,4).setValue(Number(p.price)||0);
+      if (p.low_stock!==undefined && p.low_stock!==null && p.low_stock!=='') sheet.getRange(i+1,5).setValue(Number(p.low_stock)||0);
+      logActivity(ss, session, 'update_item', (p.name||'id')+' stock='+p.stock);
+      return {updated:true};
+    }
+  }
+  throw new Error('Item not found');
+}
+
+function deleteItem(ss, session, id){
+  const sheet = getSheet(ss,'Items',ITEM_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  for (let i=1;i<vals.length;i++) if (String(vals[i][0])===String(id)){
+    const name = vals[i][1];
+    sheet.deleteRow(i+1);
+    logActivity(ss, session, 'delete_item', name);
+    return {deleted:true};
+  }
+  throw new Error('Item not found');
+}
+
+function createRange(ss, session, p){
+  const label = String(p.label||'').trim(), start_code = String(p.start_code||'').trim(), end_code = String(p.end_code||'').trim();
+  if (!label || !start_code || !end_code) throw new Error('Fill all fields');
+  const id = Utilities.getUuid();
+  getSheet(ss,'WaybillRanges',RANGE_HEADERS).appendRow([id,label,start_code,end_code]);
+  logActivity(ss, session, 'create_range', label+' '+start_code+'-'+end_code);
+  return {id:id};
+}
+
+function updateRange(ss, session, p){
+  const sheet = getSheet(ss,'WaybillRanges',RANGE_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  for (let i=1;i<vals.length;i++){
+    if (String(vals[i][0])===String(p.id)){
+      if (p.label!==undefined && p.label!=='') sheet.getRange(i+1,2).setValue(p.label);
+      if (p.start_code!==undefined && p.start_code!=='') sheet.getRange(i+1,3).setValue(p.start_code);
+      if (p.end_code!==undefined && p.end_code!=='') sheet.getRange(i+1,4).setValue(p.end_code);
+      logActivity(ss, session, 'update_range', (p.label||'id')+' '+p.start_code+'-'+p.end_code);
+      return {updated:true};
+    }
+  }
+  throw new Error('Range not found');
+}
+
+function createCourier(ss, session, p){
+  const name = String(p.name||'').trim();
+  if (!name) throw new Error('Courier name required');
+  const couriers = readTable(ss,'Couriers',COURIER_HEADERS);
+  if (couriers.some(c=>String(c.name).trim().toLowerCase()===name.toLowerCase())) throw new Error('Courier exists');
+  const id = Utilities.getUuid();
+  getSheet(ss,'Couriers',COURIER_HEADERS).appendRow([id,name,String(p.phone||'').trim()]);
+  logActivity(ss, session, 'create_courier', name);
+  return {id:id};
+}
+
+function deleteSimple(ss, name, headers, session, logAction, id){
+  const sheet = getSheet(ss, name, headers);
+  const vals = sheet.getDataRange().getValues();
+  for (let i=1;i<vals.length;i++) if (String(vals[i][0])===String(id)){
+    sheet.deleteRow(i+1);
+    logActivity(ss, session, logAction, 'id='+id);
+    return {deleted:true};
+  }
+  throw new Error('Not found');
+}
+
+function deleteCustomer(ss, session, phone){
+  const sheet = getSheet(ss,'Customers',CUSTOMER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  for (let i=1;i<vals.length;i++) if (String(vals[i][0]).trim()===String(phone).trim()){
+    sheet.deleteRow(i+1);
+    logActivity(ss, session, 'delete_customer', String(phone));
+    return {deleted:true};
+  }
+  throw new Error('Customer not found');
+}
+
+function listUsers(ss){
+  ensureUsers(ss);
+  return readTable(ss,'Users',USER_HEADERS).map(u=>({username:u.username, role:u.role, name:u.name}));
+}
+
+function createUser(ss, session, data){
+  ensureUsers(ss);
+  const username = String(data.username||'').trim();
+  const password = String(data.password||'').trim();
+  if (!username || !password) throw new Error('Username & password required');
+  const users = readTable(ss,'Users',USER_HEADERS);
+  if (users.some(u=>String(u.username).trim()===username)) throw new Error('Username already exists');
+  getSheet(ss,'Users',USER_HEADERS).appendRow([username, password, data.role==='admin'?'admin':'user', data.name||'']);
+  logActivity(ss, session, 'create_user', username+' ('+(data.role||'user')+')');
+  return {created:true};
+}
+
+function updateUser(ss, session, data){
+  ensureUsers(ss);
+  const sheet = getSheet(ss,'Users',USER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  const username = String(data.username||'').trim();
+  if (!username) throw new Error('Username required');
+  for (let i=1;i<vals.length;i++){
+    if (String(vals[i][0]).trim()===username){
+      if (data.password!==undefined && String(data.password).trim()!==''){
+        sheet.getRange(i+1,2).setValue(String(data.password).trim());
+      }
+      if (data.role!==undefined && data.role!=='' && username!=='admin'){
+        sheet.getRange(i+1,3).setValue(data.role==='admin'?'admin':'user');
+      }
+      if (data.name!==undefined){
+        sheet.getRange(i+1,4).setValue(data.name);
+      }
+      logActivity(ss, session, 'update_user', username);
+      return {updated:true};
+    }
+  }
+  throw new Error('User not found');
+}
+
+function deleteUser(ss, session, username){
+  const sheet = getSheet(ss,'Users',USER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  for (let i=1;i<vals.length;i++) if (String(vals[i][0]).trim()===String(username).trim()){
+    if (String(vals[i][0]).trim()==='admin') throw new Error('Cannot delete main admin');
+    sheet.deleteRow(i+1);
+    logActivity(ss, session, 'delete_user', String(username));
+    return {deleted:true};
+  }
+  throw new Error('User not found');
+}
+
+function listLogs(ss){
+  const list = readTable(ss,'ActivityLog',LOG_HEADERS);
+  return list.slice(-100).reverse().map(l=>({
+    timestamp: toIso(l.timestamp), username: l.username||'', action: l.action||'', details: l.details||''
+  }));
+}
+
+function splitCode(code){
+  const s = String(code||'').trim();
+  const m = s.match(/^(.*?)(\d+)$/);
+  if (!m) return {prefix:s, num:null, pad:0};
+  return {prefix:m[1], num:parseInt(m[2],10), pad:m[2].length};
+}
+
+function getNextWaybill(ss, rangeId){
+  const ranges = readTable(ss,'WaybillRanges',RANGE_HEADERS);
+  let r = rangeId ? ranges.find(x=>String(x.id)===String(rangeId)) : ranges[0];
+  if (!r) throw new Error('No waybill range defined');
+  const startInfo = splitCode(r.start_code);
+  const endInfo = splitCode(r.end_code);
+  if (startInfo.num===null || endInfo.num===null) throw new Error('Invalid range codes');
+  const orders = readTable(ss,'Orders',ORDER_HEADERS);
+  let maxUsed = null;
+  orders.forEach(o=>{
+    const w = o.waybill_id; if (!w) return;
+    const info = splitCode(w); if (info.num===null) return;
+    if (info.prefix.toLowerCase() !== startInfo.prefix.toLowerCase()) return;
+    if (info.num >= startInfo.num && info.num <= endInfo.num){
+      if (maxUsed===null || info.num > maxUsed) maxUsed = info.num;
+    }
+  });
+  const next = maxUsed===null ? startInfo.num : maxUsed+1;
+  if (next > endInfo.num) throw new Error('Waybill range exhausted: '+r.label);
+  return {waybill: startInfo.prefix + String(next).padStart(startInfo.pad,'0'), range: r.label};
+}
+
+function bulkReady(ss, session, ids){
+  if (!ids || !ids.length) throw new Error('No orders selected');
+  const sheet = getSheet(ss,'Orders',ORDER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  const idx = {};
+  ORDER_HEADERS.forEach((h,i)=>idx[h]=i);
+  const idSet = new Set(ids.map(String));
+  const now = new Date();
+  const updatedOrders = [];
+  let count = 0;
+  for (let i=1;i<vals.length;i++){
+    if (!idSet.has(String(vals[i][0]))) continue;
+    if (String(vals[i][idx.status]) !== 'pending') continue;
+    const row = vals[i].slice();
+    row[idx.status] = 'ready';
+    row[idx.ready_at] = now;
+    row[idx.updated_at] = now;
+    sheet.getRange(i+1,1,1,row.length).setValues([row]);
+    updatedOrders.push(orderFromRow(row));
+    count++;
+  }
+  logActivity(ss, session, 'bulk_ready', count+' orders');
+  return {ready: count, orders: updatedOrders};
+}
+
+function bulkComplete(ss, session, ids){
+  if (!ids || !ids.length) throw new Error('No orders selected');
+  const sheet = getSheet(ss,'Orders',ORDER_HEADERS);
+  const vals = sheet.getDataRange().getValues();
+  const idx = {};
+  ORDER_HEADERS.forEach((h,i)=>idx[h]=i);
+  const idSet = new Set(ids.map(String));
+  const now = new Date();
+  const updatedOrders = [];
+  let count = 0;
+  for (let i=1;i<vals.length;i++){
+    if (!idSet.has(String(vals[i][0]))) continue;
+    if (String(vals[i][idx.status]) === 'completed') continue;
+    const row = vals[i].slice();
+    const itemId = String(row[idx.item_id]||'');
+    const qty = Math.max(1, Number(row[idx.quantity])||1);
+    const deducted = row[idx.stock_deducted]===true || String(row[idx.stock_deducted]).toLowerCase()==='true';
+    if (!deducted && itemId) adjustStock(ss, itemId, -qty);
+    row[idx.status] = 'completed';
+    row[idx.completed_at] = now;
+    row[idx.stock_deducted] = true;
+    row[idx.updated_at] = now;
+    sheet.getRange(i+1,1,1,row.length).setValues([row]);
+    updatedOrders.push(orderFromRow(row));
+    count++;
+  }
+  logActivity(ss, session, 'bulk_complete', count+' orders');
+  return {completed: count, orders: updatedOrders};
+}
+
+function runBackup(ss, session){
+  const file = DriveApp.getFileById(ss.getId());
+  const folder = getOrCreateFolder('MSGlowingBackups');
+  const name = ss.getName() + ' - Backup ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HHmm');
+  const copy = file.makeCopy(name, folder);
+  logActivity(ss, session, 'backup', copy.getName());
+  return {file: copy.getName(), url: copy.getUrl()};
+}
+
+function getOrCreateFolder(name){
+  const it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
+}
+
+function installDailyBackup(){
+  ScriptApp.getProjectTriggers().forEach(t=>{ if (t.getHandlerFunction()==='dailyBackupTrigger') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('dailyBackupTrigger').timeBased().atHour(2).everyDays(1).create();
+}
+function dailyBackupTrigger(){
+  runBackup(SpreadsheetApp.getActiveSpreadsheet(), {username:'system'});
+}
