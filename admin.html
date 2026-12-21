@@ -760,11 +760,20 @@ function renderFormCart(){
   const box = el('formCartList'), badge = el('cartCountBadge');
   if (!box) return;
   if (badge) badge.textContent = state.formCart.length;
-  if (!state.formCart.length){ box.innerHTML = '<div style="font-size:12px;color:var(--faint);padding:8px;text-align:center">No items yet</div>'; return; }
+  if (!state.formCart.length){ 
+    box.innerHTML = '<div style="font-size:12px;color:var(--faint);padding:8px;text-align:center">No items yet</div>'; 
+    return; 
+  }
   const total = state.formCart.reduce((s,c)=>s+num(c.price)*num(c.qty),0);
   box.innerHTML = state.formCart.map((c,idx)=>
-    '<div class="cart-item-row"><div class="ci-name">'+esc(c.description)+'</div><div class="mini-sub">'+c.qty+' × '+fmtRs(c.price)+'</div><div style="font-weight:700">'+fmtRs(num(c.price)*num(c.qty))+'</div><button class="mini-btn danger" onclick="removeFormItem('+idx+')">✕</button></div>'
-  ).join('') + '<div class="cart-total-line"><span>Total Items</span><span>'+fmtRs(total)+'</span></div>';
+    '<div class="cart-item-row">'
+    +'<div class="ci-name">'+esc(c.description)+'</div>'
+    +'<div class="mini-sub">'+num(c.qty)+' × '+fmtRs(c.price)+'</div>'
+    +'<div style="font-weight:700">'+fmtRs(num(c.price)*num(c.qty))+'</div>'
+    +'<button class="mini-btn danger" onclick="removeFormItem('+idx+')">✕</button>'
+    +'</div>'
+  ).join('') 
+  + '<div class="cart-total-line"><span>Total Items</span><span>'+fmtRs(total)+'</span></div>';
 }
 function addFormItem(){
   const desc = el('f_description').value.trim();
@@ -774,9 +783,20 @@ function addFormItem(){
   if (!desc){ toast('Description required','error'); return; }
   if (!price){ toast('Price required','error'); return; }
   const item = itemId?state.items.find(i=>String(i.id)===String(itemId)):null;
-  state.formCart.push({ item_id:itemId, description:desc, quantity:qty, price, cost_price: item?num(item.cost):0 });
-  el('f_description').value=''; el('f_itemSelect').value=''; el('f_quantity').value=1; el('f_price').value='';
-  renderFormCart(); recalcValues();
+  // ✅ Use consistent field names: qty (not quantity) and price
+  state.formCart.push({ 
+    item_id: itemId, 
+    description: desc, 
+    qty: qty,          // ← use qty
+    price: price, 
+    cost_price: item?num(item.cost):0 
+  });
+  el('f_description').value=''; 
+  el('f_itemSelect').value=''; 
+  el('f_quantity').value=1; 
+  el('f_price').value='';
+  renderFormCart(); 
+  recalcValues();
   toast('✅ Added');
 }
 function removeFormItem(idx){ state.formCart.splice(idx,1); renderFormCart(); recalcValues(); }
@@ -848,39 +868,58 @@ async function saveOrder(){
   const name = el('f_receiverName').value.trim();
   const phone = el('f_receiverPhone').value.trim();
   if (!name || !phone){ toast('⚠️ Name & phone required','error'); return; }
+
+  // Auto-add if description filled but cart empty
   if (!state.formCart.length){
     const desc = el('f_description').value.trim();
     const price = num(el('f_price').value);
     if (desc && price){
       const itemId = el('f_itemSelect').value||null;
       const item = itemId?state.items.find(i=>String(i.id)===String(itemId)):null;
-      state.formCart.push({ item_id:itemId, description:desc, quantity:Math.max(1,parseInt(el('f_quantity').value,10)||1), price, cost_price:item?num(item.cost):0 });
-    } else { toast('⚠️ Add at least one item','error'); return; }
+      state.formCart.push({ 
+        item_id: itemId, 
+        description: desc, 
+        qty: Math.max(1, parseInt(el('f_quantity').value,10)||1), 
+        price: price, 
+        cost_price: item?num(item.cost):0 
+      });
+    } else { 
+      toast('⚠️ Add at least one item','error'); 
+      return; 
+    }
   }
+
   const baseOrderNum = el('f_orderNumber').value.trim() || previewNextOrderNumber();
   const charge = parseFloat(el('f_courierCharge').value)||0;
   const now = new Date().toISOString();
+
   setLoading(true, state.editingId?'Updating...':'Saving...');
   try {
     if (state.editingId){
       const o = state.orders.find(x=>x.id===state.editingId);
       const c = state.formCart[0];
       if (!o||!c){ toast('Nothing to update','error'); return; }
-      const oldQty = num(o.quantity), newQty = num(c.quantity);
+      const oldQty = num(o.quantity), newQty = num(c.qty);
       if (o.stock_deducted && o.item_id && oldQty!==newQty) await adjustStock(o.item_id, oldQty-newQty);
       const data = {
         order_number: baseOrderNum,
         order_group: o.order_group || baseOrderNum.replace(/-\d+$/,''),
         waybill_id: el('f_waybillId').value.trim()||null,
-        receiver_name: name, receiver_phone: phone,
+        receiver_name: name, 
+        receiver_phone: phone,
         delivery_address: el('f_deliveryAddress').value.trim()||null,
         district: getDistrictValue()||null,
         city: el('f_city').value.trim()||null,
         postal_code: el('f_postalCode').value.trim()||null,
-        description: c.description, quantity: newQty,
-        courier: el('f_courier').value.trim()||null, courier_charge: charge,
-        actual_value: num(c.price)*newQty, cod: num(c.price)*newQty+charge,
-        item_id: c.item_id, cost_price: num(c.cost_price), updated_at: now
+        description: c.description, 
+        quantity: newQty,
+        courier: el('f_courier').value.trim()||null, 
+        courier_charge: charge,
+        actual_value: num(c.price)*newQty, 
+        cod: num(c.price)*newQty+charge,
+        item_id: c.item_id, 
+        cost_price: num(c.cost_price), 
+        updated_at: now
       };
       const { error } = await sb.from('orders').update(data).eq('id', state.editingId);
       if (error) throw error;
@@ -893,23 +932,32 @@ async function saveOrder(){
       const orderGroup = baseOrderNum;
       const rows = state.formCart.map((c, idx) => {
         const suffix = multi ? '-'+(idx+1) : '';
-        const qty = Math.max(1, num(c.quantity));
+        const qty = Math.max(1, num(c.qty));
         const actual = num(c.price) * qty;
         return {
-          order_number: baseOrderNum + suffix, order_group: orderGroup,
+          order_number: baseOrderNum + suffix, 
+          order_group: orderGroup,
           waybill_id: el('f_waybillId').value.trim()||null,
-          receiver_name: name, receiver_phone: phone,
+          receiver_name: name, 
+          receiver_phone: phone,
           delivery_address: el('f_deliveryAddress').value.trim()||null,
           district: getDistrictValue()||null,
           city: el('f_city').value.trim()||null,
           postal_code: el('f_postalCode').value.trim()||null,
-          description: c.description, quantity: qty,
+          description: c.description, 
+          quantity: qty,
           courier: el('f_courier').value.trim()||null,
           courier_charge: idx===0?charge:0,
-          actual_value: actual, cod: actual + (idx===0?charge:0),
-          item_id: c.item_id, cost_price: num(c.cost_price),
-          status:'pending', source:'admin', created_by: state.user?.email||null,
-          stock_deducted:false, created_at:now, updated_at:now
+          actual_value: actual, 
+          cod: actual + (idx===0?charge:0),
+          item_id: c.item_id, 
+          cost_price: num(c.cost_price),
+          status:'pending', 
+          source:'admin', 
+          created_by: state.user?.email||null,
+          stock_deducted:false, 
+          created_at:now, 
+          updated_at:now
         };
       });
       const { error } = await sb.from('orders').insert(rows);
