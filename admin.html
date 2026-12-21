@@ -38,7 +38,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .form-textarea{resize:vertical;min-height:80px}
 .row-inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .row-inline > *{min-width:0}
-.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;transition:all .2s}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.6}
 .btn-primary{background:var(--primary);color:#fff}
@@ -92,6 +92,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .mini-btn{padding:5px 9px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text);font-family:inherit}
 .mini-btn.primary{background:var(--primary);color:#fff}
 .mini-btn.danger{background:var(--danger);color:#fff}
+.preview-order-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;gap:8px}
+.preview-order-item:last-child{border-bottom:none}
 .bottom-bar{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:90;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
 .nav{background:var(--card);display:flex;border-top:1px solid var(--border)}
 .nav button{flex:1;padding:8px 2px;background:none;border:none;font-size:10px;font-weight:600;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;position:relative}
@@ -117,9 +119,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .modal-title{font-size:16px;font-weight:700;margin-bottom:12px}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
 .modal-actions .btn{flex:1}
-.img-upload-box{border:2px dashed var(--border); border-radius:10px; padding:20px; text-align:center; cursor:pointer; transition:all .2s}
-.img-upload-box:hover{border-color:var(--primary); background:var(--primary-light)}
-.img-preview{width:100%; max-height:200px; object-fit:contain; border-radius:8px; margin-top:10px}
+.img-upload-box{border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all .2s}
+.img-upload-box:hover{border-color:var(--primary);background:var(--primary-light)}
+.img-preview{width:100%;max-height:150px;object-fit:contain;border-radius:8px;margin-top:6px}
+.img-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bulk-bar{position:sticky;top:80px;z-index:80;background:var(--primary);color:#fff;border-radius:var(--rs);padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:var(--shadow-md);flex-wrap:wrap}
+.bulk-bar .btn{padding:8px 10px;font-size:12px;width:auto;flex:1 1 auto}
+.bulk-bar .bulk-info{font-size:12.5px;font-weight:600}
+.login-btn-error{background:var(--danger) !important;animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media (min-width: 768px){
   body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
   .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
@@ -130,6 +138,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   #ordersList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   #ordersList .order-card{margin-bottom:0}
   .fab{display:none}
+  #exportPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .preview-order-item{border:1px solid var(--border);border-radius:8px;padding:10px}
   .bottom-bar{position:fixed;left:0;top:0;bottom:0;right:auto;width:240px;max-width:240px;margin:0;box-shadow:4px 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:95}
   .nav{flex:1;flex-direction:column;padding-top:20px;border-top:none;border-bottom:1px solid var(--border);overflow-y:auto}
   .nav button{flex:0 0 auto;flex-direction:row;padding:14px 22px;font-size:14px;gap:12px;justify-content:flex-start;text-align:left;border-left:3px solid transparent;border-radius:0}
@@ -138,6 +148,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   .nav-badge{position:static;margin-left:auto}
   .credit-bar{padding:14px 18px;font-size:11px}
   .toast{bottom:40px}
+  .bulk-bar{top:90px}
 }
 </style>
 </head>
@@ -165,10 +176,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <h2 style="font-size:19px;margin-top:6px">MS Glowing Admin</h2>
       <p style="font-size:12px;color:var(--muted)">Login to manage your store</p>
     </div>
-    <div class="form-group"><label class="form-label">Email</label><input id="loginEmail" class="form-input" type="email" placeholder="admin@msglowing.lk" autocomplete="username"></div>
-    <div class="form-group"><label class="form-label">Password</label><input id="loginPass" class="form-input" type="password" placeholder="Password" autocomplete="current-password"></div>
+    <div class="form-group"><label class="form-label">Email</label><input id="loginEmail" class="form-input" type="email" placeholder="admin@msglowing.lk" oninput="resetLoginBtn()"></div>
+    <div class="form-group"><label class="form-label">Password</label><input id="loginPass" class="form-input" type="password" placeholder="Password" oninput="resetLoginBtn()"></div>
     <div id="loginError" style="display:none;background:var(--danger-light);color:var(--danger);padding:12px;border-radius:8px;font-size:13px;margin-bottom:12px;font-weight:600;text-align:center"></div>
-    <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
+    <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">🔐 Login</button>
     <p style="font-size:11px;color:var(--faint);margin-top:16px;text-align:center"><a href="index.html" style="color:var(--primary)">← Back to website</a></p>
   </div>
 </div>
@@ -203,10 +214,47 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <button class="chip" data-f="dispatched" onclick="setFilter('dispatched',this)">Dispatched</button>
     <button class="chip" data-f="completed" onclick="setFilter('completed',this)">Completed</button>
   </div>
+  <div class="bulk-bar" id="bulkReadyBar" hidden>
+    <span class="bulk-info" id="bulkReadyInfo">0 selected</span>
+    <div class="row-inline" style="flex:1;justify-content:flex-end">
+      <button class="btn btn-outline" style="color:var(--text);background:#fff" onclick="selectAllPending()">Select All</button>
+      <button class="btn btn-outline" style="color:var(--text);background:#fff" onclick="clearSelection()">Clear</button>
+      <button class="btn btn-success" onclick="bulkMarkReady()">✅ Mark Ready</button>
+    </div>
+  </div>
   <div id="ordersList"></div>
 </div>
 
 <div id="screen-detail" class="screen"><div id="detailContent"></div></div>
+
+<div id="screen-export" class="screen">
+  <div class="card">
+    <div class="card-title">📊 Export Courier Excel</div>
+    <div class="form-group"><label class="form-label">Date From</label><input id="expDateFrom" class="form-input" type="date" onchange="renderExportPreview()"></div>
+    <div class="form-group"><label class="form-label">Date To</label><input id="expDateTo" class="form-input" type="date" onchange="renderExportPreview()"></div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select id="expStatus" class="form-select" onchange="renderExportPreview()">
+        <option value="ready" selected>Ready (Default)</option>
+        <option value="pending">Pending</option>
+        <option value="dispatched">Dispatched</option>
+        <option value="completed">Completed</option>
+        <option value="customer_order">New Customer</option>
+        <option value="all">All</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="exportFiltered()">📥 Export Courier Excel</button>
+  </div>
+  <div class="card">
+    <div class="card-title">👁 Preview (<span id="previewCount">0</span>)</div>
+    <div id="exportPreview"></div>
+  </div>
+  <div class="card" id="bulkCompleteCard" hidden>
+    <div class="card-title">✅ Complete Orders</div>
+    <div id="bulkReadyInfo2" style="font-size:13px;margin-bottom:10px;padding:10px;background:var(--soft);border-radius:8px"></div>
+    <button class="btn btn-purple" id="bulkCompleteBtn" onclick="bulkCompleteExported()">📦 Complete Ready Orders</button>
+  </div>
+</div>
 
 <div id="screen-products" class="screen">
   <div class="card">
@@ -222,11 +270,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <div style="flex:1"><label class="form-label">Cost</label><input id="p_cost" class="form-input" type="number"></div>
       <div style="flex:1"><label class="form-label">Stock</label><input id="p_stock" class="form-input" type="number"></div>
     </div>
-    <div class="form-group"><label class="form-label">Product Image</label>
-      <div class="img-upload-box" onclick="document.getElementById('p_image').click()">
-        <div id="p_image_preview">📷 Click to upload</div>
+    <div class="form-group">
+      <label class="form-label">Product Images (up to 3)</label>
+      <div class="img-grid-3">
+        <div class="img-upload-box" onclick="document.getElementById('p_image').click()">
+          <div id="p_image_preview" style="font-size:11px">📷 Photo 1</div>
+        </div>
+        <div class="img-upload-box" onclick="document.getElementById('p_image_2').click()">
+          <div id="p_image_2_preview" style="font-size:11px">📷 Photo 2</div>
+        </div>
+        <div class="img-upload-box" onclick="document.getElementById('p_image_3').click()">
+          <div id="p_image_3_preview" style="font-size:11px">📷 Photo 3</div>
+        </div>
       </div>
       <input id="p_image" type="file" accept="image/*" style="display:none" onchange="handleImageUpload(this, 'p_image_preview')">
+      <input id="p_image_2" type="file" accept="image/*" style="display:none" onchange="handleImageUpload(this, 'p_image_2_preview')">
+      <input id="p_image_3" type="file" accept="image/*" style="display:none" onchange="handleImageUpload(this, 'p_image_3_preview')">
     </div>
     <div class="action-group">
       <button class="btn btn-primary" id="productSaveBtn" onclick="saveProduct()">💾 Save Product</button>
@@ -242,44 +301,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div id="screen-settings" class="screen">
   <div class="card">
     <div class="card-title">🔢 Order Number Settings</div>
-    <div class="form-group">
-      <label class="form-label">Prefix (optional)</label>
-      <input id="set_ord_prefix" class="form-input" placeholder="e.g. MS-">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Next Number</label>
-      <input id="set_ord_next" class="form-input" type="number" placeholder="1000">
-      <div class="form-hint" id="set_ord_preview"></div>
-    </div>
+    <div class="form-group"><label class="form-label">Prefix (optional)</label><input id="set_ord_prefix" class="form-input" placeholder="e.g. MS-"></div>
+    <div class="form-group"><label class="form-label">Next Number</label><input id="set_ord_next" class="form-input" type="number" placeholder="1000"><div class="form-hint" id="set_ord_preview"></div></div>
     <button class="btn btn-primary" onclick="saveOrderNumberSettings()">💾 Save</button>
   </div>
   <div class="card">
     <div class="card-title">🚚 Courier Defaults</div>
-    <div class="form-group">
-      <label class="form-label">Default Courier</label>
-      <select id="set_courier_name" class="form-select"><option value="">-- None --</option></select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Default Charge (Rs.)</label>
-      <input id="set_courier_charge" class="form-input" type="number" placeholder="350">
-    </div>
+    <div class="form-group"><label class="form-label">Default Courier</label><select id="set_courier_name" class="form-select"><option value="">-- None --</option></select></div>
+    <div class="form-group"><label class="form-label">Default Charge (Rs.)</label><input id="set_courier_charge" class="form-input" type="number" placeholder="350"></div>
     <button class="btn btn-primary" onclick="saveCourierSettings()">💾 Save</button>
   </div>
   <div class="card">
     <div class="card-title">💬 WhatsApp Message Templates</div>
     <div class="form-hint" style="margin-bottom:10px">Placeholders: {name}, {order_number}, {description}, {qty}, {cod}, {waybill}, {courier}, {shop}</div>
-    <div class="form-group">
-      <label class="form-label">Confirm Message</label>
-      <textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Dispatch Message</label>
-      <textarea id="set_msg_dispatch" class="form-textarea" rows="3"></textarea>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Delivered Message</label>
-      <textarea id="set_msg_delivered" class="form-textarea" rows="3"></textarea>
-    </div>
+    <div class="form-group"><label class="form-label">Confirm Message</label><textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea></div>
+    <div class="form-group"><label class="form-label">Dispatch Message</label><textarea id="set_msg_dispatch" class="form-textarea" rows="3"></textarea></div>
+    <div class="form-group"><label class="form-label">Delivered Message</label><textarea id="set_msg_delivered" class="form-textarea" rows="3"></textarea></div>
     <button class="btn btn-primary" onclick="saveMessagesSettings()">💾 Save</button>
   </div>
   <div class="card">
@@ -294,6 +331,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <div class="nav">
     <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Dashboard</button>
     <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders<span class="nav-badge" id="navOrdersBadge" hidden>0</span></button>
+    <button data-screen="export" onclick="showScreen('export')"><span class="nav-icon">📊</span>Export</button>
     <button data-screen="products" onclick="showScreen('products')"><span class="nav-icon">👜</span>Products</button>
     <button data-screen="settings" onclick="showScreen('settings')"><span class="nav-icon">⚙️</span>Settings</button>
   </div>
@@ -304,6 +342,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <div class="toast" id="toast"></div>
 <div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingText">Loading...</div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -312,25 +351,31 @@ const SUPABASE_ANON_KEY = 'sb_publishable_pGOd1W4iSCR8Vk7fPT3BFw_oMoz8jwO';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // =====================================
 
-const OWNER_WHATSAPP = '94713422529';
+const OWNER_WHATSAPP = '94741107917';
 const LS = { dark:'bs_dark' };
 const SHOP = 'MS Glowing';
+const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
+
 const state = {
-  user:null, orders:[], items:[], settings:{
+  user:null, orders:[], items:[], couriers:[],
+  settings:{
     order_number:{ next:1000, prefix:'' },
     courier:{ default_name:'', default_charge:0 },
     messages:{ confirm:'', dispatch:'', delivered:'' }
   },
-  filter:'all', search:'', editingProductId:null, loading:false, currentScreen:'login'
+  filter:'all', search:'', editingProductId:null, loading:false,
+  selectedPending:new Set(), currentScreen:'login'
 };
 
 const el = id => document.getElementById(id);
 const num = n => Number(n)||0;
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmtRs = n => 'Rs ' + num(n).toLocaleString('en-US');
+const fmtDate = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); };
 const fmtDateTime = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
 function waNumber(p){ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d='94'+d.slice(1); else if(d.startsWith('94')){} else if(d.length===9) d='94'+d; else if(d.length>9) d='94'+d.slice(-9); return d; }
 function waLink(phone, text){ return 'https://wa.me/'+waNumber(phone)+'?text='+encodeURIComponent(text||''); }
+function formatPhoneForCourier(p){ let d=String(p||'').replace(/\D/g,''); if (d.length===10 && d.startsWith('0')) d=d.slice(1); return d; }
 function fillTemplate(t, data){ return (t||'').replace(/{name}/g, data.name||'').replace(/{order_number}/g, data.order_number||'').replace(/{description}/g, data.description||'').replace(/{qty}/g, data.qty||'1').replace(/{cod}/g, data.cod||'0').replace(/{waybill}/g, data.waybill||'-').replace(/{courier}/g, data.courier||'-').replace(/{shop}/g, SHOP); }
 
 function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2400); }
@@ -338,12 +383,22 @@ function setLoading(show, text){ state.loading=!!show; el('loading').classList.t
 function toggleTheme(){ const dark = document.documentElement.getAttribute('data-theme')==='dark'; if (dark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem(LS.dark,'0'); } else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem(LS.dark,'1'); } updateThemeBtn(); }
 function updateThemeBtn(){ if(el('themeBtn')) el('themeBtn').textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; }
 
+function resetLoginBtn(){ const b = el('loginBtn'); b.classList.remove('login-btn-error'); b.textContent = '🔐 Login'; el('loginError').style.display = 'none'; }
+
 async function doLogin(){
   const email = el('loginEmail').value.trim();
   const password = el('loginPass').value.trim();
   const errorBox = el('loginError');
+  const btn = el('loginBtn');
   errorBox.style.display = 'none';
-  if (!email || !password){ errorBox.textContent = '⚠️ Enter email & password'; errorBox.style.display = 'block'; return; }
+  btn.classList.remove('login-btn-error');
+  if (!email || !password){
+    errorBox.textContent = '⚠️ Enter email & password';
+    errorBox.style.display = 'block';
+    btn.classList.add('login-btn-error');
+    btn.textContent = '❌ Login Failed';
+    return;
+  }
   setLoading(true, 'Logging in...');
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -351,17 +406,14 @@ async function doLogin(){
     state.user = { email, id: data.user.id };
     await initApp();
   } catch(e){
-    errorBox.textContent = '❌ ' + e.message;
+    errorBox.textContent = '❌ ' + (e.message === 'Invalid login credentials' ? 'Wrong email or password' : e.message);
     errorBox.style.display = 'block';
+    btn.classList.add('login-btn-error');
+    btn.textContent = '❌ Wrong Credentials — Try Again';
   } finally { setLoading(false); }
 }
 
-async function logout(){
-  if (!confirm('Logout?')) return;
-  await sb.auth.signOut();
-  state.user = null;
-  location.reload();
-}
+async function logout(){ if (!confirm('Logout?')) return; await sb.auth.signOut(); state.user = null; location.reload(); }
 
 async function initApp(){
   el('screen-login').classList.remove('active');
@@ -380,15 +432,13 @@ async function initApp(){
 }
 
 async function loadSettings(){
-  const { data, error } = await sb.from('settings').select('*');
-  if (error) return;
+  const { data } = await sb.from('settings').select('*');
   (data||[]).forEach(s => {
     if (s.key === 'order_number') state.settings.order_number = s.value || { next:1000, prefix:'' };
     if (s.key === 'courier') state.settings.courier = s.value || { default_name:'', default_charge:0 };
     if (s.key === 'messages') state.settings.messages = s.value || { confirm:'', dispatch:'', delivered:'' };
   });
 }
-
 async function saveSettings(key, value){
   const { error } = await sb.from('settings').upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict:'key' });
   if (error) throw error;
@@ -396,25 +446,20 @@ async function saveSettings(key, value){
 }
 
 async function loadData(){
-  const [orders, items] = await Promise.all([
+  const [orders, items, couriers] = await Promise.all([
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(500),
-    sb.from('items').select('*').order('created_at',{ascending:false})
+    sb.from('items').select('*').order('created_at',{ascending:false}),
+    sb.from('couriers').select('*').order('name')
   ]);
-  if (orders.error) throw orders.error;
-  if (items.error) throw items.error;
   state.orders = orders.data || [];
   state.items = items.data || [];
+  state.couriers = couriers.data || [];
 }
 
 async function refreshData(){
   setLoading(true, 'Refreshing...');
-  try {
-    await loadSettings();
-    await loadData();
-    renderAll();
-    renderSettingsForm();
-    toast('✅ Refreshed');
-  } catch(e){ toast(e.message, 'error'); }
+  try { await loadSettings(); await loadData(); renderAll(); renderSettingsForm(); toast('✅ Refreshed'); }
+  catch(e){ toast(e.message, 'error'); }
   finally { setLoading(false); }
 }
 
@@ -426,7 +471,7 @@ async function adjustStock(itemId, delta){
   item.stock = num(item.stock) + delta;
 }
 
-function renderAll(){ renderDashboard(); renderOrders(); renderProducts(); }
+function renderAll(){ renderDashboard(); renderOrders(); renderProducts(); renderExportPreview(); }
 
 function renderDashboard(){
   const o = state.orders;
@@ -450,7 +495,7 @@ function renderDashboard(){
 }
 
 function onSearch(){ state.search = el('searchInput').value; renderOrders(); }
-function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderOrders(); }
+function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); renderOrders(); }
 
 function renderOrders(){
   let list = state.orders.slice();
@@ -460,12 +505,14 @@ function renderOrders(){
     list = list.filter(o=> [o.receiver_name,o.receiver_phone,o.order_number,o.waybill_id,o.description].some(v=>String(v||'').toLowerCase().includes(q)));
   }
   const box = el('ordersList');
-  if (!list.length){ box.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; return; }
+  if (!list.length){ box.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; updateBulkBar(); return; }
   box.innerHTML = list.slice(0,100).map(o => {
     const isCustomer = o.status==='customer_order';
-    const avatarClass = isCustomer ? 'customer' : '';
-    return '<div class="order-card" onclick="openDetail(\''+o.id+'\')">'
-      +'<div class="order-avatar '+avatarClass+'">'+(o.receiver_name ? o.receiver_name[0].toUpperCase() : '?')+'</div>'
+    const isPending = o.status==='pending';
+    const checked = state.selectedPending.has(o.id);
+    return '<div class="order-card'+(checked?' selected':'')+'" onclick="openDetail(\''+o.id+'\')">'
+      +(isPending ? '<input type="checkbox" class="order-check" '+(checked?'checked':'')+' onclick="toggleSelect(event,\''+o.id+'\')">' : '')
+      +'<div class="order-avatar '+(isCustomer?'customer':'')+'">'+(o.receiver_name ? o.receiver_name[0].toUpperCase() : '?')+'</div>'
       +'<div class="order-info">'
       +'<div class="order-name">'+esc(o.receiver_name)+(isCustomer?' 🆕':'')+'</div>'
       +'<div class="order-desc">'+(o.quantity||1)+'x '+esc(o.description)+'</div>'
@@ -474,6 +521,31 @@ function renderOrders(){
       +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span><div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
       +'</div>';
   }).join('');
+  updateBulkBar();
+}
+
+function toggleSelect(ev, id){ ev.stopPropagation(); if (state.selectedPending.has(id)) state.selectedPending.delete(id); else state.selectedPending.add(id); renderOrders(); }
+function selectAllPending(){ state.orders.filter(o=>o.status==='pending').forEach(o=>state.selectedPending.add(o.id)); renderOrders(); }
+function clearSelection(){ state.selectedPending.clear(); renderOrders(); }
+function updateBulkBar(){
+  const bar = el('bulkReadyBar');
+  const pendingCount = state.orders.filter(o=>o.status==='pending').length;
+  if (pendingCount === 0){ bar.hidden = true; return; }
+  bar.hidden = false;
+  el('bulkReadyInfo').textContent = state.selectedPending.size + ' selected';
+}
+async function bulkMarkReady(){
+  const ids = Array.from(state.selectedPending);
+  if (!ids.length){ toast('Select pending orders first','error'); return; }
+  if (!confirm('Mark ' + ids.length + ' orders as READY?')) return;
+  setLoading(true, 'Updating...');
+  try {
+    const { error } = await sb.from('orders').update({ status:'ready', ready_at:new Date().toISOString(), updated_at:new Date().toISOString() }).in('id', ids).eq('status','pending');
+    if (error) throw error;
+    state.selectedPending.clear();
+    await loadData(); renderAll(); toast('✅ Marked Ready');
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
 }
 
 function openDetail(id){
@@ -525,9 +597,8 @@ function openDetail(id){
 }
 
 async function approveCustomerOrder(id){
-  const o = state.orders.find(x => x.id === id);
-  if (!o) return;
-  if (!confirm('Approve this customer order as Pending?\n\nStock will be deducted.')) return;
+  const o = state.orders.find(x => x.id === id); if (!o) return;
+  if (!confirm('Approve this customer order as Pending?')) return;
   setLoading(true, 'Approving...');
   try {
     if (o.item_id && o.quantity > 0) await adjustStock(o.item_id, -num(o.quantity));
@@ -538,26 +609,22 @@ async function approveCustomerOrder(id){
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
     await loadData(); renderAll(); openDetail(id);
-    toast('✅ Order approved');
-  } catch(e){ toast(e.message, 'error'); }
-  finally { setLoading(false); }
+    toast('✅ Approved');
+  } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
 async function rejectCustomerOrder(id){
-  if (!confirm('Reject and delete this customer order?')) return;
+  if (!confirm('Reject and delete?')) return;
   setLoading(true, 'Deleting...');
   try {
     const { error } = await sb.from('orders').delete().eq('id', id);
     if (error) throw error;
-    await loadData(); renderAll(); showScreen('dashboard');
-    toast('🗑 Order rejected');
-  } catch(e){ toast(e.message, 'error'); }
-  finally { setLoading(false); }
+    await loadData(); renderAll(); showScreen('dashboard'); toast('🗑 Rejected');
+  } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
 async function updateStatus(id, status){
-  const o = state.orders.find(x => x.id === id);
-  if (!o) return;
+  const o = state.orders.find(x => x.id === id); if (!o) return;
   setLoading(true, 'Updating...');
   try {
     if ((status === 'returned' || status === 'cancelled') && o.stock_deducted && o.item_id){
@@ -567,40 +634,35 @@ async function updateStatus(id, status){
     if (status === 'returned' || status === 'cancelled') data.stock_deducted = false;
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
-    await loadData(); renderAll(); openDetail(id);
-    toast('✅ Status: ' + status);
-  } catch(e){ toast(e.message, 'error'); }
-  finally { setLoading(false); }
+    await loadData(); renderAll(); openDetail(id); toast('✅ Status: ' + status);
+  } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
 // ===== PRODUCTS =====
 async function handleImageUpload(input, previewId){
-  const file = input.files[0];
-  if (!file) return;
-  if (file.size > 3 * 1024 * 1024){ toast('Image too large (max 3MB)', 'error'); input.value=''; return; }
+  const file = input.files[0]; if (!file) return;
+  if (file.size > 3 * 1024 * 1024){ toast('Max 3MB', 'error'); input.value=''; return; }
   const preview = el(previewId);
-  preview.innerHTML = '<div style="color:var(--primary)">Uploading...</div>';
+  preview.innerHTML = '<div style="color:var(--primary);font-size:10px">...</div>';
   try {
-    const filename = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9.-]/g, '');
+    const filename = Date.now() + '-' + Math.random().toString(36).slice(2,6) + '-' + file.name.replace(/[^a-zA-Z0-9.-]/g, '');
     const { data, error } = await sb.storage.from('product-images').upload(filename, file);
     if (error) throw error;
     const { data: urlData } = sb.storage.from('product-images').getPublicUrl(data.path);
-    preview.innerHTML = '<img src="' + urlData.publicUrl + '" class="img-preview">';
+    preview.innerHTML = '<img src="'+urlData.publicUrl+'" class="img-preview">';
     preview.dataset.url = urlData.publicUrl;
-    toast('✅ Image uploaded');
-  } catch(e){
-    preview.innerHTML = '<div style="color:var(--danger)">❌ Upload failed</div>';
-    toast('Upload error: ' + e.message, 'error');
-  }
+    toast('✅ Uploaded');
+  } catch(e){ preview.innerHTML = '❌'; toast(e.message, 'error'); }
 }
 
 async function saveProduct(){
   const name = el('p_name').value.trim();
-  if (!name){ toast('Product name required', 'error'); return; }
+  if (!name){ toast('Name required', 'error'); return; }
   const price = num(el('p_price').value);
   if (!price){ toast('Price required', 'error'); return; }
-  const preview = el('p_image_preview');
-  const image_url = preview.dataset.url || (state.editingProductId ? state.items.find(x=>String(x.id)===String(state.editingProductId))?.image_url : null);
+  const img1 = el('p_image_preview').dataset.url || null;
+  const img2 = el('p_image_2_preview').dataset.url || null;
+  const img3 = el('p_image_3_preview').dataset.url || null;
 
   const payload = {
     name,
@@ -610,25 +672,26 @@ async function saveProduct(){
     offer_price: num(el('p_offer').value) || null,
     cost: num(el('p_cost').value) || 0,
     stock: num(el('p_stock').value) || 0,
-    image_url,
+    image_url: img1,
+    image_url_2: img2,
+    image_url_3: img3,
     active: true
   };
 
-  setLoading(true, state.editingProductId ? 'Updating product...' : 'Adding product...');
+  setLoading(true, state.editingProductId ? 'Updating...' : 'Adding...');
   try {
     if (state.editingProductId){
       const { error } = await sb.from('items').update(payload).eq('id', state.editingProductId);
       if (error) throw error;
-      toast('✅ Product updated');
+      toast('✅ Updated');
     } else {
       const { error } = await sb.from('items').insert(payload);
       if (error) throw error;
-      toast('✅ Product added');
+      toast('✅ Added');
     }
     cancelProductEdit();
     await loadData(); renderProducts();
-  } catch(e){ toast(e.message, 'error'); }
-  finally { setLoading(false); }
+  } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
 function editProduct(id){
@@ -644,9 +707,13 @@ function editProduct(id){
   el('p_offer').value = num(p.offer_price) || '';
   el('p_cost').value = num(p.cost);
   el('p_stock').value = num(p.stock);
-  const preview = el('p_image_preview');
-  if (p.image_url){ preview.innerHTML = '<img src="'+esc(p.image_url)+'" class="img-preview">'; preview.dataset.url = p.image_url; }
-  else { preview.innerHTML = '📷 Click to upload'; preview.dataset.url = ''; }
+  ['p_image_preview','p_image_2_preview','p_image_3_preview'].forEach((pid, i) => {
+    const key = i===0 ? 'image_url' : (i===1 ? 'image_url_2' : 'image_url_3');
+    const url = p[key];
+    const preview = el(pid);
+    if (url){ preview.innerHTML = '<img src="'+esc(url)+'" class="img-preview">'; preview.dataset.url = url; }
+    else { preview.innerHTML = '📷 Photo '+(i+1); preview.dataset.url = ''; }
+  });
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -656,34 +723,31 @@ function cancelProductEdit(){
   el('productSaveBtn').textContent = '💾 Save Product';
   el('productCancelBtn').hidden = true;
   ['p_name','p_category','p_description','p_price','p_offer','p_cost','p_stock'].forEach(id => el(id).value = '');
-  const preview = el('p_image_preview');
-  preview.innerHTML = '📷 Click to upload'; preview.dataset.url = '';
-  el('p_image').value = '';
+  ['p_image_preview','p_image_2_preview','p_image_3_preview'].forEach((pid, i) => {
+    const p = el(pid); p.innerHTML = '📷 Photo '+(i+1); p.dataset.url = '';
+  });
+  ['p_image','p_image_2','p_image_3'].forEach(id => el(id).value = '');
 }
 
 async function deleteProduct(id){
-  if (!confirm('Delete this product?')) return;
+  if (!confirm('Delete product?')) return;
   setLoading(true, 'Deleting...');
-  try {
-    const { error } = await sb.from('items').delete().eq('id', id);
-    if (error) throw error;
-    await loadData(); renderProducts();
-    toast('🗑 Deleted');
-  } catch(e){ toast(e.message, 'error'); }
-  finally { setLoading(false); }
+  try { const { error } = await sb.from('items').delete().eq('id', id); if (error) throw error; await loadData(); renderProducts(); toast('🗑 Deleted'); }
+  catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
 function renderProducts(){
   const box = el('productsList');
-  if (!state.items.length){ box.innerHTML = '<div style="text-align:center;padding:20px;color:var(--faint);font-size:13px">No products yet.</div>'; return; }
+  if (!state.items.length){ box.innerHTML = '<div style="text-align:center;padding:20px;color:var(--faint);font-size:13px">No products</div>'; return; }
   box.innerHTML = state.items.map(p => {
     const hasOffer = p.offer_price && p.offer_price > 0 && p.offer_price < p.price;
-    const imgHtml = p.image_url ? '<img src="'+esc(p.image_url)+'" style="width:50px;height:50px;object-fit:cover;border-radius:8px">' : '<div style="width:50px;height:50px;background:var(--paper);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px">👜</div>';
+    const imgHtml = p.image_url ? '<img src="'+esc(p.image_url)+'" style="width:50px;height:50px;object-fit:cover;border-radius:8px">' : '<div style="width:50px;height:50px;background:var(--paper);border-radius:8px;display:flex;align-items:center;justify-content:center">👜</div>';
+    const imgCount = [p.image_url, p.image_url_2, p.image_url_3].filter(Boolean).length;
     return '<div class="list-mini-item" style="align-items:flex-start">' + imgHtml
       + '<div style="flex:1;min-width:0;margin-left:10px"><b>'+esc(p.name)+'</b>'
-      + (p.active === false ? ' <span class="badge badge-cancelled">HIDDEN</span>' : '')
+      + (imgCount > 1 ? ' <span class="badge badge-customer_order">📷'+imgCount+'</span>' : '')
       + (hasOffer ? ' <span class="badge badge-returned">SALE</span>' : '')
-      + '<div class="mini-sub">'+(p.category ? esc(p.category)+' • ' : '')+fmtRs(hasOffer ? p.offer_price : p.price)+(hasOffer?' <s style="color:var(--faint)">'+fmtRs(p.price)+'</s>':'')+' • Stock: '+p.stock+'</div>'
+      + '<div class="mini-sub">'+(p.category ? esc(p.category)+' • ' : '')+fmtRs(hasOffer ? p.offer_price : p.price)+(hasOffer?' <s>'+fmtRs(p.price)+'</s>':'')+' • Stock: '+p.stock+'</div>'
       + '</div>'
       + '<div class="row-inline">'
       + '<button class="mini-btn" onclick="editProduct(\''+p.id+'\')">✏️</button>'
@@ -692,50 +756,102 @@ function renderProducts(){
   }).join('');
 }
 
-// ===== SETTINGS =====
-function previewNextOrderNumber(){ const cfg = state.settings.order_number || {next:1000,prefix:''}; return (cfg.prefix||'') + String(cfg.next); }
+// ===== EXPORT =====
+function filterForExport(){
+  let list = state.orders.slice();
+  const status = el('expStatus').value;
+  if (status!=='all') list = list.filter(o=>o.status===status);
+  const dFrom = el('expDateFrom').value, dTo = el('expDateTo').value;
+  if (dFrom){ const f = new Date(dFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
+  if (dTo){ const t = new Date(dTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
+  return list;
+}
 
+function renderExportPreview(){
+  const pc = el('previewCount'); if (!pc) return;
+  const list = filterForExport();
+  pc.textContent = list.length;
+  const readyInFilter = list.filter(o => o.status === 'ready');
+  const bulkCard = el('bulkCompleteCard');
+  if (bulkCard){
+    if (readyInFilter.length > 0){
+      bulkCard.hidden = false;
+      el('bulkReadyInfo2').innerHTML = '✅ Ready orders: <b>' + readyInFilter.length + '</b>';
+      el('bulkCompleteBtn').textContent = '📦 Complete ' + readyInFilter.length + ' Ready';
+    } else bulkCard.hidden = true;
+  }
+  const box = el('exportPreview'); if (!box) return;
+  if (!list.length){ box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--faint);font-size:13px">No matching orders</div>'; return; }
+  box.innerHTML = list.slice(0,50).map(o=>
+    '<div class="preview-order-item"><div style="flex:1;min-width:0">'
+    +'<div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.receiver_name)+' ('+(o.quantity||1)+'x '+esc(o.description)+')</div>'
+    +'<div class="mini-sub">'+esc(o.waybill_id||'No WB')+' • '+fmtDate(o.created_at)+' • '+esc(o.status)+'</div>'
+    +'</div><div style="font-weight:700;color:var(--primary);font-size:12px">'+fmtRs(o.cod)+'</div></div>'
+  ).join('') + (list.length>50 ? '<div style="text-align:center;font-size:11px;color:var(--muted);padding-top:8px">+ '+(list.length-50)+' more</div>' : '');
+}
+
+function downloadCourierExcel(list, filename){
+  if (!list.length){ toast('No orders', 'error'); return; }
+  const headers = ['Waybill Id','Order Number','Receiver Name','Delivery Address','District Name','City','Receiver Phone','COD','Description','Actual Value'];
+  const rows = list.map(o=>[
+    o.waybill_id||'', o.order_number||'', o.receiver_name||'', o.delivery_address||'',
+    o.district||'', o.city||'', formatPhoneForCourier(o.receiver_phone), num(o.cod),
+    o.description||'', num(o.actual_value)
+  ]);
+  const aoa = [headers].concat(rows);
+  const ws1 = XLSX.utils.aoa_to_sheet(aoa);
+  const ws2 = XLSX.utils.aoa_to_sheet(DISTRICTS.map(d=>[d]));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, 'Sheet1');
+  XLSX.utils.book_append_sheet(wb, ws2, 'District');
+  XLSX.writeFile(wb, filename);
+  toast('📥 Exported ' + list.length + ' orders');
+}
+function exportFiltered(){
+  const list = filterForExport();
+  const status = el('expStatus').value;
+  downloadCourierExcel(list, 'MS-Glowing-'+status+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
+}
+async function bulkCompleteExported(){
+  const list = filterForExport().filter(o => o.status === 'ready');
+  if (!list.length){ toast('No ready orders', 'error'); return; }
+  if (!confirm('Complete ' + list.length + ' ready orders?')) return;
+  const ids = list.map(o => o.id);
+  setLoading(true, 'Completing...');
+  try {
+    for (const o of list){
+      if (o.item_id && !o.stock_deducted) await adjustStock(o.item_id, -num(o.quantity));
+    }
+    const { error } = await sb.from('orders').update({ status:'completed', completed_at:new Date().toISOString(), stock_deducted:true, updated_at:new Date().toISOString() }).in('id', ids);
+    if (error) throw error;
+    await loadData(); renderAll(); toast('✅ Completed ' + ids.length);
+  } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
+}
+
+// ===== SETTINGS =====
 function renderSettingsForm(){
   const ord = state.settings.order_number || {};
   el('set_ord_prefix').value = ord.prefix || '';
   el('set_ord_next').value = ord.next || 1000;
-  el('set_ord_preview').textContent = 'Next order: ' + previewNextOrderNumber();
+  el('set_ord_preview').textContent = 'Next: ' + (ord.prefix||'') + (ord.next||1000);
   const cur = state.settings.courier || {};
-  el('set_courier_name').value = cur.default_name || '';
+  const sc = el('set_courier_name');
+  sc.innerHTML = '<option value="">-- None --</option>' + state.couriers.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  sc.value = cur.default_name || '';
   el('set_courier_charge').value = cur.default_charge || 0;
   const msgs = state.settings.messages || {};
   el('set_msg_confirm').value = msgs.confirm || '';
   el('set_msg_dispatch').value = msgs.dispatch || '';
   el('set_msg_delivered').value = msgs.delivered || '';
-  // courier dropdown
-  const sc = el('set_courier_name');
-  const curVal = sc.value;
-  sc.innerHTML = '<option value="">-- None --</option>';
 }
+el('set_ord_prefix').addEventListener('input', () => { el('set_ord_preview').textContent = 'Next: ' + el('set_ord_prefix').value + (parseInt(el('set_ord_next').value,10)||1000); });
+el('set_ord_next').addEventListener('input', () => { el('set_ord_preview').textContent = 'Next: ' + el('set_ord_prefix').value + (parseInt(el('set_ord_next').value,10)||1000); });
+async function saveOrderNumberSettings(){ try { await saveSettings('order_number', { prefix: el('set_ord_prefix').value.trim(), next: parseInt(el('set_ord_next').value,10)||1000 }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); } }
+async function saveCourierSettings(){ try { await saveSettings('courier', { default_name: el('set_courier_name').value, default_charge: parseFloat(el('set_courier_charge').value)||0 }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); } }
+async function saveMessagesSettings(){ try { await saveSettings('messages', { confirm: el('set_msg_confirm').value.trim(), dispatch: el('set_msg_dispatch').value.trim(), delivered: el('set_msg_delivered').value.trim() }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); } }
 
-el('set_ord_prefix').addEventListener('input', () => { el('set_ord_preview').textContent = 'Next order: ' + el('set_ord_prefix').value + (parseInt(el('set_ord_next').value,10)||1000); });
-el('set_ord_next').addEventListener('input', () => { el('set_ord_preview').textContent = 'Next order: ' + el('set_ord_prefix').value + (parseInt(el('set_ord_next').value,10)||1000); });
-
-async function saveOrderNumberSettings(){
-  const prefix = el('set_ord_prefix').value.trim();
-  const next = parseInt(el('set_ord_next').value,10) || 1000;
-  try { await saveSettings('order_number', { prefix, next }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); }
-}
-async function saveCourierSettings(){
-  const default_name = el('set_courier_name').value;
-  const default_charge = parseFloat(el('set_courier_charge').value) || 0;
-  try { await saveSettings('courier', { default_name, default_charge }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); }
-}
-async function saveMessagesSettings(){
-  const confirm = el('set_msg_confirm').value.trim();
-  const dispatch = el('set_msg_dispatch').value.trim();
-  const delivered = el('set_msg_delivered').value.trim();
-  try { await saveSettings('messages', { confirm, dispatch, delivered }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); }
-}
-
-// ===== BACKUP =====
 async function downloadBackup(){
-  setLoading(true, 'Preparing backup...');
+  setLoading(true, 'Preparing...');
   try {
     const [orders, items, settings] = await Promise.all([
       sb.from('orders').select('*').order('created_at',{ascending:false}),
@@ -744,47 +860,38 @@ async function downloadBackup(){
     ]);
     const backup = { generated_at: new Date().toISOString(), app:'MS Glowing', tables:{ orders:orders.data||[], items:items.data||[], settings:settings.data||[] }};
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
     a.href = url; a.download = 'ms-glowing-backup-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
-    URL.revokeObjectURL(url);
-    toast('✅ Backup downloaded');
-  } catch(e){ toast('❌ ' + e.message, 'error'); }
-  finally { setLoading(false); }
+    URL.revokeObjectURL(url); toast('✅ Downloaded');
+  } catch(e){ toast('❌ ' + e.message, 'error'); } finally { setLoading(false); }
 }
-
 async function restoreBackup(event){
   const file = event.target.files[0]; if (!file) return; event.target.value = '';
-  if (!confirm('⚠️ WARNING! This will DELETE current data and replace with backup.')) return;
+  if (!confirm('⚠️ Replace current data with backup?')) return;
   setLoading(true, 'Restoring...');
   try {
     const text = await file.text(); const backup = JSON.parse(text);
-    if (!backup.tables) throw new Error('Invalid backup');
+    if (!backup.tables) throw new Error('Invalid');
     await sb.from('orders').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     await sb.from('items').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     if (backup.tables.items?.length) await sb.from('items').insert(backup.tables.items);
     if (backup.tables.orders?.length) await sb.from('orders').insert(backup.tables.orders);
-    toast('✅ Restored! Reloading...');
-    setTimeout(() => location.reload(), 1500);
-  } catch(e){ toast('❌ ' + e.message, 'error'); }
-  finally { setLoading(false); }
+    toast('✅ Restored!'); setTimeout(() => location.reload(), 1200);
+  } catch(e){ toast('❌ ' + e.message, 'error'); } finally { setLoading(false); }
 }
 
 function showScreen(name){
   state.currentScreen = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const s = el('screen-' + name); if (s) s.classList.add('active');
-  el('headerTitle').textContent = ({dashboard:'Dashboard', orders:'Orders', detail:'Order', products:'Products', settings:'Settings'})[name] || 'Admin';
+  el('headerTitle').textContent = ({dashboard:'Dashboard', orders:'Orders', detail:'Order', export:'Export', products:'Products', settings:'Settings'})[name] || 'Admin';
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === name || (name === 'detail' && b.dataset.screen === 'orders')));
   window.scrollTo({top:0, behavior:'smooth'});
   if (name === 'products') renderProducts();
+  if (name === 'export') renderExportPreview();
 }
 
 (async function boot(){
-  if (SUPABASE_URL.indexOf('PASTE_YOUR') !== -1){
-    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p>Paste your Supabase URL and anon key.</p></div>';
-    return;
-  }
   if (localStorage.getItem(LS.dark) === '1') document.documentElement.setAttribute('data-theme','dark');
   updateThemeBtn();
   const { data: { session } } = await sb.auth.getSession();
