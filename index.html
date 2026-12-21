@@ -318,7 +318,6 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
 const SUPABASE_URL = 'https://ytihobstbiztqrxhpmhe.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_pGOd1W4iSCR8Vk7fPT3BFw_oMoz8jwO';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-// =====================================
 
 const OWNER_WHATSAPP = '94741107917';
 const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
@@ -569,11 +568,10 @@ async function submitOrder(){
   const cartSnapshot = cart.slice();
 
   try {
-    // Disable button
     const btn = document.querySelector('#cartBody .modal-btn.primary');
     if (btn){ btn.disabled = true; btn.textContent = 'Placing order...'; }
 
-    // Generate base order number from admin settings, or fallback
+    // Generate base order number from admin settings
     let baseNum;
     try {
       const { data: cfg } = await sb.from('settings').select('*').eq('key','order_number').maybeSingle();
@@ -588,10 +586,10 @@ async function submitOrder(){
       baseNum = 'C' + Date.now().toString().slice(-8);
     }
 
-    const orderGroup = baseNum;   // shared across all rows
+    const orderGroup = baseNum;
     const now = new Date().toISOString();
 
-    // Build N rows, one per cart item
+    // Build N rows with ACTUAL VALUE auto-calculated
     const rows = cartSnapshot.map((c, idx) => {
       const suffix = itemCount > 1 ? '-' + (idx + 1) : '';
       const lineTotal = num(c.price) * num(c.qty);
@@ -606,8 +604,8 @@ async function submitOrder(){
         description: c.name,
         quantity: Math.max(1, num(c.qty)),
         item_id: c.id,
-        actual_value: lineTotal,
-        cod: lineTotal,
+        actual_value: lineTotal,   // ✅ AUTO
+        cod: lineTotal,            // ✅ AUTO
         status: 'customer_order',
         source: 'customer',
         notes: note || null,
@@ -619,7 +617,6 @@ async function submitOrder(){
     const { error } = await sb.from('orders').insert(rows);
     if (error) throw error;
 
-    // Upsert customer
     await sb.from('customers').upsert({
       phone: phone,
       name: name,
@@ -629,16 +626,12 @@ async function submitOrder(){
       updated_at: now
     }, { onConflict: 'phone' });
 
-    // Save for success screen
     lastOrderRef = baseNum;
     lastOrderItems = cartSnapshot;
 
-    // Clear cart
     cart = [];
     saveCart();
     closeCart();
-
-    // Show success
     showSuccessScreen();
   } catch(e){
     console.error(e);
@@ -660,7 +653,6 @@ function showSuccessScreen(){
 function closeSuccessModal(){
   el('successModal').classList.remove('show');
   document.body.style.overflow = '';
-  // If admin configured a payment gateway or wants to redirect, add here
 }
 
 // ========== BOOT ==========
