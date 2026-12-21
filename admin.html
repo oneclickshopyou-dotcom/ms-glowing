@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<title>MS Glowing — Admin Panel</title>
+<link rel="icon" href="icon.svg">
+<style>
+:root{--primary:#2563eb;--primary-dark:#1d4ed8;--primary-light:#eff6ff;--success:#16a34a;--success-light:#dcfce7;--warning:#d97706;--warning-light:#fef3c7;--danger:#dc2626;--danger-light:#fee2e2;--purple:#7c3aed;--purple-light:#ede9fe;--bg:#f3f4f6;--card:#fff;--text:#1f2937;--muted:#6b7280;--faint:#9ca3af;--border:#e5e7eb;--input:#fff;--soft:#f9fafb;--shadow:0 1px 3px rgba(0,0,0,.1);--shadow-md:0 4px 6px rgba(0,0,0,.07);--shadow-lg:0 10px 15px rgba(0,0,0,.1);--r:14px;--rs:10px;}
+[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--faint:#64748b;--border:#334155;--input:#0f172a;--soft:#0f172a;--primary-light:#1e3a8a;--success-light:#14532d;--warning-light:#78350f;--danger-light:#7f1d1d;--purple-light:#3b0764;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;padding-bottom:128px;max-width:520px;margin:0 auto;min-height:100vh;-webkit-font-smoothing:antialiased}
+.header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:16px 18px 18px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md);border-bottom-left-radius:20px;border-bottom-right-radius:20px;margin-bottom:16px}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.header h1{font-size:19px;font-weight:700}
+.header-subtitle{font-size:11px;opacity:.85;margin-top:2px}
+.header-btns{display:flex;gap:6px}
+.icon-btn{background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.icon-btn:active{transform:scale(.9)}
+.screen{display:none;padding:0 16px}
+.screen.active{display:block}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-title{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.stat-num{font-size:20px;font-weight:700}
+.stat-label{font-size:11px;color:var(--muted);font-weight:500}
+.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-label{font-size:11px;color:var(--muted)}.m-val{font-size:15px;font-weight:700;margin-top:2px}
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.form-label .req{color:var(--danger)}
+.form-hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+.form-input,.form-textarea,.form-select{width:100%;max-width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:15px;background:var(--input);color:var(--text);font-family:inherit}
+.form-input:focus,.form-textarea:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.form-textarea{resize:vertical;min-height:80px}
+.row-inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row-inline > *{min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-outline{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
+.btn-wa{background:#25D366;color:#fff}
+.btn-row{display:flex;gap:8px}.btn-row .btn{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:7px 13px;border-radius:16px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap}
+.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.order-card{background:var(--card);border-radius:var(--r);padding:13px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer;display:flex;gap:11px;align-items:center}
+.order-card.selected{outline:2px solid var(--primary);background:var(--primary-light)}
+.order-check{width:20px;height:20px;flex-shrink:0;cursor:pointer;accent-color:var(--primary)}
+.order-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.order-avatar.customer{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.order-info{flex:1;min-width:0}
+.order-name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-desc{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.order-meta{font-size:11px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-right{text-align:right;flex-shrink:0}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.badge-pending{background:var(--warning-light);color:var(--warning)}
+.badge-ready{background:var(--success-light);color:var(--success)}
+.badge-dispatched{background:var(--primary-light);color:var(--primary-dark)}
+.badge-completed{background:var(--purple-light);color:var(--purple)}
+.badge-returned{background:var(--danger-light);color:var(--danger)}
+.badge-cancelled{background:var(--border);color:var(--muted)}
+.badge-customer_order{background:#fbbf24;color:#78350f}
+.order-cod{font-size:12.5px;font-weight:700;color:var(--primary);margin-top:3px}
+.search-box{position:relative;margin-bottom:10px}
+.search-box input{width:100%;padding:11px 13px 11px 38px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14.5px;background:var(--input);color:var(--text)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--faint)}
+.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.detail-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.detail-name{font-size:17px;font-weight:700}
+.detail-order-num{font-size:12px;color:var(--muted)}
+.detail-row{display:flex;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.detail-row:last-child{border-bottom:none}
+.detail-label{color:var(--muted);min-width:105px;flex-shrink:0}
+.detail-value{color:var(--text);font-weight:500;word-break:break-word;flex:1}
+.action-group{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.empty-state{text-align:center;padding:36px 20px;color:var(--faint)}
+.empty-icon{font-size:44px;margin-bottom:8px}
+.list-mini-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;gap:6px;flex-wrap:wrap}
+.list-mini-item:last-child{border-bottom:none}
+.mini-sub{font-size:11px;color:var(--muted)}
+.mini-input{width:70px;padding:5px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--input);color:var(--text)}
+.mini-btn{padding:5px 9px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text);font-family:inherit}
+.mini-btn.primary{background:var(--primary);color:#fff}
+.mini-btn.danger{background:var(--danger);color:#fff}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:90;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.nav{background:var(--card);display:flex;border-top:1px solid var(--border)}
+.nav button{flex:1;padding:8px 2px;background:none;border:none;font-size:10px;font-weight:600;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;position:relative}
+.nav button .nav-icon{font-size:19px}
+.nav button.active{color:var(--primary)}
+.nav-badge{position:absolute;top:2px;right:12px;background:var(--danger);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700}
+.credit-bar{background:#111827;color:#9ca3af;text-align:center;font-size:11px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.fab{position:fixed;bottom:118px;right:18px;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:26px;box-shadow:var(--shadow-lg);cursor:pointer;z-index:85}
+.toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;transition:all .3s;z-index:1300;pointer-events:none;max-width:85%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--danger)}
+.toast.success{background:var(--success)}
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:999;font-size:13px;color:var(--muted)}
+[data-theme="dark"] .loading-overlay{background:rgba(15,23,42,.75)}
+.loading-overlay.show{display:flex}
+.spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#screen-login{display:none;flex-direction:column;justify-content:center;min-height:88vh;padding-top:30px}
+#screen-login.active{display:flex}
+.login-card{max-width:400px;margin:0 auto;width:100%}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-card{background:var(--card);color:var(--text);border-radius:var(--r);padding:18px;width:100%;max-width:440px;box-shadow:var(--shadow-lg);max-height:88vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:12px}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-actions .btn{flex:1}
+.img-upload-box{border:2px dashed var(--border); border-radius:10px; padding:20px; text-align:center; cursor:pointer; transition:all .2s}
+.img-upload-box:hover{border-color:var(--primary); background:var(--primary-light)}
+.img-preview{width:100%; max-height:200px; object-fit:contain; border-radius:8px; margin-top:10px}
+@media (min-width: 768px){
+  body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
+  .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
+  .screen{padding:0 24px;max-width:1280px;margin:0 auto}
+  .stats-grid{grid-template-columns:repeat(4,1fr);gap:14px}
+  .money-grid{grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{padding:20px;border-radius:16px;margin-bottom:16px}
+  #ordersList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  #ordersList .order-card{margin-bottom:0}
+  .fab{display:none}
+  .bottom-bar{position:fixed;left:0;top:0;bottom:0;right:auto;width:240px;max-width:240px;margin:0;box-shadow:4px 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:95}
+  .nav{flex:1;flex-direction:column;padding-top:20px;border-top:none;border-bottom:1px solid var(--border);overflow-y:auto}
+  .nav button{flex:0 0 auto;flex-direction:row;padding:14px 22px;font-size:14px;gap:12px;justify-content:flex-start;text-align:left;border-left:3px solid transparent;border-radius:0}
+  .nav button.active{background:var(--primary-light);border-left-color:var(--primary)}
+  .nav button .nav-icon{font-size:22px}
+  .nav-badge{position:static;margin-left:auto}
+  .credit-bar{padding:14px 18px;font-size:11px}
+  .toast{bottom:40px}
+}
+</style>
+</head>
+<body>
+
+<div class="header" id="mainHeader" hidden>
+  <div class="header-top">
+    <div>
+      <h1 id="headerTitle">Admin Panel</h1>
+      <div class="header-subtitle" id="headerSubtitle"></div>
+    </div>
+    <div class="header-btns">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="icon-btn" onclick="refreshData()">↻</button>
+      <a class="icon-btn" href="index.html" title="View Site">🏠</a>
+      <button class="icon-btn" onclick="logout()">🚪</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-login" class="screen active">
+  <div class="card login-card">
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:36px">👜</div>
+      <h2 style="font-size:19px;margin-top:6px">MS Glowing Admin</h2>
+      <p style="font-size:12px;color:var(--muted)">Login to manage your store</p>
+    </div>
+    <div class="form-group"><label class="form-label">Email</label><input id="loginEmail" class="form-input" type="email" placeholder="admin@msglowing.lk" autocomplete="username"></div>
+    <div class="form-group"><label class="form-label">Password</label><input id="loginPass" class="form-input" type="password" placeholder="Password" autocomplete="current-password"></div>
+    <div id="loginError" style="display:none;background:var(--danger-light);color:var(--danger);padding:12px;border-radius:8px;font-size:13px;margin-bottom:12px;font-weight:600;text-align:center"></div>
+    <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
+    <p style="font-size:11px;color:var(--faint);margin-top:16px;text-align:center"><a href="index.html" style="color:var(--primary)">← Back to website</a></p>
+  </div>
+</div>
+
+<div id="screen-dashboard" class="screen">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending</div></div>
+    <div class="stat-card"><div class="stat-num" id="statReady">0</div><div class="stat-label">Ready</div></div>
+    <div class="stat-card"><div class="stat-num" id="statDispatched">0</div><div class="stat-label">Dispatched</div></div>
+    <div class="stat-card"><div class="stat-num" id="statCompleted">0</div><div class="stat-label">Completed</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🆕 New Customer Orders</div>
+    <div id="customerOrdersList"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">💰 Money (Completed)</div>
+    <div class="money-grid">
+      <div><div class="m-label">Total COD</div><div class="m-val" id="mCod">Rs 0</div></div>
+      <div><div class="m-label">Total Profit</div><div class="m-val" id="mProfit" style="color:var(--success)">Rs 0</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-orders" class="screen">
+  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search..." oninput="onSearch()"></div>
+  <div class="chips" id="statusChips">
+    <button class="chip active" data-f="all" onclick="setFilter('all',this)">All</button>
+    <button class="chip" data-f="customer_order" onclick="setFilter('customer_order',this)">🆕 New</button>
+    <button class="chip" data-f="pending" onclick="setFilter('pending',this)">Pending</button>
+    <button class="chip" data-f="ready" onclick="setFilter('ready',this)">Ready</button>
+    <button class="chip" data-f="dispatched" onclick="setFilter('dispatched',this)">Dispatched</button>
+    <button class="chip" data-f="completed" onclick="setFilter('completed',this)">Completed</button>
+  </div>
+  <div id="ordersList"></div>
+</div>
+
+<div id="screen-detail" class="screen"><div id="detailContent"></div></div>
+
+<div id="screen-products" class="screen">
+  <div class="card">
+    <div class="card-title" id="productFormTitle">➕ Add New Product</div>
+    <div class="form-group"><label class="form-label">Product Name *</label><input id="p_name" class="form-input"></div>
+    <div class="form-group"><label class="form-label">Category</label><input id="p_category" class="form-input" placeholder="e.g. Handbags, Backpacks"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea id="p_description" class="form-textarea" placeholder="Product details..."></textarea></div>
+    <div class="row-inline" style="margin-bottom:12px">
+      <div style="flex:1"><label class="form-label">Price *</label><input id="p_price" class="form-input" type="number"></div>
+      <div style="flex:1"><label class="form-label">Offer Price</label><input id="p_offer" class="form-input" type="number"></div>
+    </div>
+    <div class="row-inline" style="margin-bottom:12px">
+      <div style="flex:1"><label class="form-label">Cost</label><input id="p_cost" class="form-input" type="number"></div>
+      <div style="flex:1"><label class="form-label">Stock</label><input id="p_stock" class="form-input" type="number"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Product Image</label>
+      <div class="img-upload-box" onclick="document.getElementById('p_image').click()">
+        <div id="p_image_preview">📷 Click to upload</div>
+      </div>
+      <input id="p_image" type="file" accept="image/*" style="display:none" onchange="handleImageUpload(this, 'p_image_preview')">
+    </div>
+    <div class="action-group">
+      <button class="btn btn-primary" id="productSaveBtn" onclick="saveProduct()">💾 Save Product</button>
+      <button class="btn btn-outline" id="productCancelBtn" onclick="cancelProductEdit()" hidden>Cancel Edit</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📦 Products</div>
+    <div id="productsList"></div>
+  </div>
+</div>
+
+<div id="screen-settings" class="screen">
+  <div class="card">
+    <div class="card-title">🔢 Order Number Settings</div>
+    <div class="form-group">
+      <label class="form-label">Prefix (optional)</label>
+      <input id="set_ord_prefix" class="form-input" placeholder="e.g. MS-">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Next Number</label>
+      <input id="set_ord_next" class="form-input" type="number" placeholder="1000">
+      <div class="form-hint" id="set_ord_preview"></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveOrderNumberSettings()">💾 Save</button>
+  </div>
+  <div class="card">
+    <div class="card-title">🚚 Courier Defaults</div>
+    <div class="form-group">
+      <label class="form-label">Default Courier</label>
+      <select id="set_courier_name" class="form-select"><option value="">-- None --</option></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Default Charge (Rs.)</label>
+      <input id="set_courier_charge" class="form-input" type="number" placeholder="350">
+    </div>
+    <button class="btn btn-primary" onclick="saveCourierSettings()">💾 Save</button>
+  </div>
+  <div class="card">
+    <div class="card-title">💬 WhatsApp Message Templates</div>
+    <div class="form-hint" style="margin-bottom:10px">Placeholders: {name}, {order_number}, {description}, {qty}, {cod}, {waybill}, {courier}, {shop}</div>
+    <div class="form-group">
+      <label class="form-label">Confirm Message</label>
+      <textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Dispatch Message</label>
+      <textarea id="set_msg_dispatch" class="form-textarea" rows="3"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Delivered Message</label>
+      <textarea id="set_msg_delivered" class="form-textarea" rows="3"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveMessagesSettings()">💾 Save</button>
+  </div>
+  <div class="card">
+    <div class="card-title">🛡 Backup & Restore</div>
+    <button class="btn btn-success" style="margin-bottom:8px" onclick="downloadBackup()">📥 Download Full Backup (JSON)</button>
+    <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">📤 Restore from Backup</button>
+    <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
+  </div>
+</div>
+
+<div class="bottom-bar" id="bottomBar" hidden>
+  <div class="nav">
+    <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Dashboard</button>
+    <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders<span class="nav-badge" id="navOrdersBadge" hidden>0</span></button>
+    <button data-screen="products" onclick="showScreen('products')"><span class="nav-icon">👜</span>Products</button>
+    <button data-screen="settings" onclick="showScreen('settings')"><span class="nav-icon">⚙️</span>Settings</button>
+  </div>
+  <div class="credit-bar">Develop by Prabhath Sudarsha - 071 3422529</div>
+</div>
+
+<button class="fab" id="fab" hidden onclick="showScreen('products')">+</button>
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingText">Loading...</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ========== SUPABASE CONFIG ==========
+const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_URL_HERE';
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_SUPABASE_ANON_KEY_HERE';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// =====================================
+
+const OWNER_WHATSAPP = '94713422529';
+const LS = { dark:'bs_dark' };
+const SHOP = 'MS Glowing';
+const state = {
+  user:null, orders:[], items:[], settings:{
+    order_number:{ next:1000, prefix:'' },
+    courier:{ default_name:'', default_charge:0 },
+    messages:{ confirm:'', dispatch:'', delivered:'' }
+  },
+  filter:'all', search:'', editingProductId:null, loading:false, currentScreen:'login'
+};
+
+const el = id => document.getElementById(id);
+const num = n => Number(n)||0;
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmtRs = n => 'Rs ' + num(n).toLocaleString('en-US');
+const fmtDateTime = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
+function waNumber(p){ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d='94'+d.slice(1); else if(d.startsWith('94')){} else if(d.length===9) d='94'+d; else if(d.length>9) d='94'+d.slice(-9); return d; }
+function waLink(phone, text){ return 'https://wa.me/'+waNumber(phone)+'?text='+encodeURIComponent(text||''); }
+function fillTemplate(t, data){ return (t||'').replace(/{name}/g, data.name||'').replace(/{order_number}/g, data.order_number||'').replace(/{description}/g, data.description||'').replace(/{qty}/g, data.qty||'1').replace(/{cod}/g, data.cod||'0').replace(/{waybill}/g, data.waybill||'-').replace(/{courier}/g, data.courier||'-').replace(/{shop}/g, SHOP); }
+
+function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2400); }
+function setLoading(show, text){ state.loading=!!show; el('loading').classList.toggle('show', !!show); if(text) el('loadingText').textContent=text; }
+function toggleTheme(){ const dark = document.documentElement.getAttribute('data-theme')==='dark'; if (dark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem(LS.dark,'0'); } else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem(LS.dark,'1'); } updateThemeBtn(); }
+function updateThemeBtn(){ if(el('themeBtn')) el('themeBtn').textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; }
+
+async function doLogin(){
+  const email = el('loginEmail').value.trim();
+  const password = el('loginPass').value.trim();
+  const errorBox = el('loginError');
+  errorBox.style.display = 'none';
+  if (!email || !password){ errorBox.textContent = '⚠️ Enter email & password'; errorBox.style.display = 'block'; return; }
+  setLoading(true, 'Logging in...');
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(error.message);
+    state.user = { email, id: data.user.id };
+    await initApp();
+  } catch(e){
+    errorBox.textContent = '❌ ' + e.message;
+    errorBox.style.display = 'block';
+  } finally { setLoading(false); }
+}
+
+async function logout(){
+  if (!confirm('Logout?')) return;
+  await sb.auth.signOut();
+  state.user = null;
+  location.reload();
+}
+
+async function initApp(){
+  el('screen-login').classList.remove('active');
+  el('mainHeader').hidden = false;
+  el('bottomBar').hidden = false;
+  el('headerSubtitle').textContent = state.user.email;
+  setLoading(true, 'Loading...');
+  try {
+    await loadSettings();
+    await loadData();
+    renderAll();
+    renderSettingsForm();
+    showScreen('dashboard');
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function loadSettings(){
+  const { data, error } = await sb.from('settings').select('*');
+  if (error) return;
+  (data||[]).forEach(s => {
+    if (s.key === 'order_number') state.settings.order_number = s.value || { next:1000, prefix:'' };
+    if (s.key === 'courier') state.settings.courier = s.value || { default_name:'', default_charge:0 };
+    if (s.key === 'messages') state.settings.messages = s.value || { confirm:'', dispatch:'', delivered:'' };
+  });
+}
+
+async function saveSettings(key, value){
+  const { error } = await sb.from('settings').upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict:'key' });
+  if (error) throw error;
+  state.settings[key] = value;
+}
+
+async function loadData(){
+  const [orders, items] = await Promise.all([
+    sb.from('orders').select('*').order('created_at',{ascending:false}).limit(500),
+    sb.from('items').select('*').order('created_at',{ascending:false})
+  ]);
+  if (orders.error) throw orders.error;
+  if (items.error) throw items.error;
+  state.orders = orders.data || [];
+  state.items = items.data || [];
+}
+
+async function refreshData(){
+  setLoading(true, 'Refreshing...');
+  try {
+    await loadSettings();
+    await loadData();
+    renderAll();
+    renderSettingsForm();
+    toast('✅ Refreshed');
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function adjustStock(itemId, delta){
+  if (!itemId || !delta) return;
+  const item = state.items.find(i => String(i.id) === String(itemId));
+  if (!item) return;
+  await sb.from('items').update({ stock: num(item.stock) + delta }).eq('id', itemId);
+  item.stock = num(item.stock) + delta;
+}
+
+function renderAll(){ renderDashboard(); renderOrders(); renderProducts(); }
+
+function renderDashboard(){
+  const o = state.orders;
+  el('statPending').textContent = o.filter(x=>x.status==='pending').length;
+  el('statReady').textContent = o.filter(x=>x.status==='ready').length;
+  el('statDispatched').textContent = o.filter(x=>x.status==='dispatched').length;
+  el('statCompleted').textContent = o.filter(x=>x.status==='completed').length;
+  const completed = o.filter(x=>x.status==='completed');
+  const totalCod = completed.reduce((s,x)=>s+num(x.cod),0);
+  const totalProfit = completed.reduce((s,x)=>s+(num(x.actual_value) - num(x.cost_price)*num(x.quantity)),0);
+  el('mCod').textContent = fmtRs(totalCod);
+  el('mProfit').textContent = fmtRs(totalProfit);
+  const customerOrders = o.filter(x=>x.status==='customer_order');
+  const badge = el('navOrdersBadge');
+  if (customerOrders.length > 0){ badge.hidden = false; badge.textContent = customerOrders.length; } else badge.hidden = true;
+  el('customerOrdersList').innerHTML = customerOrders.length ? customerOrders.slice(0,5).map(x =>
+    '<div class="list-mini-item" style="cursor:pointer" onclick="openDetail(\''+x.id+'\')">'
+    +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">'+esc(x.receiver_name)+'</div><div class="mini-sub">'+esc(x.description)+' x'+x.quantity+' • '+esc(x.receiver_phone)+'</div></div>'
+    +'<span class="badge badge-customer_order">NEW</span></div>'
+  ).join('') : '<div style="text-align:center;padding:10px;color:var(--faint);font-size:13px">No new customer orders</div>';
+}
+
+function onSearch(){ state.search = el('searchInput').value; renderOrders(); }
+function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderOrders(); }
+
+function renderOrders(){
+  let list = state.orders.slice();
+  if (state.filter!=='all') list = list.filter(o=>o.status===state.filter);
+  if (state.search){
+    const q = state.search.toLowerCase();
+    list = list.filter(o=> [o.receiver_name,o.receiver_phone,o.order_number,o.waybill_id,o.description].some(v=>String(v||'').toLowerCase().includes(q)));
+  }
+  const box = el('ordersList');
+  if (!list.length){ box.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; return; }
+  box.innerHTML = list.slice(0,100).map(o => {
+    const isCustomer = o.status==='customer_order';
+    const avatarClass = isCustomer ? 'customer' : '';
+    return '<div class="order-card" onclick="openDetail(\''+o.id+'\')">'
+      +'<div class="order-avatar '+avatarClass+'">'+(o.receiver_name ? o.receiver_name[0].toUpperCase() : '?')+'</div>'
+      +'<div class="order-info">'
+      +'<div class="order-name">'+esc(o.receiver_name)+(isCustomer?' 🆕':'')+'</div>'
+      +'<div class="order-desc">'+(o.quantity||1)+'x '+esc(o.description)+'</div>'
+      +'<div class="order-meta">'+esc(o.order_number)+' • '+esc(o.waybill_id||'No WB')+'</div>'
+      +'</div>'
+      +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span><div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function openDetail(id){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  const isCustomer = o.status==='customer_order';
+  const profit = num(o.actual_value) - (num(o.cost_price) * num(o.quantity));
+  const msgs = state.settings.messages || {};
+  const msgData = { name:o.receiver_name, order_number:o.order_number, description:o.description, qty:o.quantity||1, cod:num(o.cod), waybill:o.waybill_id, courier:o.courier };
+  const confirmMsg = fillTemplate(msgs.confirm || 'Hi {name}, We received your order {order_number}: {description} x{qty}. COD: Rs.{cod}. Thank you! - {shop}', msgData);
+  const dispatchMsg = fillTemplate(msgs.dispatch || 'Hi {name}, Your order {order_number} has been dispatched via {courier}. Waybill: {waybill}. COD: Rs.{cod}. - {shop}', msgData);
+  const deliveredMsg = fillTemplate(msgs.delivered || 'Hi {name}, Your order {order_number} has been delivered. Thank you! - {shop}', msgData);
+
+  const btns = [];
+  if (isCustomer){
+    btns.push('<button class="btn btn-success" onclick="approveCustomerOrder(\''+o.id+'\')">✅ Approve as Pending</button>');
+    btns.push('<button class="btn btn-danger" onclick="rejectCustomerOrder(\''+o.id+'\')">❌ Reject & Delete</button>');
+  } else {
+    if (o.status==='pending') btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>');
+    if (o.status==='ready') btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>');
+    if (o.status==='dispatched') btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed</button>');
+    if (['pending','ready','dispatched','completed'].indexOf(o.status) !== -1)
+      btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>');
+  }
+
+  el('detailContent').innerHTML =
+    (isCustomer ? '<div style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:600">🆕 New Customer Order — Review and Approve</div>' : '')
+    +'<div class="card">'
+    +'<div class="detail-header"><div class="detail-avatar">'+(o.receiver_name ? o.receiver_name[0].toUpperCase() : '?')+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span></div>'
+    +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value">'+esc(o.receiver_phone||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">'+esc(o.delivery_address||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">'+esc(o.district||'-')+' / '+esc(o.city||'-')+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Item</div><div class="detail-value">'+esc(o.description)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
+    +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
+    +'<div class="detail-row"><div class="detail-label">Profit</div><div class="detail-value" style="color:var(--success);font-weight:700">'+fmtRs(profit)+'</div></div>'
+    +(o.notes ? '<div class="detail-row"><div class="detail-label">Customer Note</div><div class="detail-value" style="color:var(--warning)">'+esc(o.notes)+'</div></div>' : '')
+    +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
+    +'</div>'
+    +(o.receiver_phone ? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, dispatchMsg)+'">🚚 Send Dispatched</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered</a>'
+      +'</div></div>' : '')
+    +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
+    + btns.join('')
+    +'<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
+    +'</div></div>';
+  showScreen('detail');
+}
+
+async function approveCustomerOrder(id){
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  if (!confirm('Approve this customer order as Pending?\n\nStock will be deducted.')) return;
+  setLoading(true, 'Approving...');
+  try {
+    if (o.item_id && o.quantity > 0) await adjustStock(o.item_id, -num(o.quantity));
+    const cfg = state.settings.courier || {};
+    const data = { status:'pending', stock_deducted:true, updated_at:new Date().toISOString() };
+    if (!o.courier && cfg.default_name){ data.courier = cfg.default_name; data.courier_charge = cfg.default_charge||0; }
+    data.cod = num(o.actual_value) + num(data.courier_charge !== undefined ? data.courier_charge : o.courier_charge);
+    const { error } = await sb.from('orders').update(data).eq('id', id);
+    if (error) throw error;
+    await loadData(); renderAll(); openDetail(id);
+    toast('✅ Order approved');
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function rejectCustomerOrder(id){
+  if (!confirm('Reject and delete this customer order?')) return;
+  setLoading(true, 'Deleting...');
+  try {
+    const { error } = await sb.from('orders').delete().eq('id', id);
+    if (error) throw error;
+    await loadData(); renderAll(); showScreen('dashboard');
+    toast('🗑 Order rejected');
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function updateStatus(id, status){
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  setLoading(true, 'Updating...');
+  try {
+    if ((status === 'returned' || status === 'cancelled') && o.stock_deducted && o.item_id){
+      await adjustStock(o.item_id, +num(o.quantity));
+    }
+    const data = { status, updated_at: new Date().toISOString() };
+    if (status === 'returned' || status === 'cancelled') data.stock_deducted = false;
+    const { error } = await sb.from('orders').update(data).eq('id', id);
+    if (error) throw error;
+    await loadData(); renderAll(); openDetail(id);
+    toast('✅ Status: ' + status);
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+// ===== PRODUCTS =====
+async function handleImageUpload(input, previewId){
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024){ toast('Image too large (max 3MB)', 'error'); input.value=''; return; }
+  const preview = el(previewId);
+  preview.innerHTML = '<div style="color:var(--primary)">Uploading...</div>';
+  try {
+    const filename = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9.-]/g, '');
+    const { data, error } = await sb.storage.from('product-images').upload(filename, file);
+    if (error) throw error;
+    const { data: urlData } = sb.storage.from('product-images').getPublicUrl(data.path);
+    preview.innerHTML = '<img src="' + urlData.publicUrl + '" class="img-preview">';
+    preview.dataset.url = urlData.publicUrl;
+    toast('✅ Image uploaded');
+  } catch(e){
+    preview.innerHTML = '<div style="color:var(--danger)">❌ Upload failed</div>';
+    toast('Upload error: ' + e.message, 'error');
+  }
+}
+
+async function saveProduct(){
+  const name = el('p_name').value.trim();
+  if (!name){ toast('Product name required', 'error'); return; }
+  const price = num(el('p_price').value);
+  if (!price){ toast('Price required', 'error'); return; }
+  const preview = el('p_image_preview');
+  const image_url = preview.dataset.url || (state.editingProductId ? state.items.find(x=>String(x.id)===String(state.editingProductId))?.image_url : null);
+
+  const payload = {
+    name,
+    category: el('p_category').value.trim() || null,
+    description: el('p_description').value.trim() || null,
+    price,
+    offer_price: num(el('p_offer').value) || null,
+    cost: num(el('p_cost').value) || 0,
+    stock: num(el('p_stock').value) || 0,
+    image_url,
+    active: true
+  };
+
+  setLoading(true, state.editingProductId ? 'Updating product...' : 'Adding product...');
+  try {
+    if (state.editingProductId){
+      const { error } = await sb.from('items').update(payload).eq('id', state.editingProductId);
+      if (error) throw error;
+      toast('✅ Product updated');
+    } else {
+      const { error } = await sb.from('items').insert(payload);
+      if (error) throw error;
+      toast('✅ Product added');
+    }
+    cancelProductEdit();
+    await loadData(); renderProducts();
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+function editProduct(id){
+  const p = state.items.find(x => String(x.id) === String(id)); if (!p) return;
+  state.editingProductId = id;
+  el('productFormTitle').textContent = '✏️ Edit Product';
+  el('productSaveBtn').textContent = '💾 Update Product';
+  el('productCancelBtn').hidden = false;
+  el('p_name').value = p.name || '';
+  el('p_category').value = p.category || '';
+  el('p_description').value = p.description || '';
+  el('p_price').value = num(p.price);
+  el('p_offer').value = num(p.offer_price) || '';
+  el('p_cost').value = num(p.cost);
+  el('p_stock').value = num(p.stock);
+  const preview = el('p_image_preview');
+  if (p.image_url){ preview.innerHTML = '<img src="'+esc(p.image_url)+'" class="img-preview">'; preview.dataset.url = p.image_url; }
+  else { preview.innerHTML = '📷 Click to upload'; preview.dataset.url = ''; }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function cancelProductEdit(){
+  state.editingProductId = null;
+  el('productFormTitle').textContent = '➕ Add New Product';
+  el('productSaveBtn').textContent = '💾 Save Product';
+  el('productCancelBtn').hidden = true;
+  ['p_name','p_category','p_description','p_price','p_offer','p_cost','p_stock'].forEach(id => el(id).value = '');
+  const preview = el('p_image_preview');
+  preview.innerHTML = '📷 Click to upload'; preview.dataset.url = '';
+  el('p_image').value = '';
+}
+
+async function deleteProduct(id){
+  if (!confirm('Delete this product?')) return;
+  setLoading(true, 'Deleting...');
+  try {
+    const { error } = await sb.from('items').delete().eq('id', id);
+    if (error) throw error;
+    await loadData(); renderProducts();
+    toast('🗑 Deleted');
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+function renderProducts(){
+  const box = el('productsList');
+  if (!state.items.length){ box.innerHTML = '<div style="text-align:center;padding:20px;color:var(--faint);font-size:13px">No products yet.</div>'; return; }
+  box.innerHTML = state.items.map(p => {
+    const hasOffer = p.offer_price && p.offer_price > 0 && p.offer_price < p.price;
+    const imgHtml = p.image_url ? '<img src="'+esc(p.image_url)+'" style="width:50px;height:50px;object-fit:cover;border-radius:8px">' : '<div style="width:50px;height:50px;background:var(--paper);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px">👜</div>';
+    return '<div class="list-mini-item" style="align-items:flex-start">' + imgHtml
+      + '<div style="flex:1;min-width:0;margin-left:10px"><b>'+esc(p.name)+'</b>'
+      + (p.active === false ? ' <span class="badge badge-cancelled">HIDDEN</span>' : '')
+      + (hasOffer ? ' <span class="badge badge-returned">SALE</span>' : '')
+      + '<div class="mini-sub">'+(p.category ? esc(p.category)+' • ' : '')+fmtRs(hasOffer ? p.offer_price : p.price)+(hasOffer?' <s style="color:var(--faint)">'+fmtRs(p.price)+'</s>':'')+' • Stock: '+p.stock+'</div>'
+      + '</div>'
+      + '<div class="row-inline">'
+      + '<button class="mini-btn" onclick="editProduct(\''+p.id+'\')">✏️</button>'
+      + '<button class="mini-btn danger" onclick="deleteProduct(\''+p.id+'\')">✕</button>'
+      + '</div></div>';
+  }).join('');
+}
+
+// ===== SETTINGS =====
+function previewNextOrderNumber(){ const cfg = state.settings.order_number || {next:1000,prefix:''}; return (cfg.prefix||'') + String(cfg.next); }
+
+function renderSettingsForm(){
+  const ord = state.settings.order_number || {};
+  el('set_ord_prefix').value = ord.prefix || '';
+  el('set_ord_next').value = ord.next || 1000;
+  el('set_ord_preview').textContent = 'Next order: ' + previewNextOrderNumber();
+  const cur = state.settings.courier || {};
+  el('set_courier_name').value = cur.default_name || '';
+  el('set_courier_charge').value = cur.default_charge || 0;
+  const msgs = state.settings.messages || {};
+  el('set_msg_confirm').value = msgs.confirm || '';
+  el('set_msg_dispatch').value = msgs.dispatch || '';
+  el('set_msg_delivered').value = msgs.delivered || '';
+  // courier dropdown
+  const sc = el('set_courier_name');
+  const curVal = sc.value;
+  sc.innerHTML = '<option value="">-- None --</option>';
+}
+
+el('set_ord_prefix').addEventListener('input', () => { el('set_ord_preview').textContent = 'Next order: ' + el('set_ord_prefix').value + (parseInt(el('set_ord_next').value,10)||1000); });
+el('set_ord_next').addEventListener('input', () => { el('set_ord_preview').textContent = 'Next order: ' + el('set_ord_prefix').value + (parseInt(el('set_ord_next').value,10)||1000); });
+
+async function saveOrderNumberSettings(){
+  const prefix = el('set_ord_prefix').value.trim();
+  const next = parseInt(el('set_ord_next').value,10) || 1000;
+  try { await saveSettings('order_number', { prefix, next }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); }
+}
+async function saveCourierSettings(){
+  const default_name = el('set_courier_name').value;
+  const default_charge = parseFloat(el('set_courier_charge').value) || 0;
+  try { await saveSettings('courier', { default_name, default_charge }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); }
+}
+async function saveMessagesSettings(){
+  const confirm = el('set_msg_confirm').value.trim();
+  const dispatch = el('set_msg_dispatch').value.trim();
+  const delivered = el('set_msg_delivered').value.trim();
+  try { await saveSettings('messages', { confirm, dispatch, delivered }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); }
+}
+
+// ===== BACKUP =====
+async function downloadBackup(){
+  setLoading(true, 'Preparing backup...');
+  try {
+    const [orders, items, settings] = await Promise.all([
+      sb.from('orders').select('*').order('created_at',{ascending:false}),
+      sb.from('items').select('*'),
+      sb.from('settings').select('*')
+    ]);
+    const backup = { generated_at: new Date().toISOString(), app:'MS Glowing', tables:{ orders:orders.data||[], items:items.data||[], settings:settings.data||[] }};
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'ms-glowing-backup-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+    URL.revokeObjectURL(url);
+    toast('✅ Backup downloaded');
+  } catch(e){ toast('❌ ' + e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function restoreBackup(event){
+  const file = event.target.files[0]; if (!file) return; event.target.value = '';
+  if (!confirm('⚠️ WARNING! This will DELETE current data and replace with backup.')) return;
+  setLoading(true, 'Restoring...');
+  try {
+    const text = await file.text(); const backup = JSON.parse(text);
+    if (!backup.tables) throw new Error('Invalid backup');
+    await sb.from('orders').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await sb.from('items').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    if (backup.tables.items?.length) await sb.from('items').insert(backup.tables.items);
+    if (backup.tables.orders?.length) await sb.from('orders').insert(backup.tables.orders);
+    toast('✅ Restored! Reloading...');
+    setTimeout(() => location.reload(), 1500);
+  } catch(e){ toast('❌ ' + e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+function showScreen(name){
+  state.currentScreen = name;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const s = el('screen-' + name); if (s) s.classList.add('active');
+  el('headerTitle').textContent = ({dashboard:'Dashboard', orders:'Orders', detail:'Order', products:'Products', settings:'Settings'})[name] || 'Admin';
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === name || (name === 'detail' && b.dataset.screen === 'orders')));
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (name === 'products') renderProducts();
+}
+
+(async function boot(){
+  if (SUPABASE_URL.indexOf('PASTE_YOUR') !== -1){
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p>Paste your Supabase URL and anon key.</p></div>';
+    return;
+  }
+  if (localStorage.getItem(LS.dark) === '1') document.documentElement.setAttribute('data-theme','dark');
+  updateThemeBtn();
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user){ state.user = { email: session.user.email, id: session.user.id }; await initApp(); }
+})();
+</script>
+</body>
+</html>
