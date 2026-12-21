@@ -2,609 +2,562 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#2563eb">
-<title>MS Glowing Orders</title>
-<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>MS Glowing — Premium Bags Collection</title>
 <link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root{--primary:#2563eb;--primary-dark:#1d4ed8;--primary-light:#eff6ff;--success:#16a34a;--success-light:#dcfce7;--warning:#d97706;--warning-light:#fef3c7;--danger:#dc2626;--danger-light:#fee2e2;--purple:#7c3aed;--purple-light:#ede9fe;--bg:#f3f4f6;--card:#fff;--text:#1f2937;--muted:#6b7280;--faint:#9ca3af;--border:#e5e7eb;--input:#fff;--soft:#f9fafb;--shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);--shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);--shadow-lg:0 10px 15px rgba(0,0,0,.1),0 4px 6px rgba(0,0,0,.05);--r:14px;--rs:10px;}
-[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--faint:#64748b;--border:#334155;--input:#0f172a;--soft:#0f172a;--primary-light:#1e3a8a;--success-light:#14532d;--warning-light:#78350f;--danger-light:#7f1d1d;--purple-light:#3b0764;}
+:root{
+  --ink:#0f172a; --ink-2:#1e293b; --muted:#64748b; --faint:#94a3b8;
+  --paper:#fafaf9; --card:#ffffff; --border:#e7e5e4;
+  --gold:#c9a961; --gold-dark:#a8873f; --gold-light:#faf5e9;
+  --success:#16a34a; --danger:#dc2626; --warning:#d97706;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --shadow:0 4px 12px rgba(15,23,42,.08);
+  --shadow-lg:0 20px 40px rgba(15,23,42,.12);
+  --radius:16px; --radius-sm:10px;
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;padding-bottom:128px;max-width:520px;margin:0 auto;min-height:100vh;-webkit-font-smoothing:antialiased}
-.header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:16px 18px 18px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md);border-bottom-left-radius:20px;border-bottom-right-radius:20px;margin-bottom:16px}
-.header-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.header h1{font-size:19px;font-weight:700}
-.header-subtitle{font-size:11px;opacity:.85;margin-top:2px}
-.sync-badge{font-size:10px;opacity:.75;margin-top:2px}
-.header-btns{display:flex;gap:6px}
-.icon-btn{background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.icon-btn:active{transform:scale(.9)}
-.queue-badge{margin-top:4px;display:inline-block;background:rgba(255,255,255,.25);font-size:10.5px;padding:2px 8px;border-radius:10px}
-.screen{display:none;padding:0 16px}
-.screen.active{display:block}
-.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
-.card-title{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.stat-card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
-.stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
-.stat-icon.pending{background:var(--warning-light)}.stat-icon.ready{background:var(--success-light)}.stat-icon.dispatched{background:var(--primary-light)}.stat-icon.done{background:var(--purple-light)}.stat-icon.newcustomer{background:#fef3c7}
-.stat-num{font-size:20px;font-weight:700}
-.stat-label{font-size:11px;color:var(--muted);font-weight:500}
-.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.m-label{font-size:11px;color:var(--muted)}.m-val{font-size:15px;font-weight:700;margin-top:2px}
-.form-group{margin-bottom:12px}
-.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
-.form-label .req{color:var(--danger)}
-.auto-badge{display:inline-block;background:var(--success-light);color:var(--success);padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-left:5px;vertical-align:middle}
-.form-hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
-.form-input,.form-textarea,.form-select{width:100%;max-width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:15px;background:var(--input);color:var(--text);font-family:inherit}
-.form-input:focus,.form-textarea:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
-.form-input[readonly]{background:var(--soft);color:var(--muted)}
-.form-textarea{resize:vertical;min-height:56px}
-.row-inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.row-inline > *{min-width:0}
-.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;border:none;border-radius:var(--rs);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
-.btn:active{transform:scale(.98)}
-.btn:disabled{opacity:.6}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-success{background:var(--success);color:#fff}
-.btn-danger{background:var(--danger);color:#fff}
-.btn-purple{background:var(--purple);color:#fff}
-.btn-warning{background:var(--warning);color:#fff}
-.btn-outline{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
-.btn-wa{background:#25D366;color:#fff}
-.btn-row{display:flex;gap:8px}.btn-row .btn{flex:1}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex-shrink:0;padding:7px 13px;border-radius:16px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap}
-.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.order-card{background:var(--card);border-radius:var(--r);padding:13px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer;display:flex;gap:11px;align-items:center}
-.order-card.selected{outline:2px solid var(--primary);background:var(--primary-light)}
-.order-check{width:20px;height:20px;flex-shrink:0;cursor:pointer;accent-color:var(--primary)}
-.order-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
-.order-avatar.customer{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.order-info{flex:1;min-width:0}
-.order-name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.order-desc{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.order-meta{font-size:11px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.order-right{text-align:right;flex-shrink:0}
-.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
-.badge-pending{background:var(--warning-light);color:var(--warning)}
-.badge-ready{background:var(--success-light);color:var(--success)}
-.badge-dispatched{background:var(--primary-light);color:var(--primary-dark)}
-.badge-completed{background:var(--purple-light);color:var(--purple)}
-.badge-returned{background:var(--danger-light);color:var(--danger)}
-.badge-cancelled{background:var(--border);color:var(--muted)}
-.badge-customer_order{background:#fbbf24;color:#78350f}
-.badge-cod-rec{background:var(--success-light);color:var(--success)}
-.order-cod{font-size:12.5px;font-weight:700;color:var(--primary);margin-top:3px}
-.search-box{position:relative;margin-bottom:10px}
-.search-box input{width:100%;padding:11px 80px 11px 38px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14.5px;background:var(--input);color:var(--text)}
-.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--faint)}
-.search-scan-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--primary);color:#fff;border:none;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:14px}
-.search-results{margin-top:8px}
-.search-result-item{padding:10px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;display:flex;gap:10px;align-items:center}
-.search-result-item:hover{background:var(--soft)}
-.date-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
-.date-row .form-input,.date-row .form-select{padding:9px 8px;font-size:12.5px}
-.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.detail-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
-.detail-name{font-size:17px;font-weight:700}
-.detail-order-num{font-size:12px;color:var(--muted)}
-.detail-row{display:flex;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
-.detail-row:last-child{border-bottom:none}
-.detail-label{color:var(--muted);min-width:105px;flex-shrink:0}
-.detail-value{color:var(--text);font-weight:500;word-break:break-word;flex:1}
-.detail-value.copyable{color:var(--primary);cursor:pointer}
-.action-group{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.empty-state{text-align:center;padding:36px 20px;color:var(--faint)}
-.empty-icon{font-size:44px;margin-bottom:8px}
-.ready-item{padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;font-size:13px}
-.ready-item:last-child{border-bottom:none}
-.ready-name{font-weight:600}
-.ready-desc{font-size:11.5px;color:var(--muted)}
-.ready-cod{color:var(--primary);font-weight:700}
-.summary-item{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13.5px}
-.summary-item:last-child{border-bottom:none}
-.summary-qty{font-weight:700;color:var(--primary);background:var(--primary-light);padding:2px 9px;border-radius:12px;font-size:12px}
-.list-mini-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;gap:6px;flex-wrap:wrap}
-.list-mini-item:last-child{border-bottom:none}
-.mini-sub{font-size:11px;color:var(--muted)}
-.mini-input{width:58px;padding:5px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--input);color:var(--text)}
-.mini-btn{padding:5px 9px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text);font-family:inherit}
-.mini-btn.primary{background:var(--primary);color:#fff}
-.mini-btn.danger{background:var(--danger);color:#fff}
-.preview-order-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;gap:8px}
-.preview-order-item:last-child{border-bottom:none}
-.bottom-bar{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:90;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
-.nav{background:var(--card);display:flex;border-top:1px solid var(--border)}
-.nav button{flex:1;padding:8px 2px;background:none;border:none;font-size:10px;font-weight:600;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;position:relative}
-.nav button .nav-icon{font-size:19px}
-.nav button.active{color:var(--primary)}
-.nav-badge{position:absolute;top:2px;right:12px;background:var(--danger);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700}
-.credit-bar{background:#111827;color:#9ca3af;text-align:center;font-size:11px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));letter-spacing:.2px}
-.fab{position:fixed;bottom:118px;right:18px;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:26px;box-shadow:var(--shadow-lg);cursor:pointer;z-index:85}
-.toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;transition:all .3s;z-index:1300;pointer-events:none;max-width:85%;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.error{background:var(--danger)}
-.toast.success{background:var(--success)}
-.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:999;font-size:13px;color:var(--muted)}
-[data-theme="dark"] .loading-overlay{background:rgba(15,23,42,.75)}
-.loading-overlay.show{display:flex}
-.spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--paper); color:var(--ink); font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+
+/* ===== HEADER ===== */
+.hdr{
+  position:sticky; top:0; z-index:100; background:rgba(255,255,255,.95);
+  backdrop-filter:blur(12px); border-bottom:1px solid var(--border);
+}
+.hdr-inner{
+  max-width:1280px; margin:0 auto; padding:14px 20px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.logo{
+  display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink);
+  font-weight:800; font-size:19px; letter-spacing:-.3px;
+}
+.logo-icon{
+  width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--ink),var(--ink-2));
+  color:var(--gold); display:flex; align-items:center; justify-content:center; font-size:20px;
+}
+.logo-text span{color:var(--gold)}
+.nav{display:flex; align-items:center; gap:8px}
+.nav a{
+  text-decoration:none; color:var(--muted); font-weight:600; font-size:14px;
+  padding:8px 14px; border-radius:8px; transition:all .2s;
+}
+.nav a:hover{color:var(--ink); background:var(--paper)}
+.admin-btn{
+  display:inline-flex; align-items:center; gap:6px; padding:9px 16px;
+  background:var(--ink); color:#fff; text-decoration:none;
+  border-radius:8px; font-weight:600; font-size:13px; transition:all .2s;
+}
+.admin-btn:hover{background:var(--ink-2); transform:translateY(-1px)}
+
+/* ===== HERO ===== */
+.hero{
+  background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+  color:#fff; padding:80px 20px 100px; position:relative; overflow:hidden;
+}
+.hero::before{
+  content:""; position:absolute; top:-50%; right:-20%; width:80%; height:150%;
+  background:radial-gradient(circle, rgba(201,169,97,.15) 0%, transparent 70%);
+  border-radius:50%;
+}
+.hero-inner{
+  max-width:1280px; margin:0 auto; position:relative;
+  display:grid; grid-template-columns:1fr; gap:40px; align-items:center;
+}
+.hero-eyebrow{
+  display:inline-block; padding:6px 14px; background:rgba(201,169,97,.15);
+  color:var(--gold); border-radius:20px; font-size:12px; font-weight:700;
+  letter-spacing:.5px; margin-bottom:20px;
+}
+.hero h1{
+  font-size:44px; font-weight:800; line-height:1.1; letter-spacing:-1px;
+  margin-bottom:16px;
+}
+.hero h1 em{color:var(--gold); font-style:normal}
+.hero p{
+  font-size:17px; color:#cbd5e1; max-width:520px; margin-bottom:28px;
+}
+.hero-cta{
+  display:inline-flex; align-items:center; gap:8px; padding:14px 28px;
+  background:var(--gold); color:var(--ink); text-decoration:none;
+  border-radius:10px; font-weight:700; font-size:15px;
+  transition:all .25s; border:none; cursor:pointer;
+}
+.hero-cta:hover{background:#dfbd77; transform:translateY(-2px); box-shadow:var(--shadow-lg)}
+.hero-stats{
+  display:flex; gap:32px; margin-top:40px; padding-top:32px;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.hero-stat b{font-size:24px; font-weight:800; color:var(--gold); display:block}
+.hero-stat span{font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:.5px}
+
+/* ===== SECTION ===== */
+.section{max-width:1280px; margin:0 auto; padding:64px 20px}
+.section-head{text-align:center; margin-bottom:40px}
+.section-head h2{
+  font-size:32px; font-weight:800; letter-spacing:-.8px;
+  margin-bottom:8px;
+}
+.section-head p{color:var(--muted); font-size:15px}
+
+/* ===== CATEGORIES ===== */
+.cat-chips{
+  display:flex; gap:8px; overflow-x:auto; padding:4px 0 16px;
+  scrollbar-width:none; -ms-overflow-style:none;
+}
+.cat-chips::-webkit-scrollbar{display:none}
+.cat-chip{
+  flex-shrink:0; padding:10px 18px; border-radius:24px;
+  background:var(--card); border:1.5px solid var(--border);
+  font-size:13px; font-weight:600; color:var(--muted);
+  cursor:pointer; font-family:inherit; transition:all .2s; white-space:nowrap;
+}
+.cat-chip:hover{border-color:var(--gold); color:var(--ink)}
+.cat-chip.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+
+/* ===== PRODUCT GRID ===== */
+.grid{
+  display:grid; grid-template-columns:repeat(2,1fr); gap:14px;
+}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr); gap:18px}}
+@media (min-width:1024px){.grid{grid-template-columns:repeat(4,1fr); gap:20px}}
+
+.product{
+  background:var(--card); border-radius:var(--radius); overflow:hidden;
+  box-shadow:var(--shadow-sm); cursor:pointer;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  border:1px solid transparent;
+}
+.product:hover{
+  transform:translateY(-4px); box-shadow:var(--shadow-lg);
+  border-color:var(--gold);
+}
+.product-img-wrap{
+  position:relative; aspect-ratio:1/1; overflow:hidden; background:var(--paper);
+}
+.product-img{
+  width:100%; height:100%; object-fit:cover;
+  transition:transform .5s cubic-bezier(.4,0,.2,1);
+}
+.product:hover .product-img{transform:scale(1.08)}
+.product-placeholder{
+  width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,#f1f5f9,#e2e8f0); color:var(--faint);
+  font-size:48px;
+}
+.badge-offer{
+  position:absolute; top:10px; right:10px; padding:4px 10px;
+  background:var(--danger); color:#fff; border-radius:6px;
+  font-size:11px; font-weight:700; letter-spacing:.3px;
+  box-shadow:0 4px 12px rgba(220,38,38,.4);
+}
+.badge-out{
+  position:absolute; top:0; left:0; right:0; bottom:0;
+  background:rgba(15,23,42,.65); color:#fff; display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:14px; letter-spacing:.5px;
+}
+.product-body{padding:14px}
+.product-cat{
+  font-size:10px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.5px; color:var(--gold-dark); margin-bottom:4px;
+}
+.product-name{
+  font-size:15px; font-weight:700; line-height:1.3; color:var(--ink);
+  margin-bottom:8px; display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden; min-height:40px;
+}
+.product-price{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+.price-now{font-size:17px; font-weight:800; color:var(--ink)}
+.price-old{font-size:13px; color:var(--faint); text-decoration:line-through}
+.product-btn{
+  width:100%; padding:10px; border:none; border-radius:8px;
+  background:var(--ink); color:#fff; font-weight:600; font-size:13px;
+  cursor:pointer; transition:all .2s; font-family:inherit;
+}
+.product-btn:hover{background:var(--gold); color:var(--ink)}
+.product-btn:disabled{opacity:.5; cursor:not-allowed}
+
+/* ===== ABOUT ===== */
+.about{
+  background:linear-gradient(180deg,var(--paper) 0%,var(--gold-light) 100%);
+}
+.about-content{max-width:820px; margin:0 auto; text-align:center}
+.about-content h2{font-size:32px; font-weight:800; margin-bottom:16px; letter-spacing:-.8px}
+.about-content p{font-size:16px; color:var(--muted); margin-bottom:24px; line-height:1.7}
+.features{display:grid; grid-template-columns:1fr; gap:16px; margin-top:32px}
+@media (min-width:640px){.features{grid-template-columns:repeat(3,1fr)}}
+.feature{
+  padding:24px; background:var(--card); border-radius:12px;
+  box-shadow:var(--shadow-sm); text-align:center;
+}
+.feature-icon{
+  width:48px; height:48px; margin:0 auto 12px; border-radius:12px;
+  background:var(--gold-light); color:var(--gold-dark);
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+}
+.feature h4{font-size:15px; font-weight:700; margin-bottom:6px}
+.feature p{font-size:13px; color:var(--muted)}
+
+/* ===== CONTACT ===== */
+.contact-grid{
+  display:grid; grid-template-columns:1fr; gap:16px;
+  max-width:720px; margin:0 auto;
+}
+@media (min-width:640px){.contact-grid{grid-template-columns:1fr 1fr}}
+.contact-card{
+  padding:24px; background:var(--card); border-radius:12px;
+  box-shadow:var(--shadow-sm); text-decoration:none; color:inherit;
+  display:flex; align-items:center; gap:16px; transition:all .2s;
+  border:1px solid var(--border);
+}
+.contact-card:hover{transform:translateY(-2px); box-shadow:var(--shadow)}
+.contact-icon{
+  width:48px; height:48px; border-radius:12px; display:flex; align-items:center;
+  justify-content:center; font-size:22px; flex-shrink:0;
+}
+.contact-icon.wa{background:#dcfce7; color:#16a34a}
+.contact-icon.fb{background:#dbeafe; color:#2563eb}
+.contact-info h4{font-size:15px; font-weight:700; margin-bottom:2px}
+.contact-info p{font-size:13px; color:var(--muted)}
+
+/* ===== FOOTER ===== */
+footer{
+  background:var(--ink); color:#cbd5e1; padding:40px 20px 30px;
+  text-align:center; margin-top:40px;
+}
+footer .logo{justify-content:center; margin-bottom:12px; color:#fff}
+footer p{font-size:13px; color:#94a3b8}
+footer .credit{margin-top:20px; font-size:12px; color:#64748b}
+
+/* ===== MODAL ===== */
+.modal-bg{
+  position:fixed; inset:0; background:rgba(15,23,42,.6); z-index:1000;
+  display:none; align-items:center; justify-content:center; padding:20px;
+  backdrop-filter:blur(4px);
+}
+.modal-bg.show{display:flex}
+.modal{
+  background:var(--card); border-radius:var(--radius); width:100%;
+  max-width:880px; max-height:92vh; overflow-y:auto;
+  box-shadow:var(--shadow-lg); position:relative;
+  animation:modalIn .25s cubic-bezier(.4,0,.2,1);
+}
+@keyframes modalIn{from{opacity:0; transform:scale(.96) translateY(20px)} to{opacity:1; transform:scale(1) translateY(0)}}
+.modal-close{
+  position:absolute; top:14px; right:14px; width:36px; height:36px;
+  background:rgba(255,255,255,.95); border:none; border-radius:50%;
+  cursor:pointer; font-size:18px; z-index:10; box-shadow:var(--shadow);
+  display:flex; align-items:center; justify-content:center;
+}
+.modal-close:hover{background:#fff}
+.modal-grid{display:grid; grid-template-columns:1fr; gap:0}
+@media (min-width:640px){.modal-grid{grid-template-columns:1fr 1fr}}
+.modal-img{
+  aspect-ratio:1/1; background:var(--paper); position:relative; overflow:hidden;
+  border-top-left-radius:var(--radius); border-top-right-radius:var(--radius);
+}
+@media (min-width:640px){
+  .modal-img{border-top-right-radius:0; border-bottom-left-radius:var(--radius)}
+}
+.modal-img img{width:100%; height:100%; object-fit:cover}
+.modal-body{padding:24px}
+.modal-body h2{font-size:22px; font-weight:800; margin-bottom:8px; letter-spacing:-.5px}
+.modal-cat{font-size:11px; font-weight:700; text-transform:uppercase; color:var(--gold-dark); margin-bottom:12px; letter-spacing:.5px}
+.modal-desc{font-size:14px; color:var(--muted); line-height:1.7; margin-bottom:20px}
+.modal-price{display:flex; align-items:baseline; gap:10px; margin-bottom:20px}
+.modal-price .now{font-size:28px; font-weight:800; color:var(--ink)}
+.modal-price .old{font-size:16px; color:var(--faint); text-decoration:line-through}
+.qty-row{display:flex; align-items:center; gap:12px; margin-bottom:20px}
+.qty-label{font-size:13px; font-weight:600; color:var(--muted)}
+.qty-ctrl{
+  display:flex; align-items:center; background:var(--paper); border-radius:8px;
+  border:1px solid var(--border);
+}
+.qty-btn{
+  width:36px; height:36px; border:none; background:none; font-size:18px;
+  font-weight:700; cursor:pointer; color:var(--ink);
+}
+.qty-btn:hover{background:var(--border)}
+.qty-val{
+  width:50px; text-align:center; font-weight:700; font-size:15px;
+  border:none; background:none;
+}
+.modal-actions{display:flex; flex-direction:column; gap:10px}
+.modal-btn{
+  padding:14px; border:none; border-radius:10px; font-weight:700;
+  font-size:15px; cursor:pointer; font-family:inherit; transition:all .2s;
+}
+.modal-btn.primary{background:var(--ink); color:#fff}
+.modal-btn.primary:hover{background:var(--gold); color:var(--ink)}
+.modal-btn.wa{background:#25d366; color:#fff}
+.modal-btn.wa:hover{background:#1fb855}
+.modal-btn:disabled{opacity:.5; cursor:not-allowed}
+
+/* ===== ORDER FORM ===== */
+.order-modal .modal{max-width:520px}
+.order-modal .modal-body{padding:28px}
+.order-modal .modal-body h2{margin-bottom:20px}
+.form-grp{margin-bottom:16px}
+.form-lbl{
+  display:block; font-size:13px; font-weight:600; color:var(--muted);
+  margin-bottom:6px;
+}
+.form-lbl .req{color:var(--danger)}
+.form-inp, .form-txt, .form-sel{
+  width:100%; padding:12px 14px; border:1.5px solid var(--border);
+  border-radius:10px; font-size:15px; background:#fff; font-family:inherit;
+  color:var(--ink); transition:all .15s;
+}
+.form-inp:focus, .form-txt:focus, .form-sel:focus{
+  outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-light);
+}
+.form-txt{resize:vertical; min-height:70px}
+.form-row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+
+/* ===== SUCCESS ===== */
+.success-modal .modal{max-width:480px}
+.success-body{text-align:center; padding:40px 28px}
+.success-icon{
+  width:80px; height:80px; margin:0 auto 20px; border-radius:50%;
+  background:linear-gradient(135deg,#16a34a,#15803d); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:40px;
+  box-shadow:0 10px 30px rgba(22,163,74,.35);
+}
+.success-body h2{font-size:24px; font-weight:800; margin-bottom:10px}
+.success-body p{color:var(--muted); margin-bottom:20px}
+.success-ref{
+  display:inline-block; padding:10px 20px; background:var(--paper);
+  border-radius:10px; font-family:monospace; font-weight:700; font-size:15px;
+  color:var(--gold-dark); border:1px dashed var(--gold); margin-bottom:20px;
+}
+
+/* ===== LOADING ===== */
+.loader{
+  display:flex; align-items:center; justify-content:center;
+  padding:80px 20px; gap:12px; color:var(--muted);
+}
+.spinner{
+  width:24px; height:24px; border:3px solid var(--border);
+  border-top-color:var(--gold); border-radius:50%;
+  animation:spin .8s linear infinite;
+}
 @keyframes spin{to{transform:rotate(360deg)}}
-#screen-login{display:none;flex-direction:column;justify-content:center;min-height:88vh;padding-top:30px}
-#screen-login.active{display:flex}
-.login-card{max-width:400px;margin:0 auto;width:100%}
-.low-stock-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px}
-.low-stock-badge{background:var(--danger-light);color:var(--danger);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
-.scan-modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
-.scan-modal h3{color:#fff;margin-bottom:16px;font-size:16px}
-.scan-modal .qr-reader{width:100%;max-width:360px;border-radius:12px;overflow:hidden;background:#000}
-.wb-group{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.wb-group .form-input{flex:1 1 60%;min-width:0}
-.wb-scan{flex:0 0 auto;padding:0 14px;font-size:18px;border:1.5px solid var(--border);background:var(--input);color:var(--text);border-radius:var(--rs);cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
-.wb-range{flex:1 1 60%;min-width:0;padding:9px 10px;font-size:13px}
-.wb-next{flex:1 1 30%;padding:10px 8px;font-size:12px;white-space:nowrap}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px}
-.modal-card{background:var(--card);color:var(--text);border-radius:var(--r);padding:18px;width:100%;max-width:440px;box-shadow:var(--shadow-lg);max-height:88vh;overflow-y:auto}
-.modal-title{font-size:16px;font-weight:700;margin-bottom:12px}
-.modal-actions{display:flex;gap:8px;margin-top:16px}
-.modal-actions .btn{flex:1}
-.bulk-bar{position:sticky;top:80px;z-index:80;background:var(--primary);color:#fff;border-radius:var(--rs);padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:var(--shadow-md);flex-wrap:wrap}
-.bulk-bar .btn{padding:8px 10px;font-size:12px;width:auto;flex:1 1 auto}
-.bulk-bar .bulk-info{font-size:12.5px;font-weight:600}
-.share-link-box{background:var(--soft);border:1px dashed var(--border);border-radius:var(--rs);padding:10px;font-size:11.5px;color:var(--muted);word-break:break-all;margin-top:8px}
-#screen-customer .card{max-width:520px;margin-left:auto;margin-right:auto}
-.cust-brand{text-align:center;padding:8px 0 14px}
-.cust-brand h2{font-size:20px;font-weight:800;color:var(--primary)}
-.cust-brand p{font-size:12px;color:var(--muted);margin-top:4px}
-.cust-success{text-align:center;padding:40px 20px}
-.cust-success .big-icon{font-size:60px;margin-bottom:16px}
-.cust-success h2{font-size:20px;margin-bottom:10px;color:var(--success)}
-.cust-success .ref{font-family:monospace;background:var(--soft);padding:10px;border-radius:8px;font-size:14px;font-weight:700;display:inline-block;margin:10px 0}
-.customer-banner{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:600}
-.settings-preview{font-family:monospace;background:var(--soft);padding:10px;border-radius:6px;font-size:12px;color:var(--primary);margin-top:6px;word-break:break-all}
-@media (min-width: 768px){
-  body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
-  .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
-  .header h1{font-size:22px}
-  .header-subtitle{font-size:12px}
-  .screen{padding:0 24px;max-width:1280px;margin:0 auto}
-  .stats-grid{grid-template-columns:repeat(4,1fr);gap:14px}
-  .money-grid{grid-template-columns:repeat(4,1fr);gap:14px}
-  .card{padding:20px;border-radius:16px;margin-bottom:16px}
-  .card-title{font-size:16px}
-  .stat-card{padding:18px}
-  .stat-num{font-size:24px}
-  .stat-label{font-size:12px}
-  .m-val{font-size:17px}
-  #ordersList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  #ordersList .order-card{margin-bottom:0}
-  #ordersList .empty-state{grid-column:1 / -1}
-  #loadMoreBtn{margin-top:14px}
-  .fab{display:none}
-  #exportPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  .preview-order-item{border:1px solid var(--border);border-radius:8px;padding:10px;border-bottom:1px solid var(--border)}
-  #screen-form .card{max-width:800px;margin-left:auto;margin-right:10px}
-  .wb-group{flex-wrap:nowrap}
-  .wb-group .form-input{flex:1 1 auto}
-  .wb-range{flex:0 0 220px}
-  .wb-next{flex:0 0 auto}
-  .bottom-bar{position:fixed;left:0;top:0;bottom:0;right:auto;width:240px;max-width:240px;margin:0;box-shadow:4px 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:95}
-  .nav{flex:1;flex-direction:column;padding-top:20px;border-top:none;border-bottom:1px solid var(--border);overflow-y:auto}
-  .nav button{flex:0 0 auto;flex-direction:row;padding:14px 22px;font-size:14px;gap:12px;justify-content:flex-start;text-align:left;border-left:3px solid transparent;border-radius:0;transition:all .15s}
-  .nav button:hover{background:var(--soft)}
-  .nav button.active{background:var(--primary-light);border-left-color:var(--primary)}
-  .nav button .nav-icon{font-size:22px}
-  .nav-badge{position:static;margin-left:auto}
-  .credit-bar{padding:14px 18px;font-size:11px;text-align:center;letter-spacing:.1px}
-  .toast{bottom:40px}
-  .bulk-bar{top:90px}
+
+/* ===== EMPTY ===== */
+.empty{
+  text-align:center; padding:60px 20px; color:var(--muted);
 }
-@media (min-width: 1200px){
-  #ordersList{grid-template-columns:repeat(3,1fr)}
+.empty-icon{font-size:60px; margin-bottom:16px; opacity:.5}
+.empty h3{font-size:18px; font-weight:700; margin-bottom:6px; color:var(--ink)}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+  background:var(--ink); color:#fff; padding:12px 24px; border-radius:24px;
+  font-size:14px; font-weight:600; box-shadow:var(--shadow-lg);
+  opacity:0; transition:all .3s; z-index:2000; pointer-events:none;
+  max-width:90%; text-align:center;
 }
-body.customer-mode{padding-left:0!important;padding-bottom:30px;max-width:560px;margin:0 auto}
-body.customer-mode .bottom-bar, body.customer-mode #mainHeader, body.customer-mode .fab{display:none!important}
-body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+/* Mobile */
+@media (max-width:640px){
+  .hero h1{font-size:32px}
+  .hero{padding:60px 20px 70px}
+  .section{padding:48px 20px}
+  .section-head h2{font-size:24px}
+  .about-content h2{font-size:24px}
+  .nav a:not(.admin-btn){display:none}
+}
 </style>
 </head>
 <body>
 
-<div class="header" id="mainHeader" hidden>
-  <div class="header-top">
+<header class="hdr">
+  <div class="hdr-inner">
+    <a href="#" class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
+      <div class="logo-icon">👜</div>
+      <div class="logo-text">MS <span>Glowing</span></div>
+    </a>
+    <nav class="nav">
+      <a href="#products">Shop</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="admin.html" class="admin-btn">🔐 Admin</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
     <div>
-      <h1 id="headerTitle">MS Glowing</h1>
-      <div class="header-subtitle" id="headerSubtitle"></div>
-      <div class="sync-badge" id="syncBadge"></div>
+      <span class="hero-eyebrow">✨ PREMIUM COLLECTION</span>
+      <h1>Elegant Bags For <em>Every Occasion</em></h1>
+      <p>Discover our curated collection of premium handbags, backpacks, and accessories. Quality you can trust, style you'll love.</p>
+      <a href="#products" class="hero-cta">Shop Collection →</a>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>100%</b><span>Quality</span></div>
+        <div class="hero-stat"><b>24h</b><span>Fast Delivery</span></div>
+        <div class="hero-stat"><b>500+</b><span>Happy Customers</span></div>
+      </div>
     </div>
-    <div class="header-btns">
-      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
-      <button class="icon-btn" onclick="refreshData()">↻</button>
-      <button class="icon-btn" onclick="logout()">🚪</button>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section" id="products">
+  <div class="section-head">
+    <h2>Our Collection</h2>
+    <p>Choose from our carefully selected bags</p>
+  </div>
+  
+  <div id="categoryFilter" class="cat-chips"></div>
+  <div id="productGrid" class="grid"></div>
+  <div id="emptyProducts" class="empty" hidden>
+    <div class="empty-icon">🛍️</div>
+    <h3>Coming Soon</h3>
+    <p>Our collection is being prepared. Check back shortly!</p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section about" id="about">
+  <div class="about-content">
+    <h2>Crafted With Love</h2>
+    <p>MS Glowing brings you the finest selection of premium bags. From elegant handbags to durable backpacks, every piece is handpicked for quality and style. We believe accessories should make you feel confident and beautiful.</p>
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">✨</div>
+        <h4>Premium Quality</h4>
+        <p>Carefully selected from trusted suppliers</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🚚</div>
+        <h4>Fast Delivery</h4>
+        <p>Island-wide delivery in 24-48 hours</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">💰</div>
+        <h4>Cash on Delivery</h4>
+        <p>Pay only when you receive your bag</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="section-head">
+    <h2>Get In Touch</h2>
+    <p>We're here to help you</p>
+  </div>
+  <div class="contact-grid">
+    <a href="https://wa.me/94713422529" target="_blank" class="contact-card">
+      <div class="contact-icon wa">💬</div>
+      <div class="contact-info">
+        <h4>WhatsApp</h4>
+        <p>071 342 2529</p>
+      </div>
+    </a>
+    <a href="https://www.facebook.com/msglowingcom/" target="_blank" class="contact-card">
+      <div class="contact-icon fb">📘</div>
+      <div class="contact-info">
+        <h4>Facebook</h4>
+        <p>MS Glowing</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="logo" style="justify-content:center; margin-bottom:12px;">
+    <div class="logo-icon">👜</div>
+    <div class="logo-text" style="color:#fff">MS <span>Glowing</span></div>
+  </div>
+  <p>Premium bags for every occasion</p>
+  <p style="margin-top:12px;">© <span id="year"></span> MS Glowing. All rights reserved.</p>
+  <p class="credit">Developed by Prabhath Sudarsha · 071 342 2529</p>
+</footer>
+
+<!-- PRODUCT MODAL -->
+<div id="productModal" class="modal-bg">
+  <div class="modal">
+    <button class="modal-close" onclick="closeProductModal()">×</button>
+    <div class="modal-grid" id="productModalContent"></div>
+  </div>
+</div>
+
+<!-- ORDER FORM MODAL -->
+<div id="orderModal" class="modal-bg order-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOrderModal()">×</button>
+    <div class="modal-body">
+      <h2>Complete Your Order</h2>
+      <div id="orderItemSummary" style="padding:12px; background:var(--paper); border-radius:10px; margin-bottom:20px; font-size:13px"></div>
+      
+      <div class="form-grp">
+        <label class="form-lbl">Your Name <span class="req">*</span></label>
+        <input id="o_name" class="form-inp" placeholder="e.g. Nimal Perera">
+      </div>
+      <div class="form-grp">
+        <label class="form-lbl">Phone Number <span class="req">*</span></label>
+        <input id="o_phone" class="form-inp" type="tel" placeholder="e.g. 0771234567">
+      </div>
+      <div class="form-grp">
+        <label class="form-lbl">Delivery Address <span class="req">*</span></label>
+        <textarea id="o_address" class="form-txt" placeholder="No, Street, Town"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-grp">
+          <label class="form-lbl">District</label>
+          <select id="o_district" class="form-sel"></select>
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">City</label>
+          <input id="o_city" class="form-inp" placeholder="City">
+        </div>
+      </div>
+      <div class="form-grp">
+        <label class="form-lbl">Note (optional)</label>
+        <input id="o_note" class="form-inp" placeholder="Color, size, etc.">
+      </div>
+      
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+        <button class="modal-btn primary" id="submitOrderBtn" onclick="submitOrder()">📤 Place Order</button>
+        <button class="modal-btn wa" onclick="orderViaWhatsApp()">💬 Order via WhatsApp</button>
+      </div>
+      <p style="font-size:11px; color:var(--muted); text-align:center; margin-top:14px;">We'll contact you on WhatsApp to confirm your order</p>
     </div>
   </div>
 </div>
 
-<div id="screen-login" class="screen active">
-  <div class="card login-card">
-    <div style="text-align:center;margin-bottom:16px">
-      <div style="font-size:36px">📦</div>
-      <h2 style="font-size:19px;margin-top:6px">MS Glowing Orders</h2>
-      <p style="font-size:12px;color:var(--muted)">Login to continue</p>
-    </div>
-    <div class="form-group"><label class="form-label">Email</label><input id="loginEmail" class="form-input" type="email" placeholder="admin@msglowing.lk" autocomplete="username"></div>
-    <div class="form-group"><label class="form-label">Password</label><input id="loginPass" class="form-input" type="password" placeholder="Password" autocomplete="current-password"></div>
-    <div id="loginError" style="display:none;background:var(--danger-light);color:var(--danger);padding:12px;border-radius:8px;font-size:13px;margin-bottom:12px;font-weight:600;text-align:center"></div>
-    <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
-    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
-      <button class="btn btn-outline" onclick="openCustomerLinkModal()">🛒 Customer Order Form Link</button>
+<!-- SUCCESS MODAL -->
+<div id="successModal" class="modal-bg success-modal">
+  <div class="modal">
+    <div class="success-body">
+      <div class="success-icon">✓</div>
+      <h2>Order Placed!</h2>
+      <p>Thank you! We've received your order and will contact you shortly on WhatsApp.</p>
+      <div class="success-ref" id="successRef">REF</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="modal-btn primary" onclick="closeSuccessModal()">Continue Shopping</button>
+      </div>
     </div>
   </div>
 </div>
 
-<div id="screen-customer" class="screen">
-  <div id="customerFormContainer">
-    <div class="cust-brand"><h2>🛍 MS Glowing</h2><p>Place your order easily</p></div>
-    <div class="card">
-      <div class="form-group"><label class="form-label">Your Name <span class="req">*</span></label><input id="c_name" class="form-input" placeholder="e.g. Nimal Perera"></div>
-      <div class="form-group"><label class="form-label">Phone <span class="req">*</span></label><input id="c_phone" class="form-input" type="tel" placeholder="e.g. 0771234567"></div>
-      <div class="form-group"><label class="form-label">Address <span class="req">*</span></label><textarea id="c_address" class="form-textarea" rows="2" placeholder="No, Street, Town"></textarea></div>
-      <div class="form-group"><label class="form-label">District</label><select id="c_district" class="form-select"><option value="">-- Select District --</option></select></div>
-      <div class="form-group"><label class="form-label">City</label><input id="c_city" class="form-input" placeholder="e.g. Maharagama"></div>
-      <div class="form-group">
-        <label class="form-label">Item <span class="req">*</span></label>
-        <select id="c_item" class="form-select"><option value="">-- Select Item --</option></select>
-      </div>
-      <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="c_qty" class="form-input" type="number" min="1" value="1"></div>
-      <div class="form-group"><label class="form-label">Note (optional)</label><input id="c_note" class="form-input" placeholder="Color, size, special request..."></div>
-      <div class="action-group">
-        <button class="btn btn-primary" onclick="submitCustomerOrderToSystem()">📤 Send Order</button>
-        <button class="btn btn-wa" onclick="sendCustomerOrderWa()">💬 Send via WhatsApp</button>
-      </div>
-      <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:12px">We'll contact you soon on WhatsApp to confirm</p>
-    </div>
-  </div>
-</div>
-
-<div id="screen-dashboard" class="screen">
-  <div class="card" id="customerOrdersCard" hidden>
-    <div class="card-title">🆕 Customer Orders (Pending Review) <span id="customerOrdersCount" style="background:var(--warning);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700"></span></div>
-    <div id="customerOrdersList"></div>
-    <button class="btn btn-outline" style="margin-top:8px" onclick="viewAllCustomerOrders()">View All Customer Orders →</button>
-  </div>
-
-  <div class="card">
-    <div class="card-title">🔍 Quick Search</div>
-    <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input id="homeSearch" placeholder="Name, phone, order #, waybill..." oninput="homeSearchRun()">
-      <button class="search-scan-btn" onclick="startScan('homeSearch')">📷</button>
-    </div>
-    <div id="homeSearchResults" class="search-results"></div>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stat-card"><div class="stat-icon pending">⏳</div><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending</div></div>
-    <div class="stat-card"><div class="stat-icon ready">✅</div><div class="stat-num" id="statReady">0</div><div class="stat-label">Ready</div></div>
-    <div class="stat-card"><div class="stat-icon dispatched">🚚</div><div class="stat-num" id="statDispatched">0</div><div class="stat-label">Dispatched</div></div>
-    <div class="stat-card"><div class="stat-icon done">📦</div><div class="stat-num" id="statCompleted">0</div><div class="stat-label">Completed</div></div>
-  </div>
-  <div class="card">
-    <div class="card-title">💰 Money (Completed)</div>
-    <div class="money-grid">
-      <div><div class="m-label">Today COD</div><div class="m-val" id="mToday">Rs 0</div></div>
-      <div><div class="m-label">Total COD</div><div class="m-val" id="mCod">Rs 0</div></div>
-      <div><div class="m-label">Today Profit</div><div class="m-val" id="mTodayProfit" style="color:var(--success)">Rs 0</div></div>
-      <div><div class="m-label">Total Profit</div><div class="m-val" id="mProfit" style="color:var(--success)">Rs 0</div></div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-title">💰 Courier Settlement</div>
-    <div class="money-grid">
-      <div><div class="m-label">Pending COD</div><div class="m-val" id="mPendingCod" style="color:var(--warning)">Rs 0</div></div>
-      <div><div class="m-label">Settled COD</div><div class="m-val" id="mSettledCod" style="color:var(--success)">Rs 0</div></div>
-      <div><div class="m-label">Courier Charges</div><div class="m-val" id="mCharge">Rs 0</div></div>
-      <div><div class="m-label">Net</div><div class="m-val" id="mNet">Rs 0</div></div>
-    </div>
-  </div>
-  <div class="card" id="lowStockCard" hidden>
-    <div class="card-title">⚠️ Low Stock Alerts</div>
-    <div id="lowStockList"></div>
-  </div>
-  <div class="card">
-    <div class="card-title">🚚 Ready to Dispatch</div>
-    <div id="readyList"></div>
-  </div>
-</div>
-
-<div id="screen-form" class="screen">
-  <div class="card">
-    <div class="card-title" id="formTitle">➕ Add New Order</div>
-    <button type="button" class="btn btn-outline" style="margin-bottom:14px" onclick="openWhatsAppParser()">📋 Paste WhatsApp Order</button>
-    <div class="form-group">
-      <label class="form-label">Order Number <span class="auto-badge">AUTO</span></label>
-      <input id="f_orderNumber" class="form-input" placeholder="Auto-generated">
-      <div class="form-hint">Editable. Leave as-is for auto sequence.</div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Waybill ID <span class="auto-badge">AUTO</span></label>
-      <div class="wb-group">
-        <input id="f_waybillId" class="form-input" placeholder="Auto / Scan / Type">
-        <button type="button" class="wb-scan" onclick="startScan('f_waybillId')">📷</button>
-        <select id="f_rangeSelect" class="form-select wb-range" onchange="nextWaybill()"></select>
-        <button type="button" id="wbNextBtn" class="mini-btn primary wb-next" onclick="nextWaybill()">Next</button>
-      </div>
-    </div>
-    <div class="form-group"><label class="form-label">Receiver Name <span class="req">*</span></label><input id="f_receiverName" class="form-input"></div>
-    <div class="form-group">
-      <label class="form-label">Receiver Phone <span class="req">*</span></label>
-      <input id="f_receiverPhone" class="form-input" type="tel" list="customerPhones" onchange="onPhoneChange()">
-      <datalist id="customerPhones"></datalist>
-    </div>
-    <div class="form-group"><label class="form-label">Delivery Address</label><textarea id="f_deliveryAddress" class="form-textarea" rows="2"></textarea></div>
-    <div class="form-group">
-      <label class="form-label">District</label>
-      <select id="f_district" class="form-select" onchange="onDistrictChange()"><option value="">-- Select District --</option></select>
-      <input id="f_districtOther" class="form-input" placeholder="Type district name" hidden style="margin-top:6px">
-    </div>
-    <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
-    <div class="form-group"><label class="form-label">Postal Code</label><input id="f_postalCode" class="form-input" inputmode="numeric"></div>
-    <div class="form-group">
-      <label class="form-label">Item (from Stock)</label>
-      <select id="f_itemSelect" class="form-select" onchange="onItemSelect()"><option value="">-- Select item (optional) --</option></select>
-    </div>
-    <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2"></textarea></div>
-    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="f_quantity" class="form-input" type="number" min="1" value="1"></div>
-    <div class="form-group">
-      <label class="form-label">Courier</label>
-      <input id="f_courier" class="form-input" list="courierList">
-      <datalist id="courierList"></datalist>
-    </div>
-    <div class="form-group"><label class="form-label">Courier Charge</label><input id="f_courierCharge" class="form-input" type="number"></div>
-    <div class="form-group"><label class="form-label">COD <span class="auto-badge">AUTO</span></label><input id="f_cod" class="form-input" type="number"></div>
-    <div class="form-group"><label class="form-label">Actual Value <span class="auto-badge">AUTO</span></label><input id="f_actualValue" class="form-input" type="number"></div>
-    <div class="action-group">
-      <button class="btn btn-primary" id="saveBtn" onclick="saveOrder()">💾 Save Order</button>
-      <button class="btn btn-outline" onclick="cancelForm()">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<div id="screen-orders" class="screen">
-  <div class="search-box">
-    <span class="search-icon">🔍</span>
-    <input id="searchInput" placeholder="Search..." oninput="onSearch()">
-    <button class="search-scan-btn" onclick="startScan('searchInput')">📷</button>
-  </div>
-  <div class="chips" id="statusChips">
-    <button class="chip active" data-f="all" onclick="setFilter('all',this)">All</button>
-    <button class="chip" data-f="customer_order" onclick="setFilter('customer_order',this)">New Customer</button>
-    <button class="chip" data-f="pending" onclick="setFilter('pending',this)">Pending</button>
-    <button class="chip" data-f="ready" onclick="setFilter('ready',this)">Ready</button>
-    <button class="chip" data-f="dispatched" onclick="setFilter('dispatched',this)">Dispatched</button>
-    <button class="chip" data-f="completed" onclick="setFilter('completed',this)">Completed</button>
-    <button class="chip" data-f="returned" onclick="setFilter('returned',this)">Returned</button>
-    <button class="chip" data-f="cancelled" onclick="setFilter('cancelled',this)">Cancelled</button>
-  </div>
-  <div class="chips">
-    <button class="chip" onclick="setQuickDate('all',this)">All Dates</button>
-    <button class="chip" onclick="setQuickDate('today',this)">Today</button>
-    <button class="chip" onclick="setQuickDate('7d',this)">7 Days</button>
-    <button class="chip" onclick="setQuickDate('month',this)">This Month</button>
-  </div>
-  <div class="date-row">
-    <input id="dateFrom" class="form-input" type="date" onchange="onDateChange()">
-    <input id="dateTo" class="form-input" type="date" onchange="onDateChange()">
-    <select id="sortSel" class="form-select" onchange="onDateChange()"><option value="desc">Newest</option><option value="asc">Oldest</option></select>
-  </div>
-  <div class="bulk-bar" id="bulkReadyBar" hidden>
-    <span class="bulk-info" id="bulkReadyInfo">0 selected</span>
-    <div class="row-inline" style="flex:1;justify-content:flex-end">
-      <button class="btn btn-outline" style="color:var(--text);background:#fff" onclick="selectAllPending()">Select All Pending</button>
-      <button class="btn btn-outline" style="color:var(--text);background:#fff" onclick="clearSelection()">Clear</button>
-      <button class="btn btn-success" onclick="bulkMarkReady()">✅ Mark Ready</button>
-    </div>
-  </div>
-  <div id="ordersList"></div>
-  <button class="btn btn-outline" id="loadMoreBtn" hidden onclick="loadMore()">Load more</button>
-</div>
-
-<div id="screen-detail" class="screen"><div id="detailContent"></div></div>
-
-<div id="screen-export" class="screen">
-  <div class="card">
-    <div class="card-title">📊 Export Courier Excel</div>
-    <div class="form-group"><label class="form-label">Date From</label><input id="expDateFrom" class="form-input" type="date" onchange="renderExportPreview()"></div>
-    <div class="form-group"><label class="form-label">Date To</label><input id="expDateTo" class="form-input" type="date" onchange="renderExportPreview()"></div>
-    <div class="form-group">
-      <label class="form-label">Status</label>
-      <select id="expStatus" class="form-select" onchange="renderExportPreview()">
-        <option value="ready" selected>Ready (Default)</option>
-        <option value="pending">Pending</option>
-        <option value="dispatched">Dispatched</option>
-        <option value="completed">Completed</option>
-        <option value="customer_order">New Customer</option>
-        <option value="all">All</option>
-      </select>
-    </div>
-    <button class="btn btn-primary" onclick="exportFiltered()">📥 Export Courier Excel</button>
-  </div>
-  <div class="card">
-    <div class="card-title">👁 Preview (<span id="previewCount">0</span>)</div>
-    <div id="exportPreview"></div>
-  </div>
-  <div class="card" id="bulkCompleteCard" hidden>
-    <div class="card-title">✅ Complete Orders</div>
-    <div id="bulkReadyInfo2" style="font-size:13px;margin-bottom:10px;padding:10px;background:var(--soft);border-radius:8px"></div>
-    <button class="btn btn-purple" id="bulkCompleteBtn" onclick="bulkCompleteExported()">📦 Complete Ready Orders</button>
-  </div>
-</div>
-
-<div id="screen-admin" class="screen">
-  <div class="chips">
-    <button class="chip active" id="atab-items" onclick="switchAdminTab('items')">📦 Items</button>
-    <button class="chip" id="atab-stock" onclick="switchAdminTab('stock')">🔢 Stock</button>
-    <button class="chip" id="atab-ranges" onclick="switchAdminTab('ranges')">🚚 Waybill</button>
-    <button class="chip" id="atab-couriers" onclick="switchAdminTab('couriers')">🚛 Couriers</button>
-    <button class="chip" id="atab-users" onclick="switchAdminTab('users')">👥 Users</button>
-    <button class="chip" id="atab-customers" onclick="switchAdminTab('customers')">👤 Customers</button>
-    <button class="chip" id="atab-logs" onclick="switchAdminTab('logs')">📜 Logs</button>
-    <button class="chip" id="atab-settings" onclick="switchAdminTab('settings')">⚙️ Settings</button>
-  </div>
-  <div id="admin-items">
-    <div class="card">
-      <div class="card-title">Add New Item</div>
-      <div class="form-group"><input id="newItemName" class="form-input" placeholder="Item name"></div>
-      <div class="row-inline" style="margin-bottom:12px">
-        <input id="newItemStock" class="form-input" type="number" placeholder="Stock" style="flex:1">
-        <input id="newItemPrice" class="form-input" type="number" placeholder="Price" style="flex:1">
-        <input id="newItemCost" class="form-input" type="number" placeholder="Cost" style="flex:1">
-        <input id="newItemLow" class="form-input" type="number" placeholder="Low" style="flex:1">
-      </div>
-      <button class="btn btn-primary" onclick="addItem()">➕ Add Item</button>
-    </div>
-    <div class="card"><div class="card-title">Items List</div><div id="adminItemsList"></div></div>
-  </div>
-  <div id="admin-stock" hidden>
-    <div class="card">
-      <div class="card-title">🔢 Stock Management</div>
-      <div class="form-hint" style="margin-bottom:12px">Update stock for each item. Click "Save All" to apply all changes.</div>
-      <div id="stockList"></div>
-      <button class="btn btn-primary" style="margin-top:12px" onclick="saveAllStock()">💾 Save All Stock</button>
-    </div>
-  </div>
-  <div id="admin-ranges" hidden>
-    <div class="card">
-      <div class="card-title">Add Waybill Range</div>
-      <div class="form-group"><input id="newRangeLabel" class="form-input" placeholder="Label"></div>
-      <div class="form-group"><input id="newRangeStart" class="form-input" placeholder="Start"></div>
-      <div class="form-group"><input id="newRangeEnd" class="form-input" placeholder="End"></div>
-      <button class="btn btn-primary" onclick="addRange()">➕ Add Range</button>
-    </div>
-    <div class="card"><div class="card-title">Ranges</div><div id="adminRangesList"></div></div>
-  </div>
-  <div id="admin-couriers" hidden>
-    <div class="card">
-      <div class="card-title">Add Courier</div>
-      <div class="form-group"><input id="newCourierName" class="form-input" placeholder="Courier name"></div>
-      <div class="form-group"><input id="newCourierPhone" class="form-input" placeholder="Phone"></div>
-      <div class="form-group"><input id="newCourierCharge" class="form-input" type="number" placeholder="Default charge (Rs.)"></div>
-      <button class="btn btn-primary" onclick="addCourier()">➕ Add Courier</button>
-    </div>
-    <div class="card"><div class="card-title">Couriers</div><div id="adminCouriersList"></div></div>
-  </div>
-  <div id="admin-users" hidden>
-    <div class="card">
-      <div class="card-title">Add User Role</div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">First create user in Supabase → Auth → Users. Then add role here.</p>
-      <div class="form-group"><input id="newUserEmail" class="form-input" placeholder="Email"></div>
-      <div class="form-group"><input id="newUserFull" class="form-input" placeholder="Full Name"></div>
-      <div class="form-group"><select id="newUserRole" class="form-select"><option value="user">User</option><option value="admin">Admin</option></select></div>
-      <button class="btn btn-primary" onclick="addUserRole()">➕ Add Role</button>
-    </div>
-    <div class="card"><div class="card-title">User Roles</div><div id="adminUsersList"></div></div>
-  </div>
-  <div id="admin-customers" hidden>
-    <div class="card"><div class="card-title">Customers</div><div id="custList"></div></div>
-  </div>
-  <div id="admin-logs" hidden>
-    <div class="card"><div class="card-title">Activity Logs</div><div id="logList"></div></div>
-  </div>
-  <div id="admin-settings" hidden>
-    <div class="card">
-      <div class="card-title">🔢 Order Number Settings</div>
-      <div class="form-group">
-        <label class="form-label">Prefix (optional)</label>
-        <input id="set_ord_prefix" class="form-input" placeholder="e.g. MS-">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Next Number</label>
-        <input id="set_ord_next" class="form-input" type="number" placeholder="1000">
-        <div class="settings-preview" id="set_ord_preview">Next order will be: 1000</div>
-      </div>
-      <button class="btn btn-primary" onclick="saveOrderNumberSettings()">💾 Save</button>
-    </div>
-    <div class="card">
-      <div class="card-title">🚚 Courier Defaults</div>
-      <div class="form-group">
-        <label class="form-label">Default Courier</label>
-        <select id="set_courier_name" class="form-select"><option value="">-- None --</option></select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Default Charge (Rs.)</label>
-        <input id="set_courier_charge" class="form-input" type="number" placeholder="350">
-      </div>
-      <button class="btn btn-primary" onclick="saveCourierSettings()">💾 Save</button>
-    </div>
-    <div class="card">
-      <div class="card-title">💬 WhatsApp Message Templates</div>
-      <div class="form-hint" style="margin-bottom:10px">Placeholders: {name}, {order_number}, {description}, {qty}, {cod}, {waybill}, {courier}, {shop}</div>
-      <div class="form-group">
-        <label class="form-label">Confirm Message</label>
-        <textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Dispatch Message</label>
-        <textarea id="set_msg_dispatch" class="form-textarea" rows="3"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Delivered Message</label>
-        <textarea id="set_msg_delivered" class="form-textarea" rows="3"></textarea>
-      </div>
-      <button class="btn btn-primary" onclick="saveMessagesSettings()">💾 Save</button>
-    </div>
-    <div class="card">
-      <div class="card-title">🛡 Backup & Restore</div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Download full database backup (all tables). Store safely in Google Drive.</p>
-      <div class="action-group">
-        <button class="btn btn-success" onclick="downloadBackup()">📥 Download Full Backup (JSON)</button>
-        <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">📤 Restore from Backup</button>
-        <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
-      </div>
-      <p style="font-size:11px;color:var(--danger);margin-top:12px;font-weight:600">⚠️ Restore will REPLACE all current data. Backup first!</p>
-    </div>
-  </div>
-</div>
-
-<div class="bottom-bar" id="bottomBar" hidden>
-  <div class="nav">
-    <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Home</button>
-    <button data-screen="form" onclick="startAdd()"><span class="nav-icon">➕</span>Add</button>
-    <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders<span class="nav-badge" id="navOrdersBadge" hidden>0</span></button>
-    <button data-screen="export" onclick="showScreen('export')"><span class="nav-icon">📊</span>Export</button>
-    <button data-screen="admin" id="navAdminBtn" onclick="showScreen('admin')"><span class="nav-icon">⚙️</span>Admin</button>
-  </div>
-  <div class="credit-bar">Develop by Prabhath Sudarsha - 071 3422529</div>
-</div>
-
-<button class="fab" id="fab" hidden onclick="startAdd()">+</button>
 <div class="toast" id="toast"></div>
-<div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingText">Loading...</div></div>
 
-<div id="scanModal" class="scan-modal" hidden>
-  <h3>📷 Scan Barcode</h3>
-  <div id="qrReader" class="qr-reader"></div>
-  <button class="btn btn-outline" style="margin-top:20px;max-width:280px" onclick="stopScan()">Cancel</button>
-</div>
-
-<div id="modalOverlay" class="modal-overlay" hidden>
-  <div class="modal-card">
-    <div class="modal-title" id="modalTitle"></div>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-primary" type="button" id="modalSaveBtn" onclick="modalSaveClick()">Save</button>
-    </div>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ========== SUPABASE CONFIG ==========
@@ -614,617 +567,220 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // =====================================
 
 const OWNER_WHATSAPP = '94713422529';
-const LS = { dark:'bs_dark' };
-const SHOP = 'MS Glowing';
 const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
 
-const state = {
-  user:null,
-  orders:[], items:[], ranges:[], couriers:[], customers:[], logs:[], roles:[],
-  settings: {
-    order_number: { next: 1000, prefix: '' },
-    courier: { default_name: 'Koombiyo Delivery', default_charge: 350 },
-    messages: { confirm:'', dispatch:'', delivered:'' }
-  },
-  filter:'all', search:'', dateFrom:'', dateTo:'', sort:'desc', shown:40,
-  editingId:null, loading:false, selectedPending:new Set(),
-  currentScreen:'login', realtimeChannel:null, publicCatalog:[],
-  homeSearch:'', stockEdits:{}
-};
-let qrScanner = null;
-let modalOnSave = null;
-let scanTarget = null;
-const CUSTOMER_MODE = (new URLSearchParams(location.search).get('order') === '1') || (location.hash === '#order');
+let allItems = [];
+let filteredItems = [];
+let activeCategory = 'all';
+let currentProduct = null;
+let currentQty = 1;
 
 const el = id => document.getElementById(id);
-const num = n => Number(n)||0;
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num = n => Number(n)||0;
 const fmtRs = n => 'Rs ' + num(n).toLocaleString('en-US');
-const fmtDate = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); };
-const fmtDateTime = iso => { if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return '-'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); };
-const initials = n => { if(!n) return '?'; const p=String(n).trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); };
-const normPhone = p => String(p||'').replace(/\D/g,'').slice(-9);
-function waNumber(p){ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d='94'+d.slice(1); else if(d.startsWith('94')){} else if(d.length===9) d='94'+d; else if(d.length>9) d='94'+d.slice(-9); return d; }
-function waLink(phone, text){ return 'https://wa.me/'+waNumber(phone)+'?text='+encodeURIComponent(text||''); }
-function formatPhoneForCourier(p){ let d=String(p||'').replace(/\D/g,''); if (d.length===10 && d.startsWith('0')) d=d.slice(1); return d; }
 
-function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2400); }
-function setLoading(show, text){ state.loading=!!show; el('loading').classList.toggle('show', !!show); if(text) el('loadingText').textContent=text; }
-function populateDistricts(){
-  const sel = el('f_district');
-  sel.innerHTML = '<option value="">-- Select District --</option>' + DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('') + '<option value="__other__">➕ Other</option>';
-  const csel = el('c_district');
-  if (csel) csel.innerHTML = '<option value="">-- Select District --</option>' + DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('');
-}
-function toggleTheme(){
-  const dark = document.documentElement.getAttribute('data-theme')==='dark';
-  if (dark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem(LS.dark,'0'); }
-  else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem(LS.dark,'1'); }
-  updateThemeBtn();
-}
-function updateThemeBtn(){ if(el('themeBtn')) el('themeBtn').textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; }
-
-function openModal(title, bodyHtml, onSave, saveText){
-  el('modalTitle').textContent = title;
-  el('modalBody').innerHTML = bodyHtml;
-  modalOnSave = onSave || null;
-  el('modalSaveBtn').textContent = saveText || 'Save';
-  el('modalOverlay').hidden = false;
-}
-function closeModal(){ el('modalOverlay').hidden = true; modalOnSave = null; }
-async function modalSaveClick(){
-  if (typeof modalOnSave !== 'function'){ closeModal(); return; }
-  const btn = el('modalSaveBtn'); btn.disabled = true;
-  try { await modalOnSave(); }
-  catch(e){ toast(e.message||'Error','error'); }
-  finally { btn.disabled = false; }
+function toast(msg, type){
+  const t = el('toast'); t.textContent = msg;
+  t.className = 'toast show ' + (type||'');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.className='toast', 2800);
 }
 
-// ===== SUPABASE HELPERS =====
-async function fetchCoreData(){
-  const [orders, items, ranges, couriers, customers] = await Promise.all([
-    sb.from('orders').select('*').order('created_at',{ascending:false}).limit(500),
-    sb.from('items').select('*').order('name'),
-    sb.from('waybill_ranges').select('*').order('created_at'),
-    sb.from('couriers').select('*').order('name'),
-    sb.from('customers').select('*').order('updated_at',{ascending:false}).limit(1000)
-  ]);
-  if (orders.error) throw orders.error;
-  state.orders = orders.data || [];
-  state.items = items.data || [];
-  state.ranges = ranges.data || [];
-  state.couriers = couriers.data || [];
-  state.customers = customers.data || [];
-}
-
-async function loadSettings(){
-  const { data, error } = await sb.from('settings').select('*');
-  if (error){ console.error('Settings fetch error:', error); return; }
-  (data||[]).forEach(s => {
-    if (s.key === 'order_number') state.settings.order_number = s.value || { next: 1000, prefix: '' };
-    if (s.key === 'courier') state.settings.courier = s.value || { default_name: '', default_charge: 0 };
-    if (s.key === 'messages') state.settings.messages = s.value || { confirm:'', dispatch:'', delivered:'' };
-  });
-}
-
-async function saveSettings(key, value){
-  const { error } = await sb.from('settings').upsert({
-    key: key, value: value, updated_at: new Date().toISOString()
-  }, { onConflict: 'key' });
-  if (error) throw error;
-  state.settings[key] = value;
-}
-
-async function loadAdminData(){
-  if (!state.user || state.user.role!=='admin') return;
-  const [logs, roles] = await Promise.all([
-    sb.from('activity_logs').select('*').order('timestamp',{ascending:false}).limit(100),
-    sb.from('user_roles').select('*').order('username')
-  ]);
-  state.logs = logs.data || [];
-  state.roles = roles.data || [];
-}
-
-async function logActivity(action, details){
+// Load items
+async function loadProducts(){
   try {
-    await sb.from('activity_logs').insert({
-      username: state.user ? state.user.email : 'system',
-      action: action, details: details || ''
-    });
-  } catch(e){ console.error(e); }
-}
-
-async function upsertCustomer(data){
-  const phone = String(data.receiver_phone||'').trim();
-  if (!phone) return;
-  await sb.from('customers').upsert({
-    phone: phone, name: data.receiver_name||'',
-    address: data.delivery_address||'', district: data.district||'',
-    city: data.city||'', updated_at: new Date().toISOString()
-  }, { onConflict: 'phone' });
-}
-
-// ===== STOCK ADJUSTMENT =====
-async function adjustStock(itemId, delta){
-  if (!itemId || !delta) return;
-  const item = state.items.find(i => String(i.id) === String(itemId));
-  if (!item) return;
-  const newStock = num(item.stock) + delta;
-  await sb.from('items').update({ stock: newStock }).eq('id', itemId);
-  item.stock = newStock;
-}
-
-// ===== AUTH =====
-async function checkSession(){
-  const { data: { session } } = await sb.auth.getSession();
-  if (session && session.user){
-    const email = session.user.email;
-    const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).maybeSingle();
-    state.user = {
-      email: email,
-      role: roleData ? roleData.role : 'user',
-      name: roleData ? roleData.full_name : email,
-      id: session.user.id
-    };
-    return true;
-  }
-  return false;
-}
-
-async function doLogin(){
-  const email = el('loginEmail').value.trim();
-  const password = el('loginPass').value.trim();
-  const errorBox = el('loginError');
-  errorBox.style.display = 'none';
-  errorBox.textContent = '';
-  
-  if (!email || !password){
-    errorBox.textContent = '⚠️ Enter email & password';
-    errorBox.style.display = 'block';
-    return;
-  }
-  setLoading(true,'Logging in...');
-  try {
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      let msg = error.message || 'Login failed';
-      if (error.code === 'invalid_credentials') msg = 'Invalid email or password';
-      else if (error.code === 'email_not_confirmed') msg = 'Email not confirmed. Contact admin.';
-      throw new Error(msg);
-    }
-    const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).maybeSingle();
-    state.user = {
-      email: email, role: roleData ? roleData.role : 'user',
-      name: roleData ? roleData.full_name : email, id: data.user.id
-    };
-    await initApp();
+    const { data, error } = await sb.from('items')
+      .select('*')
+      .eq('active', true)
+      .order('sort_order', {ascending:true})
+      .order('name');
+    if (error) throw error;
+    allItems = data || [];
+    buildCategories();
+    applyFilter();
   } catch(e){
-    console.error('Login error:', e);
-    errorBox.textContent = '❌ ' + (e.message || 'Login failed');
-    errorBox.style.display = 'block';
-    toast('❌ ' + (e.message || 'Login failed'),'error');
+    console.error(e);
+    el('emptyProducts').hidden = false;
+    el('productGrid').innerHTML = '';
   }
-  finally { setLoading(false); }
 }
 
-async function logout(){
-  if (!confirm('Logout?')) return;
-  await sb.auth.signOut();
-  state.user = null;
-  if (state.realtimeChannel){ sb.removeChannel(state.realtimeChannel); state.realtimeChannel = null; }
-  location.reload();
-}
-
-function showLogin(){
-  if (CUSTOMER_MODE) return;
-  state.currentScreen = 'login';
-  el('screen-login').classList.add('active');
-  el('mainHeader').hidden = true;
-  el('bottomBar').hidden = true;
-  document.querySelectorAll('.screen').forEach(s=>{ if(s.id!=='screen-login') s.classList.remove('active'); });
-}
-
-// ===== REALTIME =====
-function setupRealtime(){
-  if (state.realtimeChannel) return;
-  state.realtimeChannel = sb
-    .channel('ms-glowing-changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
-      handleOrderChange(payload);
-    })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, (payload) => {
-      handleItemChange(payload);
-    })
-    .subscribe((status) => { console.log('Realtime:', status); });
-}
-
-function handleOrderChange(payload){
-  const ev = payload.eventType;
-  if (ev === 'INSERT'){
-    if (!state.orders.find(o=>o.id===payload.new.id)) state.orders.unshift(payload.new);
-    if (payload.new.source === 'customer') {
-      toast('🆕 New customer order: ' + payload.new.receiver_name);
-    } else {
-      toast('🔔 New order: ' + payload.new.receiver_name);
-    }
-  } else if (ev === 'UPDATE'){
-    const idx = state.orders.findIndex(o=>o.id===payload.new.id);
-    if (idx !== -1) state.orders[idx] = payload.new;
-    if (state.currentScreen === 'detail' && state.editingId === payload.new.id) openDetail(payload.new.id);
-  } else if (ev === 'DELETE'){
-    state.orders = state.orders.filter(o=>o.id!==payload.old.id);
-  }
-  renderAll();
-  if (state.currentScreen === 'export') renderExportPreview();
-}
-
-function handleItemChange(payload){
-  const ev = payload.eventType;
-  if (ev === 'INSERT'){ state.items.push(payload.new); }
-  else if (ev === 'UPDATE'){
-    const idx = state.items.findIndex(i=>i.id===payload.new.id);
-    if (idx !== -1) state.items[idx] = payload.new;
-  } else if (ev === 'DELETE'){
-    state.items = state.items.filter(i=>i.id!==payload.old.id);
-  }
-  populateAllSelects();
-  renderAll();
-  if (state.currentScreen === 'admin') renderAdmin();
-}
-
-// ===== APP INIT =====
-async function initApp(){
-  el('screen-login').classList.remove('active');
-  el('mainHeader').hidden = false;
-  el('bottomBar').hidden = false;
-  const admin = state.user.role === 'admin';
-  el('headerSubtitle').textContent = state.user.name + ' (' + state.user.role + ')';
-  el('navAdminBtn').innerHTML = '<span class="nav-icon">'+(admin?'⚙️':'📦')+'</span>'+(admin?'Admin':'Stock');
-  ['ranges','couriers','users','customers','logs','settings','stock'].forEach(t=>{ 
-    const btn = el('atab-'+t); if (btn) btn.style.display = admin ? '' : 'none';
+function buildCategories(){
+  const cats = ['all', ...new Set(allItems.map(i=>i.category).filter(Boolean))];
+  const box = el('categoryFilter');
+  box.innerHTML = cats.map(c => 
+    '<button class="cat-chip' + (c===activeCategory?' active':'') + '" data-cat="' + esc(c) + '">' +
+    (c==='all' ? '🛍️ All' : esc(c)) + '</button>'
+  ).join('');
+  
+  box.querySelectorAll('.cat-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.cat;
+      buildCategories();
+      applyFilter();
+    });
   });
-
-  setLoading(true,'Loading...');
-  try {
-    await loadSettings();
-    await fetchCoreData();
-    if (admin) await loadAdminData();
-    populateAllSelects();
-    renderAll();
-    renderSettingsForm();
-    showScreen('dashboard');
-    setupRealtime();
-  } catch(e){ toast('Load error: ' + e.message, 'error'); }
-  finally { setLoading(false); }
 }
 
-async function refreshData(){
-  setLoading(true,'Refreshing...');
-  try {
-    await loadSettings();
-    await fetchCoreData();
-    if (state.user.role==='admin') await loadAdminData();
-    populateAllSelects();
-    renderAll();
-    renderSettingsForm();
-    if (state.currentScreen === 'export') renderExportPreview();
-    if (state.currentScreen === 'admin') renderAdmin();
-    toast('✅ Refreshed');
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
+function applyFilter(){
+  if (activeCategory === 'all') filteredItems = allItems;
+  else filteredItems = allItems.filter(i => i.category === activeCategory);
+  renderProducts();
 }
 
-// ===== ORDER NUMBER =====
-function previewNextOrderNumber(){
-  const cfg = state.settings.order_number || { next: 1000, prefix: '' };
-  return (cfg.prefix || '') + String(cfg.next);
-}
-
-function fillTemplate(template, data){
-  return (template || '')
-    .replace(/{name}/g, data.name || '')
-    .replace(/{order_number}/g, data.order_number || '')
-    .replace(/{description}/g, data.description || '')
-    .replace(/{qty}/g, data.qty || '1')
-    .replace(/{cod}/g, data.cod || '0')
-    .replace(/{waybill}/g, data.waybill || '-')
-    .replace(/{courier}/g, data.courier || '-')
-    .replace(/{shop}/g, SHOP);
-}
-
-function populateAllSelects(){
-  const sel = el('f_itemSelect'); const cur = sel.value;
-  sel.innerHTML = '<option value="">-- Select item (optional) --</option>' + state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' (Stock: '+i.stock+' · Rs.'+i.price+')</option>').join('');
-  if (cur) sel.value = cur;
+function renderProducts(){
+  const grid = el('productGrid');
+  const empty = el('emptyProducts');
   
-  const rs = el('f_rangeSelect'); const curR = rs.value;
-  rs.innerHTML = state.ranges.length ? state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+' ('+esc(r.start_code)+'-'+esc(r.end_code)+')</option>').join('') : '<option value="">No range</option>';
-  if (curR) rs.value = curR;
-  const hasRanges = state.ranges.length > 0;
-  rs.hidden = !hasRanges; el('wbNextBtn').hidden = !hasRanges;
-  
-  el('courierList').innerHTML = state.couriers.map(c=>'<option value="'+esc(c.name)+'">').join('');
-  el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
-  
-  // Settings: courier dropdown
-  const sc = el('set_courier_name');
-  if (sc) {
-    sc.innerHTML = '<option value="">-- None --</option>' + state.couriers.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+' ('+fmtRs(c.charge||0)+')</option>').join('');
-  }
-}
-
-function onDistrictChange(){
-  const v = el('f_district').value; const other = el('f_districtOther');
-  if (v === '__other__'){ other.hidden = false; other.focus(); } else { other.hidden = true; other.value = ''; }
-}
-function getDistrictValue(){ const v = el('f_district').value; return v === '__other__' ? el('f_districtOther').value.trim() : v; }
-function setDistrictValue(val){
-  val = String(val||'').trim();
-  const sel = el('f_district'), other = el('f_districtOther');
-  if (!val){ sel.value=''; other.hidden=true; other.value=''; return; }
-  const match = DISTRICTS.find(d=>d.toLowerCase()===val.toLowerCase());
-  if (match){ sel.value = match; other.hidden=true; other.value=''; }
-  else { sel.value='__other__'; other.hidden=false; other.value = val; }
-}
-
-function recalcValues(){
-  const itemId = el('f_itemSelect').value; if (!itemId) return;
-  const it = state.items.find(i=>String(i.id)===String(itemId)); if (!it) return;
-  const qty = Math.max(1, parseInt(el('f_quantity').value,10)||1);
-  const charge = parseFloat(el('f_courierCharge').value)||0;
-  const itemTotal = num(it.price) * qty;
-  el('f_actualValue').value = itemTotal;
-  el('f_cod').value = itemTotal + charge;
-}
-function onItemSelect(){
-  const id = el('f_itemSelect').value; if(!id) return;
-  const it = state.items.find(i=>String(i.id)===String(id));
-  if (it){ el('f_description').value = it.name; recalcValues(); }
-}
-el('f_quantity').addEventListener('input', recalcValues);
-el('f_courierCharge').addEventListener('input', recalcValues);
-el('f_courier').addEventListener('change', e=>{
-  const selected = state.couriers.find(c => c.name === e.target.value);
-  if (selected && num(selected.charge) > 0) {
-    el('f_courierCharge').value = num(selected.charge);
-    recalcValues();
-  }
-});
-
-function onPhoneChange(){
-  const p = normPhone(el('f_receiverPhone').value);
-  if (p.length < 9) return;
-  const c = state.customers.find(c=>normPhone(c.phone)===p);
-  if (c){
-    if (!el('f_receiverName').value) el('f_receiverName').value = c.name||'';
-    if (!el('f_deliveryAddress').value) el('f_deliveryAddress').value = c.address||'';
-    if (!getDistrictValue()) setDistrictValue(c.district||'');
-    if (!el('f_city').value) el('f_city').value = c.city||'';
-    toast('👤 '+(c.name||'Customer')+' found');
-  }
-}
-
-// ===== WAYBILL =====
-async function getNextWaybill(rangeId){
-  let r = rangeId ? state.ranges.find(x=>String(x.id)===String(rangeId)) : state.ranges[0];
-  if (!r) throw new Error('No waybill range defined');
-  const m1 = r.start_code.match(/^(.*?)(\d+)$/);
-  const m2 = r.end_code.match(/^(.*?)(\d+)$/);
-  if (!m1 || !m2) throw new Error('Invalid range codes');
-  const prefix = m1[1], startNum = parseInt(m1[2],10), endNum = parseInt(m2[2],10), pad = m1[2].length;
-  let maxUsed = null;
-  state.orders.forEach(o=>{
-    if (!o.waybill_id) return;
-    const info = o.waybill_id.match(/^(.*?)(\d+)$/);
-    if (!info) return;
-    if (info[1].toLowerCase() !== prefix.toLowerCase()) return;
-    const n = parseInt(info[2],10);
-    if (n >= startNum && n <= endNum && (maxUsed===null || n > maxUsed)) maxUsed = n;
-  });
-  const next = maxUsed===null ? startNum : maxUsed+1;
-  if (next > endNum) throw new Error('Waybill range exhausted: '+r.label);
-  return prefix + String(next).padStart(pad,'0');
-}
-
-async function autoFillWaybill(){
-  if (!state.ranges.length) return;
-  try { const wb = await getNextWaybill(el('f_rangeSelect').value); if (wb) el('f_waybillId').value = wb; } catch(e){}
-}
-async function nextWaybill(){
-  if (!state.ranges.length){ toast('Add waybill range in Admin first','error'); return; }
-  try { const wb = await getNextWaybill(el('f_rangeSelect').value); el('f_waybillId').value = wb; toast('Waybill: '+wb); }
-  catch(e){ toast(e.message,'error'); }
-}
-
-// ===== SCAN =====
-function startScan(targetId){
-  scanTarget = targetId;
-  el('scanModal').hidden = false;
-  if (typeof Html5Qrcode === 'undefined'){ toast('Scanner not loaded','error'); stopScan(); return; }
-  try {
-    qrScanner = new Html5Qrcode("qrReader");
-    qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 260, height: 140 } },
-      (text) => {
-        if (scanTarget) {
-          const target = el(scanTarget);
-          if (target) {
-            target.value = text;
-            if (scanTarget === 'homeSearch') homeSearchRun();
-            if (scanTarget === 'searchInput') onSearch();
-          }
-        }
-        stopScan();
-        toast('📷 Scanned: '+text);
-      }, () => {}
-    ).catch(err => { toast('Camera error: '+err,'error'); stopScan(); });
-  } catch(e){ toast('Error: '+e.message,'error'); stopScan(); }
-}
-function stopScan(){
-  if (qrScanner){ try { qrScanner.stop().then(()=>{ qrScanner.clear(); qrScanner = null; }).catch(()=>{ qrScanner = null; }); } catch(e){ qrScanner = null; } }
-  el('scanModal').hidden = true;
-  scanTarget = null;
-}
-
-// ===== HOME SEARCH =====
-function homeSearchRun(){
-  const q = el('homeSearch').value.trim().toLowerCase();
-  state.homeSearch = q;
-  const box = el('homeSearchResults');
-  if (!q) { box.innerHTML = ''; return; }
-  
-  const results = state.orders.filter(o => 
-    String(o.receiver_name||'').toLowerCase().includes(q) ||
-    String(o.receiver_phone||'').toLowerCase().includes(q) ||
-    String(o.order_number||'').toLowerCase().includes(q) ||
-    String(o.waybill_id||'').toLowerCase().includes(q) ||
-    String(o.description||'').toLowerCase().includes(q)
-  ).slice(0, 10);
-  
-  if (!results.length) {
-    box.innerHTML = '<div class="empty-state" style="padding:16px"><div>No results found</div></div>';
+  if (!filteredItems.length){
+    grid.innerHTML = '';
+    empty.hidden = false;
     return;
   }
+  empty.hidden = true;
   
-  box.innerHTML = results.map(o => `
-    <div class="search-result-item" onclick="openDetail('${o.id}')">
-      <div class="order-avatar" style="width:36px;height:36px;font-size:13px">${esc(initials(o.receiver_name))}</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:600;font-size:13px">${esc(o.receiver_name)}</div>
-        <div style="font-size:11px;color:var(--muted)">${esc(o.order_number)} • ${esc(o.waybill_id||'No WB')} • ${esc(o.receiver_phone)}</div>
+  grid.innerHTML = filteredItems.map(item => {
+    const hasOffer = item.offer_price && item.offer_price > 0 && item.offer_price < item.price;
+    const priceNow = hasOffer ? item.offer_price : item.price;
+    const outOfStock = (item.stock || 0) <= 0;
+    const imageHtml = item.image_url 
+      ? `<img class="product-img" src="${esc(item.image_url)}" alt="${esc(item.name)}" loading="lazy">`
+      : `<div class="product-placeholder">👜</div>`;
+    const offerBadge = hasOffer ? `<div class="badge-offer">SALE</div>` : '';
+    const outBadge = outOfStock ? `<div class="badge-out">OUT OF STOCK</div>` : '';
+    const oldPrice = hasOffer ? `<span class="price-old">${fmtRs(item.price)}</span>` : '';
+    
+    return `
+      <div class="product" onclick="openProduct('${item.id}')">
+        <div class="product-img-wrap">
+          ${imageHtml}
+          ${offerBadge}
+          ${outBadge}
+        </div>
+        <div class="product-body">
+          ${item.category ? `<div class="product-cat">${esc(item.category)}</div>` : ''}
+          <div class="product-name">${esc(item.name)}</div>
+          <div class="product-price">
+            <span class="price-now">${fmtRs(priceNow)}</span>
+            ${oldPrice}
+          </div>
+          <button class="product-btn" ${outOfStock?'disabled':''} onclick="event.stopPropagation(); openProduct('${item.id}')">
+            ${outOfStock ? 'Out of Stock' : 'Order Now'}
+          </button>
+        </div>
       </div>
-      <div style="text-align:right">
-        <span class="badge badge-${o.status}">${o.status.replace('_',' ')}</span>
-        <div style="font-size:11px;font-weight:700;color:var(--primary)">${fmtRs(o.cod)}</div>
+    `;
+  }).join('');
+}
+
+function openProduct(id){
+  const item = allItems.find(i => String(i.id) === String(id));
+  if (!item) return;
+  currentProduct = item;
+  currentQty = 1;
+  
+  const hasOffer = item.offer_price && item.offer_price > 0 && item.offer_price < item.price;
+  const priceNow = hasOffer ? item.offer_price : item.price;
+  const outOfStock = (item.stock || 0) <= 0;
+  
+  const imageHtml = item.image_url 
+    ? `<img src="${esc(item.image_url)}" alt="${esc(item.name)}">`
+    : `<div class="product-placeholder" style="font-size:80px">👜</div>`;
+  
+  el('productModalContent').innerHTML = `
+    <div class="modal-img">${imageHtml}</div>
+    <div class="modal-body">
+      ${item.category ? `<div class="modal-cat">${esc(item.category)}</div>` : ''}
+      <h2>${esc(item.name)}</h2>
+      ${item.description ? `<div class="modal-desc">${esc(item.description)}</div>` : '<div class="modal-desc" style="color:var(--faint)">No description available</div>'}
+      
+      <div class="modal-price">
+        <span class="now">${fmtRs(priceNow)}</span>
+        ${hasOffer ? `<span class="old">${fmtRs(item.price)}</span>` : ''}
+      </div>
+      
+      ${outOfStock ? `
+        <p style="color:var(--danger); font-weight:600; margin-bottom:16px;">⚠️ This item is currently out of stock</p>
+      ` : `
+        <div class="qty-row">
+          <span class="qty-label">Quantity:</span>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <div class="qty-val" id="qtyDisplay">1</div>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+        </div>
+      `}
+      
+      <div class="modal-actions">
+        ${!outOfStock ? `
+          <button class="modal-btn primary" onclick="openOrderForm()">Order Now</button>
+          <button class="modal-btn wa" onclick="orderProductWhatsApp()">💬 Order via WhatsApp</button>
+        ` : ''}
       </div>
     </div>
-  `).join('');
+  `;
+  el('productModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
 }
 
-// ===== WHATSAPP PARSER =====
-function parseWhatsAppOrder(raw){
-  const text = String(raw||'').replace(/\r/g,'');
-  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
-  const full = text.replace(/\s+/g,' ').trim();
-  const out = {receiver_name:'', receiver_phone:'', delivery_address:'', district:'', city:'', postal_code:'', description:'', quantity:1, cod:'', waybill_id:'', item_id:''};
-  const labelMap = [
-    ['receiver_name', /^(?:name|full name|receiver(?: name)?|නම)\s*[:\-=]\s*(.+)$/i],
-    ['receiver_phone', /^(?:phone|tel|mobile|contact|phone number|receiver phone)\s*[:\-=]\s*(.+)$/i],
-    ['delivery_address', /^(?:address|delivery address)\s*[:\-=]\s*(.+)$/i],
-    ['district', /^(?:district(?: name)?)\s*[:\-=]\s*(.+)$/i],
-    ['city', /^(?:city|town)\s*[:\-=]\s*(.+)$/i],
-    ['postal_code', /^(?:postal(?: code)?|zip(?: code)?)\s*[:\-=]\s*(.+)$/i],
-    ['description', /^(?:item|items|product|description|order)\s*[:\-=]\s*(.+)$/i],
-    ['quantity', /^(?:qty|quantity|count)\s*[:\-=]\s*(.+)$/i],
-    ['cod', /^(?:cod|amount|total)\s*[:\-=]\s*(.+)$/i],
-    ['waybill_id', /^(?:waybill(?: id)?|tracking(?: no| number)?)\s*[:\-=]\s*(.+)$/i]
-  ];
-  lines.forEach(function(line){
-    for (let i=0;i<labelMap.length;i++){
-      const key = labelMap[i][0], re = labelMap[i][1];
-      const m = line.match(re);
-      if (m){
-        const v = m[1].trim();
-        if (key==='quantity'){ const q=parseInt(v.replace(/\D/g,''),10); if (q>0) out.quantity=q; }
-        else if (key==='cod'){ const c=v.replace(/[^\d.]/g,''); if (c) out.cod=c; }
-        else out[key]=v;
-        return;
-      }
-    }
-  });
-  if (out.description){
-    const m = out.description.match(/^(.*?)\s*[x×]\s*(\d{1,4})\s*$/i);
-    if (m){ out.description = m[1].trim(); if (!out.quantity || out.quantity===1) out.quantity = parseInt(m[2],10)||1; }
-  }
-  if (!out.receiver_phone || !/7\d{8}/.test(String(out.receiver_phone).replace(/\D/g,''))){
-    const digitsOnly = text.replace(/[^\d]/g,'');
-    const pm = digitsOnly.match(/(?:\+?94|0)?7\d{8}/);
-    if (pm) out.receiver_phone = pm[0];
-  }
-  if (out.receiver_phone){
-    let p = String(out.receiver_phone).replace(/\D/g,'');
-    if (p.startsWith('94') && p.length===11) p = '0' + p.slice(2);
-    else if (p.length===9 && p.startsWith('7')) p = '0' + p;
-    out.receiver_phone = p;
-  }
-  if (!out.district){
-    for (let i=0;i<DISTRICTS.length;i++){ const d = DISTRICTS[i]; if (new RegExp('\\b'+d+'\\b','i').test(full)){ out.district = d; break; } }
-  }
-  Object.keys(out).forEach(function(k){ if (typeof out[k]==='string') out[k]=out[k].trim(); });
-  return out;
+function closeProductModal(){
+  el('productModal').classList.remove('show');
+  document.body.style.overflow = '';
 }
 
-function applyParsedOrder(p){
-  let filled = 0;
-  if (p.receiver_name){ el('f_receiverName').value = p.receiver_name; filled++; }
-  if (p.receiver_phone){ el('f_receiverPhone').value = p.receiver_phone; filled++; }
-  if (p.delivery_address){ el('f_deliveryAddress').value = p.delivery_address; filled++; }
-  if (p.district){ setDistrictValue(p.district); filled++; }
-  if (p.city){ el('f_city').value = p.city; filled++; }
-  if (p.postal_code){ el('f_postalCode').value = p.postal_code; filled++; }
-  if (p.waybill_id){ el('f_waybillId').value = p.waybill_id; filled++; }
-  if (p.item_id){ el('f_itemSelect').value = p.item_id; filled++; }
-  if (p.description){ el('f_description').value = p.description; filled++; }
-  if (p.quantity){ el('f_quantity').value = p.quantity; }
-  if (p.item_id){ recalcValues(); }
-  if (p.cod){ el('f_cod').value = p.cod; }
-  toast(filled ? '✅ Parsed '+filled+' fields' : '⚠️ Fill manually', filled ? 'success' : 'error');
+function changeQty(delta){
+  currentQty = Math.max(1, currentQty + delta);
+  const d = el('qtyDisplay');
+  if (d) d.textContent = currentQty;
 }
 
-function openWhatsAppParser(){
-  openModal('📋 Paste WhatsApp Order',
-    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer WhatsApp message copy කරලා මෙතන paste කරන්න.</p>'
-    +'<div class="form-group"><textarea id="waPaste" class="form-textarea" rows="7" placeholder="Name: Nimal Perera&#10;Phone: 0771234567&#10;Address: No 10, Main Street&#10;Item: Black Handbag x2&#10;COD: Rs 3500"></textarea></div>',
-    function(){
-      const text = el('waPaste').value;
-      if (!text.trim()){ toast('Paste a message first','error'); return; }
-      const p = parseWhatsAppOrder(text); applyParsedOrder(p); closeModal();
-    }, '🔎 Parse & Fill');
-  setTimeout(()=>el('waPaste').focus(), 150);
-}
-
-// ===== CUSTOMER MODE =====
-async function initCustomerMode(){
-  document.body.classList.add('customer-mode');
-  el('mainHeader').hidden = true; el('bottomBar').hidden = true; el('fab').hidden = true;
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  el('screen-customer').classList.add('active');
-  populateDistricts();
-  try {
-    const { data, error } = await sb.from('items').select('id, name, stock').order('name');
-    if (error) throw error;
-    state.publicCatalog = data || [];
-    // Populate dropdown - NO prices shown
-    el('c_item').innerHTML = '<option value="">-- Select Item --</option>' + 
-      state.publicCatalog.map(i => '<option value="' + esc(i.id) + '">' + esc(i.name) + (i.stock <= 0 ? ' (Out of Stock)' : '') + '</option>').join('');
-  } catch(e){ console.error(e); }
-}
-
-async function submitCustomerOrderToSystem(){
-  const name = el('c_name').value.trim();
-  const phone = el('c_phone').value.trim();
-  const address = el('c_address').value.trim();
-  const district = el('c_district').value;
-  const city = el('c_city').value.trim();
-  const itemId = el('c_item').value;
-  const qty = Math.max(1, parseInt(el('c_qty').value,10)||1);
-  const note = el('c_note').value.trim();
+// Order form
+function openOrderForm(){
+  if (!currentProduct) return;
+  closeProductModal();
   
-  if (!name || !phone || !address || !itemId){
-    toast('⚠️ Please fill all required fields', 'error');
+  const hasOffer = currentProduct.offer_price && currentProduct.offer_price > 0 && currentProduct.offer_price < currentProduct.price;
+  const priceNow = hasOffer ? currentProduct.offer_price : currentProduct.price;
+  const total = priceNow * currentQty;
+  
+  el('orderItemSummary').innerHTML = `
+    <div style="font-weight:700; margin-bottom:4px;">${esc(currentProduct.name)}</div>
+    <div style="color:var(--muted)">Quantity: ${currentQty} × ${fmtRs(priceNow)} = <strong style="color:var(--ink)">${fmtRs(total)}</strong></div>
+  `;
+  
+  el('o_district').innerHTML = '<option value="">-- Select --</option>' + 
+    DISTRICTS.map(d => `<option value="${d}">${d}</option>`).join('');
+  
+  el('orderModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  setTimeout(()=> el('o_name').focus(), 200);
+}
+
+function closeOrderModal(){
+  el('orderModal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+async function submitOrder(){
+  if (!currentProduct) return;
+  
+  const name = el('o_name').value.trim();
+  const phone = el('o_phone').value.trim();
+  const address = el('o_address').value.trim();
+  const district = el('o_district').value;
+  const city = el('o_city').value.trim();
+  const note = el('o_note').value.trim();
+  
+  if (!name || !phone || !address){
+    toast('⚠️ Please fill name, phone & address', 'error');
     return;
   }
   
-  const item = state.publicCatalog.find(i => i.id === itemId);
-  if (!item){
-    toast('⚠️ Please select an item', 'error');
-    return;
-  }
-  if (item.stock <= 0){
-    toast('⚠️ This item is out of stock', 'error');
-    return;
-  }
+  const btn = el('submitOrderBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
   
-  setLoading(true, 'Sending order...');
   try {
     const refNum = 'C' + Date.now().toString().slice(-8);
     const { error } = await sb.from('orders').insert({
@@ -1234,1115 +790,107 @@ async function submitCustomerOrderToSystem(){
       delivery_address: address,
       district: district,
       city: city,
-      description: item.name,
-      quantity: qty,
-      item_id: item.id,
+      description: currentProduct.name,
+      quantity: currentQty,
+      item_id: currentProduct.id,
       status: 'customer_order',
       source: 'customer',
-      notes: note,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
+      notes: note
     });
     if (error) throw error;
     
-    // Success screen
-    el('customerFormContainer').innerHTML = `
-      <div class="card cust-success">
-        <div class="big-icon">✅</div>
-        <h2>Order Submitted!</h2>
-        <p style="color:var(--muted)">Reference: <span class="ref">${esc(refNum)}</span></p>
-        <p style="color:var(--muted);font-size:13px;margin-top:12px">We'll contact you shortly on WhatsApp to confirm your order and delivery.</p>
-        <button class="btn btn-primary" style="margin-top:24px" onclick="location.reload()">Place Another Order</button>
-      </div>
-    `;
+    closeOrderModal();
+    el('successRef').textContent = 'Ref: ' + refNum;
+    el('successModal').classList.add('show');
+    
+    // Reset form
+    ['o_name','o_phone','o_address','o_city','o_note'].forEach(id => el(id).value = '');
+    el('o_district').value = '';
   } catch(e){
+    console.error(e);
     toast('❌ ' + (e.message || 'Failed to submit'), 'error');
-  } finally { setLoading(false); }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📤 Place Order';
+  }
 }
 
-function sendCustomerOrderWa(){
-  const name = el('c_name').value.trim();
-  const phone = el('c_phone').value.trim();
-  const address = el('c_address').value.trim();
-  const district = el('c_district').value;
-  const city = el('c_city').value.trim();
-  const itemId = el('c_item').value;
-  const qty = Math.max(1, parseInt(el('c_qty').value,10)||1);
-  const note = el('c_note').value.trim();
+function closeSuccessModal(){
+  el('successModal').classList.remove('show');
+  document.body.style.overflow = '';
+  currentProduct = null;
+  currentQty = 1;
+}
+
+// WhatsApp order
+function orderProductWhatsApp(){
+  if (!currentProduct) return;
+  const hasOffer = currentProduct.offer_price && currentProduct.offer_price > 0 && currentProduct.offer_price < currentProduct.price;
+  const priceNow = hasOffer ? currentProduct.offer_price : currentProduct.price;
+  const total = priceNow * currentQty;
   
-  if (!name || !phone || !address || !itemId){
-    toast('⚠️ Fill all required fields', 'error');
-    return;
-  }
-  const item = state.publicCatalog.find(i => i.id === itemId);
-  if (!item){ toast('⚠️ Select item', 'error'); return; }
-  
-  let msg = 'Name: ' + name + '\n';
-  msg += 'Phone: ' + phone + '\n';
-  msg += 'Address: ' + address + '\n';
-  if (district) msg += 'District: ' + district + '\n';
-  if (city) msg += 'City: ' + city + '\n';
-  msg += 'Item: ' + item.name + ' x' + qty + '\n';
-  if (note) msg += 'Note: ' + note;
+  let msg = `Hi MS Glowing! I want to order:\n\n`;
+  msg += `📦 ${currentProduct.name}\n`;
+  msg += `🔢 Quantity: ${currentQty}\n`;
+  msg += `💰 Total: Rs. ${total}\n\n`;
+  msg += `Please confirm availability. Thank you!`;
   
   window.open('https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
-function openCustomerLinkModal(){
-  const link = location.origin + location.pathname + '?order=1';
-  openModal('🛒 Customer Order Form Link',
-    '<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">Share this link with customers. They fill form & submit directly to your system.</p>'
-    +'<div class="share-link-box">'+esc(link)+'</div>'
-    +'<div class="action-group" style="margin-top:12px">'
-    +'<button class="btn btn-outline" onclick="copyCustomerLink()">📋 Copy Link</button>'
-    +'<a class="btn btn-wa" href="'+esc(link)+'" target="_blank">👁 Open Form</a></div>',
-    null, 'Close');
-  el('modalSaveBtn').textContent = 'Close';
-  modalOnSave = function(){ closeModal(); };
-}
-function copyCustomerLink(){
-  const link = location.origin + location.pathname + '?order=1';
-  if (navigator.clipboard) navigator.clipboard.writeText(link).then(()=>toast('📋 Link copied'));
-}
-
-// ===== RENDER =====
-function renderAll(){ renderDashboard(); renderOrders(); }
-
-function renderDashboard(){
-  const o = state.orders;
-  const customerOrders = o.filter(x => x.status === 'customer_order');
-  const pending = o.filter(x=>x.status==='pending');
-  const ready = o.filter(x=>x.status==='ready');
-  const dispatched = o.filter(x=>x.status==='dispatched');
-  const completed = o.filter(x=>x.status==='completed');
+function orderViaWhatsApp(){
+  if (!currentProduct) return;
+  const name = el('o_name').value.trim();
+  const phone = el('o_phone').value.trim();
+  const address = el('o_address').value.trim();
+  const district = el('o_district').value;
+  const city = el('o_city').value.trim();
+  const note = el('o_note').value.trim();
   
-  el('statPending').textContent = pending.length;
-  el('statReady').textContent = ready.length;
-  el('statDispatched').textContent = dispatched.length;
-  el('statCompleted').textContent = completed.length;
-  
-  // Customer orders card
-  const cc = el('customerOrdersCard');
-  if (customerOrders.length > 0){
-    cc.hidden = false;
-    el('customerOrdersCount').textContent = customerOrders.length;
-    el('customerOrdersList').innerHTML = customerOrders.slice(0, 5).map(x => `
-      <div class="list-mini-item" style="cursor:pointer" onclick="openDetail('${x.id}')">
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:600;font-size:13px">${esc(x.receiver_name)}</div>
-          <div class="mini-sub">${esc(x.description)} x${x.quantity} • ${esc(x.receiver_phone)}</div>
-        </div>
-        <div style="text-align:right">
-          <span class="badge badge-customer_order">NEW</span>
-          <div class="mini-sub">${fmtDateTime(x.created_at)}</div>
-        </div>
-      </div>
-    `).join('');
-  } else {
-    cc.hidden = true;
-  }
-  
-  // Nav badge
-  const badge = el('navOrdersBadge');
-  if (badge){
-    if (customerOrders.length > 0){ badge.hidden = false; badge.textContent = customerOrders.length; }
-    else badge.hidden = true;
-  }
-
-  const todayStr = new Date().toDateString();
-  const compToday = completed.filter(x=>x.completed_at && new Date(x.completed_at).toDateString()===todayStr);
-  const todayCod = compToday.reduce((s,x)=>s+num(x.cod),0);
-  const totalCod = completed.reduce((s,x)=>s+num(x.cod),0);
-  const todayProfit = compToday.reduce((s,x)=>s+(num(x.actual_value) - num(x.cost_price)*num(x.quantity)),0);
-  const totalProfit = completed.reduce((s,x)=>s+(num(x.actual_value) - num(x.cost_price)*num(x.quantity)),0);
-  const pendingCod = completed.filter(x=>!x.cod_received).reduce((s,x)=>s+num(x.cod),0);
-  const settledCod = completed.filter(x=>x.cod_received).reduce((s,x)=>s+num(x.cod),0);
-  const totalCharge = completed.reduce((s,x)=>s+num(x.courier_charge),0);
-
-  el('mToday').textContent = fmtRs(todayCod);
-  el('mCod').textContent = fmtRs(totalCod);
-  el('mTodayProfit').textContent = fmtRs(todayProfit);
-  el('mProfit').textContent = fmtRs(totalProfit);
-  el('mPendingCod').textContent = fmtRs(pendingCod);
-  el('mSettledCod').textContent = fmtRs(settledCod);
-  el('mCharge').textContent = fmtRs(totalCharge);
-  el('mNet').textContent = fmtRs(totalCod - totalCharge);
-
-  const low = state.items.filter(i => i.low_stock>0 ? (i.stock<=i.low_stock) : (i.stock<=0));
-  el('lowStockCard').hidden = !low.length;
-  el('lowStockList').innerHTML = low.map(i=>'<div class="low-stock-item"><span>'+esc(i.name)+'</span><span class="low-stock-badge">Stock: '+i.stock+'</span></div>').join('');
-
-  el('readyList').innerHTML = ready.length ? ready.slice(0,10).map(x=>'<div class="ready-item"><div><div class="ready-name">'+esc(x.receiver_name)+' ('+(x.quantity||1)+'x)</div><div class="ready-desc">'+esc(x.description)+' • '+esc(x.waybill_id||'No WB')+'</div></div><div class="ready-cod">'+fmtRs(x.cod)+'</div></div>').join('') : '<div style="text-align:center;padding:14px;color:var(--faint);font-size:13px">No ready orders</div>';
-}
-
-function viewAllCustomerOrders(){
-  showScreen('orders');
-  setFilter('customer_order', document.querySelector('#statusChips .chip[data-f="customer_order"]'));
-}
-
-function onSearch(){ state.search = el('searchInput').value; state.shown = 40; renderOrders(); }
-function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); if (btn) btn.classList.add('active'); state.shown = 40; renderOrders(); }
-function setQuickDate(type, btn){
-  const today = new Date(); const iso = d => d.toISOString().slice(0,10);
-  if (type==='all'){ el('dateFrom').value=''; el('dateTo').value=''; }
-  else if (type==='today'){ el('dateFrom').value = iso(today); el('dateTo').value = iso(today); }
-  else if (type==='7d'){ const f=new Date(today); f.setDate(f.getDate()-6); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
-  else if (type==='month'){ const f=new Date(today.getFullYear(), today.getMonth(), 1); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
-  state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value;
-  state.shown = 40; renderOrders();
-  btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active');
-}
-function onDateChange(){ state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value; state.sort = el('sortSel').value; state.shown = 40; renderOrders(); }
-function loadMore(){ state.shown += 40; renderOrders(); }
-
-function filteredOrders(){
-  let list = state.orders.slice();
-  if (state.filter!=='all') list = list.filter(o=>o.status===state.filter);
-  if (state.search){
-    const q = state.search.toLowerCase();
-    list = list.filter(o=> [o.receiver_name,o.receiver_phone,o.order_number,o.waybill_id,o.description,o.city,o.postal_code].some(v=>String(v||'').toLowerCase().includes(q)));
-  }
-  if (state.dateFrom){ const f = new Date(state.dateFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
-  if (state.dateTo){ const t = new Date(state.dateTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
-  list.sort((a,b)=> state.sort==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
-  return list;
-}
-
-function toggleSelect(ev, id){
-  ev.stopPropagation();
-  if (state.selectedPending.has(id)) state.selectedPending.delete(id);
-  else state.selectedPending.add(id);
-  renderOrders();
-}
-function selectAllPending(){
-  filteredOrders().filter(o=>o.status==='pending').forEach(o=>state.selectedPending.add(o.id));
-  renderOrders();
-}
-function clearSelection(){ state.selectedPending.clear(); renderOrders(); }
-function updateBulkBar(){
-  const bar = el('bulkReadyBar');
-  const pendingInList = filteredOrders().filter(o=>o.status==='pending').length;
-  if (pendingInList === 0){ bar.hidden = true; return; }
-  bar.hidden = false;
-  el('bulkReadyInfo').textContent = state.selectedPending.size + ' selected of ' + pendingInList + ' pending';
-}
-
-async function bulkMarkReady(){
-  const ids = Array.from(state.selectedPending);
-  if (!ids.length){ toast('Select pending orders first','error'); return; }
-  if (!confirm('Mark ' + ids.length + ' pending orders as READY?')) return;
-  setLoading(true,'Updating '+ids.length+' orders...');
-  try {
-    const { error } = await sb.from('orders').update({ status:'ready', ready_at:new Date().toISOString(), updated_at:new Date().toISOString() }).in('id', ids).eq('status','pending');
-    if (error) throw error;
-    state.selectedPending.clear();
-    await fetchCoreData(); renderAll();
-    toast('✅ Marked Ready');
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-function orderCard(o){
-  const isPending = o.status==='pending';
-  const isCustomer = o.status==='customer_order';
-  const checked = state.selectedPending.has(o.id);
-  const codRecBadge = (o.status==='completed' && o.cod_received) ? ' <span class="badge badge-cod-rec">COD ✓</span>' : '';
-  const avatarClass = isCustomer ? 'customer' : '';
-  return '<div class="order-card'+(checked?' selected':'')+'" onclick="openDetail(\''+o.id+'\')">'
-    +(isPending ? '<input type="checkbox" class="order-check" '+(checked?'checked':'')+' onclick="toggleSelect(event,\''+o.id+'\')">' : '')
-    +'<div class="order-avatar '+avatarClass+'">'+esc(initials(o.receiver_name))+'</div>'
-    +'<div class="order-info">'
-    +'<div class="order-name">'+esc(o.receiver_name)+(isCustomer?' 🆕':'')+'</div>'
-    +'<div class="order-desc">'+(o.quantity||1)+'x '+esc(o.description)+'</div>'
-    +'<div class="order-meta">'+esc(o.order_number)+' • '+esc(o.waybill_id||'No WB')+(o.courier?' • '+esc(o.courier):'')+'</div>'
-    +'</div>'
-    +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span>'+codRecBadge+'<div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
-    +'</div>';
-}
-
-function renderOrders(){
-  const list = filteredOrders();
-  const box = el('ordersList');
-  if (!list.length){ box.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; el('loadMoreBtn').hidden = true; updateBulkBar(); return; }
-  const shown = list.slice(0, state.shown);
-  box.innerHTML = shown.map(orderCard).join('');
-  const more = list.length - state.shown;
-  el('loadMoreBtn').hidden = more <= 0;
-  el('loadMoreBtn').textContent = 'Load more ('+more+' more)';
-  updateBulkBar();
-}
-
-function openDetail(id){
-  const o = state.orders.find(x=>x.id===id); if(!o) return;
-  const isCustomerOrder = o.status === 'customer_order';
-  
-  const msgs = state.settings.messages || {};
-  const msgData = {
-    name: o.receiver_name, order_number: o.order_number, description: o.description,
-    qty: o.quantity || 1, cod: num(o.cod), waybill: o.waybill_id, courier: o.courier
-  };
-  const confirmMsg = fillTemplate(msgs.confirm || 'Hi {name}, We received your order {order_number}. COD: Rs.{cod}. Thank you! - {shop}', msgData);
-  const dispatchMsg = fillTemplate(msgs.dispatch || 'Hi {name}, Your order {order_number} has been dispatched. Waybill: {waybill}. COD: Rs.{cod}. - {shop}', msgData);
-  const deliveredMsg = fillTemplate(msgs.delivered || 'Hi {name}, Your order {order_number} has been delivered. Thank you! - {shop}', msgData);
-
-  const profit = num(o.actual_value) - (num(o.cost_price) * num(o.quantity));
-  const costTotal = num(o.cost_price) * num(o.quantity);
-
-  const statusOptions = ['customer_order','pending','ready','dispatched','completed','returned','cancelled'];
-  const statusSelect = isCustomerOrder ? '' : '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label><select class="form-select" onchange="if(this.value&&this.value!==\''+o.status+'\') updateStatus(\''+o.id+'\', this.value)">'
-    + statusOptions.map(s=>'<option value="'+s+'"'+(s===o.status?' selected':'')+'>'+s.replace('_',' ').charAt(0).toUpperCase()+s.replace('_',' ').slice(1)+'</option>').join('') + '</select></div>';
-
-  const btns = [];
-  if (isCustomerOrder){
-    btns.push('<button class="btn btn-success" onclick="approveCustomerOrder(\''+o.id+'\')">✅ Approve as Pending</button>');
-    btns.push('<button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit & Approve</button>');
-    btns.push('<button class="btn btn-danger" onclick="rejectCustomerOrder(\''+o.id+'\')">❌ Reject & Delete</button>');
-  } else {
-    if (o.status==='pending'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>'); }
-    if (o.status==='ready'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>'); }
-    if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
-    if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
-    if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open as Pending</button>'); }
-  }
-
-  const codReceivedSection = o.status==='completed' ? (
-    o.cod_received
-      ? '<div class="detail-row"><div class="detail-label">COD Received</div><div class="detail-value"><span class="badge badge-cod-rec">💰 RECEIVED ✓</span> '+(o.cod_received_at ? fmtDateTime(o.cod_received_at) : '')+'</div></div>'
-      : '<div class="detail-row"><div class="detail-label">COD Received</div><div class="detail-value" style="color:var(--warning);font-weight:700">⏳ Pending from courier</div></div>'
-  ) : '';
-
-  const codBtn = (o.status==='completed') ? (
-    o.cod_received
-      ? '<button class="btn btn-outline" onclick="markCodReceived(\''+o.id+'\', false)">↩ Mark COD NOT Received</button>'
-      : '<button class="btn btn-success" onclick="markCodReceived(\''+o.id+'\', true)">💰 Mark COD Received</button>'
-  ) : '';
-
-  const customerBanner = isCustomerOrder ? '<div class="customer-banner">🆕 New Customer Order — Review and Approve</div>' : '';
-
-  el('detailContent').innerHTML =
-    customerBanner
-    +'<div class="card">'
-    +'<div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span></div>'
-    +'<div class="detail-row"><div class="detail-label">Waybill ID</div><div class="detail-value">'+esc(o.waybill_id||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">'+esc(o.courier||'-')+(o.courier_charge?' ('+fmtRs(o.courier_charge)+')':'')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText(\''+esc(o.receiver_phone)+'\')">'+esc(o.receiver_phone)+' 📋</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">'+esc(o.delivery_address||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">'+esc(o.district||'-')+' / '+esc(o.city||'-')+'</div></div>'
-    +(o.postal_code?'<div class="detail-row"><div class="detail-label">Postal Code</div><div class="detail-value">'+esc(o.postal_code)+'</div></div>':'')
-    +'<div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">'+esc(o.description)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
-    +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">'+fmtRs(o.actual_value)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Cost Price</div><div class="detail-value">'+fmtRs(o.cost_price)+' × '+(o.quantity||1)+' = <b>'+fmtRs(costTotal)+'</b></div></div>'
-    +'<div class="detail-row"><div class="detail-label">Profit</div><div class="detail-value" style="color:var(--success);font-weight:700">'+fmtRs(profit)+'</div></div>'
-    +(o.notes?'<div class="detail-row"><div class="detail-label">Customer Note</div><div class="detail-value" style="color:var(--warning)">'+esc(o.notes)+'</div></div>':'')
-    +codReceivedSection
-    +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
-    +'</div>'
-    +(o.receiver_phone? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm Message</a>'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, dispatchMsg)+'">🚚 Send Dispatched + Waybill</a>'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered Message</a>'
-      +'</div></div>' : '')
-    +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
-    + btns.join('') + codBtn + statusSelect
-    +(isCustomerOrder ? '' : '<div class="btn-row"><button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder(\''+o.id+'\')">🗑 Delete</button></div>')
-    +'<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
-    +'</div></div>';
-  showScreen('detail');
-}
-function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
-
-async function approveCustomerOrder(id){
-  const o = state.orders.find(x => x.id === id);
-  if (!o) return;
-  if (!confirm('Approve this customer order as Pending?\n\nStock will be deducted.')) return;
-  
-  setLoading(true, 'Approving order...');
-  try {
-    const data = { 
-      status: 'pending',
-      stock_deducted: true,
-      updated_at: new Date().toISOString()
-    };
-    
-    // Set default courier if not set
-    const cfg = state.settings.courier || {};
-    if (!o.courier && cfg.default_name){
-      data.courier = cfg.default_name;
-      data.courier_charge = cfg.default_charge || 0;
-    }
-    // Recalculate COD = actual_value + courier_charge
-    data.cod = num(o.actual_value) + num(data.courier_charge !== undefined ? data.courier_charge : o.courier_charge);
-    
-    // Deduct stock
-    if (o.item_id && o.quantity > 0) {
-      await adjustStock(o.item_id, -num(o.quantity));
-    }
-    
-    const { data: updated, error } = await sb.from('orders').update(data).eq('id', id).select().single();
-    if (error) throw error;
-    
-    await fetchCoreData();
-    renderAll(); openDetail(id);
-    toast('✅ Order approved & stock deducted');
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-async function rejectCustomerOrder(id){
-  if (!confirm('Reject this customer order and delete it?')) return;
-  setLoading(true, 'Deleting...');
-  try {
-    const { error } = await sb.from('orders').delete().eq('id', id);
-    if (error) throw error;
-    await fetchCoreData();
-    renderAll(); showScreen('dashboard');
-    toast('🗑 Rejected & deleted');
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-async function markCodReceived(id, received){
-  setLoading(true, received ? 'Marking...' : 'Unmarking...');
-  try {
-    const { data, error } = await sb.from('orders').update({
-      cod_received: received,
-      cod_received_at: received ? new Date().toISOString() : null,
-      updated_at: new Date().toISOString()
-    }).eq('id', id).select().single();
-    if (error) throw error;
-    const idx = state.orders.findIndex(x=>x.id===id);
-    if (idx !== -1) state.orders[idx] = data;
-    renderAll(); openDetail(id);
-    toast(received ? '✅ COD received' : '↩ COD marked as pending');
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-async function updateStatus(id, status){
-  const o = state.orders.find(x=>x.id===id); if(!o) return;
-  const oldStatus = o.status;
-  const data = {status:status, updated_at:new Date().toISOString()};
-  
-  // Stock logic based on new rules
-  if (oldStatus === 'customer_order' && status === 'pending'){
-    // Approve customer order
-    if (o.item_id && o.quantity > 0){
-      await adjustStock(o.item_id, -num(o.quantity));
-    }
-    data.stock_deducted = true;
-  } else if ((oldStatus === 'pending' || oldStatus === 'ready' || oldStatus === 'dispatched' || oldStatus === 'completed')
-             && (status === 'returned' || status === 'cancelled')){
-    // Return/cancel - restore stock if deducted
-    if (o.stock_deducted && o.item_id){
-      await adjustStock(o.item_id, +num(o.quantity));
-    }
-    data.stock_deducted = false;
-  }
-  
-  if (status==='ready' && !o.ready_at) data.ready_at = new Date().toISOString();
-  if (status==='dispatched' && !o.dispatched_at) data.dispatched_at = new Date().toISOString();
-  if (status==='completed' && !o.completed_at) data.completed_at = new Date().toISOString();
-  
-  setLoading(true,'Updating...');
-  try {
-    const { data: updated, error } = await sb.from('orders').update(data).eq('id', id).select().single();
-    if (error) throw error;
-    const idx = state.orders.findIndex(x=>x.id===id);
-    if (idx !== -1) state.orders[idx] = updated;
-    await fetchCoreData();
-    renderAll(); openDetail(id);
-    toast('✅ Status: '+status);
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-async function deleteOrder(id){
-  if (!confirm('Delete this order permanently?')) return;
-  setLoading(true,'Deleting...');
-  try {
-    const o = state.orders.find(x=>x.id===id);
-    // Restore stock if deducted
-    if (o && o.stock_deducted && o.item_id){
-      await adjustStock(o.item_id, +num(o.quantity));
-    }
-    const { error } = await sb.from('orders').delete().eq('id', id);
-    if (error) throw error;
-    await fetchCoreData();
-    renderAll(); showScreen('orders'); toast('🗑 Deleted');
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-function clearForm(){
-  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge'].forEach(id=>el(id).value='');
-  el('f_itemSelect').value=''; el('f_quantity').value='1';
-  el('f_district').value=''; el('f_districtOther').value=''; el('f_districtOther').hidden = true;
-}
-
-function startAdd(){
-  state.editingId = null; clearForm();
-  el('formTitle').textContent = '➕ Add New Order';
-  el('saveBtn').textContent = '💾 Save Order';
-  showScreen('form');
-  setTimeout(()=>el('f_receiverName').focus(), 200);
-  
-  // Apply defaults from settings
-  const cfg = state.settings.courier || {};
-  if (cfg.default_name) el('f_courier').value = cfg.default_name;
-  if (cfg.default_charge) el('f_courierCharge').value = cfg.default_charge;
-  
-  // Auto order number from settings
-  el('f_orderNumber').value = previewNextOrderNumber();
-  
-  autoFillWaybill();
-}
-
-function startEdit(id){
-  const o = state.orders.find(x=>x.id===id); if(!o) return;
-  state.editingId = id;
-  el('f_orderNumber').value = o.order_number||'';
-  el('f_waybillId').value = o.waybill_id||'';
-  el('f_receiverName').value = o.receiver_name||'';
-  el('f_receiverPhone').value = o.receiver_phone||'';
-  el('f_deliveryAddress').value = o.delivery_address||'';
-  setDistrictValue(o.district||'');
-  el('f_city').value = o.city||'';
-  el('f_postalCode').value = o.postal_code||'';
-  el('f_description').value = o.description||'';
-  el('f_quantity').value = o.quantity||1;
-  el('f_courier').value = o.courier||'';
-  el('f_courierCharge').value = o.courier_charge||'';
-  el('f_cod').value = o.cod||'';
-  el('f_actualValue').value = o.actual_value||'';
-  populateAllSelects();
-  el('f_itemSelect').value = o.item_id||'';
-  el('formTitle').textContent = '✏️ Edit Order';
-  el('saveBtn').textContent = '💾 Update Order';
-  showScreen('form');
-}
-
-function cancelForm(){ if(state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
-
-function collectForm(){
-  const itemId = el('f_itemSelect').value;
-  const item = itemId ? state.items.find(i=>String(i.id)===String(itemId)) : null;
-  let costPrice = 0;
-  if (item) costPrice = num(item.cost);
-  else if (state.editingId){
-    const editing = state.orders.find(o=>o.id===state.editingId);
-    if (editing) costPrice = num(editing.cost_price);
-  }
-  return {
-    order_number: el('f_orderNumber').value.trim() || previewNextOrderNumber(),
-    waybill_id: el('f_waybillId').value.trim(),
-    receiver_name: el('f_receiverName').value.trim(),
-    receiver_phone: el('f_receiverPhone').value.trim(),
-    delivery_address: el('f_deliveryAddress').value.trim(),
-    district: getDistrictValue(),
-    city: el('f_city').value.trim(),
-    postal_code: el('f_postalCode').value.trim(),
-    item_id: itemId || null,
-    description: el('f_description').value.trim(),
-    quantity: Math.max(1, parseInt(el('f_quantity').value,10)||1),
-    courier: el('f_courier').value.trim(),
-    courier_charge: parseFloat(el('f_courierCharge').value)||0,
-    cod: parseFloat(el('f_cod').value)||0,
-    actual_value: parseFloat(el('f_actualValue').value)||0,
-    cost_price: costPrice
-  };
-}
-
-async function saveOrder(){
-  if (state.loading) return;
-  const data = collectForm();
-  if (!data.receiver_name || !data.receiver_phone || !data.description){ toast('⚠️ Name, Phone, Description required','error'); return; }
-  if (data.item_id){
-    const it = state.items.find(i=>String(i.id)===String(data.item_id));
-    if (it && it.stock < data.quantity && !confirm('⚠️ Low stock ('+it.stock+' available). Continue?')) return;
-  }
-  const editing = state.editingId;
-  setLoading(true, editing?'Updating...':'Saving...');
-  try {
-    if (editing){
-      const old = state.orders.find(x => x.id === editing);
-      const itemChanged = old && old.item_id !== data.item_id;
-      const qtyChanged = old && num(old.quantity) !== num(data.quantity);
-      
-      // Stock adjustment on edit if item/qty changed and stock was deducted
-      if (old && old.stock_deducted && (itemChanged || qtyChanged)){
-        if (old.item_id) await adjustStock(old.item_id, +num(old.quantity));
-        if (data.item_id) await adjustStock(data.item_id, -num(data.quantity));
-        data.stock_deducted = true;
-      }
-      
-      // If editing customer_order, auto-approve (change to pending, deduct stock)
-      if (old && old.status === 'customer_order'){
-        data.status = 'pending';
-        if (!old.stock_deducted){
-          if (data.item_id) await adjustStock(data.item_id, -num(data.quantity));
-          data.stock_deducted = true;
-        }
-        // Set courier defaults if not set
-        const cfg = state.settings.courier || {};
-        if (!data.courier && cfg.default_name) data.courier = cfg.default_name;
-        if (!data.courier_charge && cfg.default_charge) data.courier_charge = cfg.default_charge;
-        data.cod = num(data.actual_value) + num(data.courier_charge);
-      }
-      
-      const { data: updated, error } = await sb.from('orders').update(data).eq('id', editing).select().single();
-      if (error) throw error;
-      await upsertCustomer(data);
-      await fetchCoreData();
-      renderAll(); openDetail(editing);
-      toast('✅ Updated');
-    } else {
-      // New order - deduct stock immediately (even though status is pending)
-      data.stock_deducted = true;
-      data.source = 'admin';
-      data.created_by = state.user.email;
-      data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-      
-      // Save order number to settings (increment)
-      const formOrderNum = data.order_number;
-      const cfg = state.settings.order_number;
-      let newNext = cfg.next + 1;
-      const prefix = cfg.prefix || '';
-      const numPart = formOrderNum.replace(prefix, '').replace(/\D/g, '');
-      const parsed = parseInt(numPart, 10);
-      if (!isNaN(parsed) && parsed >= newNext) newNext = parsed + 1;
-      
-      // Deduct stock before insert (so if insert fails we can rollback... or do it after)
-      if (data.item_id && data.quantity > 0){
-        await adjustStock(data.item_id, -num(data.quantity));
-      }
-      
-      const { data: created, error } = await sb.from('orders').insert(data).select().single();
-      if (error) {
-        // Rollback stock
-        if (data.item_id && data.quantity > 0) await adjustStock(data.item_id, +num(data.quantity));
-        throw error;
-      }
-      
-      // Update settings
-      await saveSettings('order_number', { ...cfg, next: newNext });
-      
-      await upsertCustomer(data);
-      await fetchCoreData();
-      renderAll();
-      clearForm(); showScreen('dashboard');
-      toast('✅ Saved (Order #' + created.order_number + ')');
-    }
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-// ===== ADMIN =====
-function switchAdminTab(tab){
-  ['items','stock','ranges','couriers','users','customers','logs','settings'].forEach(t=>{ 
-    const elm = el('admin-'+t); 
-    if (elm) elm.hidden = t!==tab; 
-    const btn = el('atab-'+t); 
-    if (btn) btn.classList.toggle('active', t===tab); 
-  });
-  renderAdmin();
-  if (tab === 'settings') renderSettingsForm();
-}
-
-function renderAdmin(){
-  if (!state.user) return;
-  
-  // Items list
-  el('adminItemsList').innerHTML = state.items.length ? state.items.map(i=>
-    '<div class="list-mini-item">'
-    +'<div style="flex:1;min-width:120px"><b>'+esc(i.name)+'</b><div class="mini-sub">Price: '+fmtRs(i.price)+' · Cost: '+fmtRs(i.cost)+' · Low: '+i.low_stock+'</div></div>'
-    +'<div class="row-inline">'
-    +'<input type="number" class="mini-input" id="stock_'+i.id+'" value="'+i.stock+'">'
-    +'<button class="mini-btn primary" onclick="updateStock(\''+i.id+'\')">Save</button>'
-    +'<button class="mini-btn" onclick="editItem(\''+i.id+'\')">✏️</button>'
-    +'<button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button>'
-    +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No items</div>';
-
-  // Stock tab - separate list
-  el('stockList').innerHTML = state.items.length ? state.items.map(i =>
-    '<div class="list-mini-item">'
-    +'<div style="flex:1;min-width:140px"><b>'+esc(i.name)+'</b><div class="mini-sub">Current: '+i.stock+' · Low: '+i.low_stock+'</div></div>'
-    +'<input type="number" class="mini-input" style="width:80px" id="bulkstock_'+i.id+'" value="'+i.stock+'">'
-    +'</div>'
-  ).join('') : '<div style="color:var(--faint);font-size:13px">No items</div>';
-  
-  // Ranges
-  el('adminRangesList').innerHTML = state.ranges.length ? state.ranges.map(r=>
-    '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span>'
-    +'<div class="row-inline">'
-    +'<button class="mini-btn" onclick="editRange(\''+r.id+'\')">✏️</button>'
-    +'<button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">✕</button>'
-    +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
-
-  // Couriers
-  el('adminCouriersList').innerHTML = state.couriers.length ? state.couriers.map(c=>
-    '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+' <span class="mini-sub">· Charge: '+fmtRs(c.charge||0)+'</span></span>'
-    +'<div class="row-inline">'
-    +'<button class="mini-btn" onclick="editCourier(\''+c.id+'\')">✏️</button>'
-    +'<button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">✕</button>'
-    +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
-
-  // Users
-  if (state.roles){
-    el('adminUsersList').innerHTML = state.roles.map(u=>
-      '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.full_name||'')+'</span></span>'
-      +'<div class="row-inline">'
-      +'<button class="mini-btn" onclick="editUserRole(\''+esc(u.username)+'\')">✏️</button>'
-      +'<button class="mini-btn danger" onclick="deleteUserRole(\''+esc(u.username)+'\')">✕</button>'
-      +'</div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No user roles</div>';
-  }
-
-  // Customers
-  el('custList').innerHTML = state.customers.slice(0,100).map(c=>
-    '<div class="list-mini-item"><div style="flex:1"><b>'+esc(c.name||'-')+'</b><div class="mini-sub">'+esc(c.phone)+' • '+esc(c.city||'')+'</div></div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No customers</div>';
-
-  // Logs
-  if (state.logs){
-    el('logList').innerHTML = state.logs.slice(0,50).map(l=>
-      '<div class="list-mini-item" style="align-items:flex-start"><div style="flex:1"><div style="font-size:12px"><b>'+esc(l.action)+'</b> <span class="mini-sub">'+esc(l.username)+'</span></div><div class="mini-sub">'+esc(l.details)+'</div></div><div class="mini-sub" style="white-space:nowrap">'+fmtDateTime(l.timestamp)+'</div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No logs</div>';
-  }
-}
-
-function renderSettingsForm(){
-  if (!state.user || state.user.role !== 'admin') return;
-  const ord = state.settings.order_number || {};
-  el('set_ord_prefix').value = ord.prefix || '';
-  el('set_ord_next').value = ord.next || 1000;
-  el('set_ord_preview').textContent = 'Next order will be: ' + previewNextOrderNumber();
-  
-  const cur = state.settings.courier || {};
-  el('set_courier_name').value = cur.default_name || '';
-  el('set_courier_charge').value = cur.default_charge || 0;
-  
-  const msgs = state.settings.messages || {};
-  el('set_msg_confirm').value = msgs.confirm || '';
-  el('set_msg_dispatch').value = msgs.dispatch || '';
-  el('set_msg_delivered').value = msgs.delivered || '';
-}
-
-el('set_ord_prefix').addEventListener('input', () => {
-  const prefix = el('set_ord_prefix').value;
-  const next = parseInt(el('set_ord_next').value,10) || 1000;
-  el('set_ord_preview').textContent = 'Next order will be: ' + prefix + next;
-});
-el('set_ord_next').addEventListener('input', () => {
-  const prefix = el('set_ord_prefix').value;
-  const next = parseInt(el('set_ord_next').value,10) || 1000;
-  el('set_ord_preview').textContent = 'Next order will be: ' + prefix + next;
-});
-
-async function saveOrderNumberSettings(){
-  const prefix = el('set_ord_prefix').value.trim();
-  const next = parseInt(el('set_ord_next').value,10) || 1000;
-  try {
-    await saveSettings('order_number', { prefix, next });
-    toast('✅ Order number settings saved');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function saveCourierSettings(){
-  const default_name = el('set_courier_name').value;
-  const default_charge = parseFloat(el('set_courier_charge').value) || 0;
-  try {
-    await saveSettings('courier', { default_name, default_charge });
-    toast('✅ Courier settings saved');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function saveMessagesSettings(){
-  const confirm = el('set_msg_confirm').value.trim();
-  const dispatch = el('set_msg_dispatch').value.trim();
-  const delivered = el('set_msg_delivered').value.trim();
-  try {
-    await saveSettings('messages', { confirm, dispatch, delivered });
-    toast('✅ Message templates saved');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function addItem(){
-  const name = el('newItemName').value.trim();
-  const stock = Number(el('newItemStock').value)||0;
-  const price = Number(el('newItemPrice').value)||0;
-  const cost = Number(el('newItemCost').value)||0;
-  const low = Number(el('newItemLow').value)||0;
-  if (!name){ toast('Item name required','error'); return; }
-  try {
-    const { error } = await sb.from('items').insert({ name, stock, price, cost, low_stock: low });
-    if (error) throw error;
-    ['newItemName','newItemStock','newItemPrice','newItemCost','newItemLow'].forEach(i=>el(i).value='');
-    await fetchCoreData(); populateAllSelects(); renderAdmin();
-    toast('✅ Item added');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function updateStock(id){
-  const val = Number(el('stock_'+id).value)||0;
-  try {
-    const { error } = await sb.from('items').update({ stock: val }).eq('id', id);
-    if (error) throw error;
-    const it = state.items.find(x=>String(x.id)===String(id));
-    if (it) it.stock = val;
-    renderAll(); renderAdmin();
-    toast('✅ Stock updated');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function saveAllStock(){
-  setLoading(true, 'Saving stock...');
-  try {
-    for (const item of state.items){
-      const input = el('bulkstock_' + item.id);
-      if (!input) continue;
-      const newStock = Number(input.value) || 0;
-      if (newStock !== item.stock){
-        await sb.from('items').update({ stock: newStock }).eq('id', item.id);
-        item.stock = newStock;
-      }
-    }
-    renderAll(); renderAdmin();
-    toast('✅ All stock updated');
-  } catch(e){ toast(e.message,'error'); }
-  finally { setLoading(false); }
-}
-
-function editItem(id){
-  const it = state.items.find(x=>String(x.id)===String(id)); if(!it) return;
-  openModal('✏️ Edit Item',
-    '<div class="form-group"><label class="form-label">Item Name</label><input id="mi_name" class="form-input" value="'+esc(it.name||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Sale Price</label><input id="mi_price" class="form-input" type="number" value="'+(num(it.price)||0)+'"></div>'
-    +'<div class="form-group"><label class="form-label">Cost Price</label><input id="mi_cost" class="form-input" type="number" value="'+(num(it.cost)||0)+'"></div>'
-    +'<div class="form-group"><label class="form-label">Low Stock Alert</label><input id="mi_low" class="form-input" type="number" value="'+(num(it.low_stock)||0)+'"></div>',
-    async function(){
-      const name = el('mi_name').value.trim();
-      const price = Number(el('mi_price').value)||0;
-      const cost = Number(el('mi_cost').value)||0;
-      const low = Number(el('mi_low').value)||0;
-      if (!name){ toast('Item name required','error'); return; }
-      const { error } = await sb.from('items').update({ name, price, cost, low_stock: low }).eq('id', id);
-      if (error) throw error;
-      await fetchCoreData(); populateAllSelects(); renderAll(); renderAdmin();
-      closeModal(); toast('✅ Item updated');
-    }
-  );
-}
-
-async function deleteItem(id){
-  if (!confirm('Delete item?')) return;
-  try {
-    const { error } = await sb.from('items').delete().eq('id', id);
-    if (error) throw error;
-    await fetchCoreData(); populateAllSelects(); renderAll(); renderAdmin();
-    toast('🗑 Deleted');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function addRange(){
-  const label=el('newRangeLabel').value.trim(), start_code=el('newRangeStart').value.trim(), end_code=el('newRangeEnd').value.trim();
-  if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
-  try {
-    const { error } = await sb.from('waybill_ranges').insert({ label, start_code, end_code });
-    if (error) throw error;
-    ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(i=>el(i).value='');
-    await fetchCoreData(); populateAllSelects(); renderAdmin();
-    toast('✅ Range added');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-function editRange(id){
-  const r = state.ranges.find(x=>String(x.id)===String(id)); if(!r) return;
-  openModal('✏️ Edit Range',
-    '<div class="form-group"><label class="form-label">Label</label><input id="mr_label" class="form-input" value="'+esc(r.label||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Start</label><input id="mr_start" class="form-input" value="'+esc(r.start_code||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">End</label><input id="mr_end" class="form-input" value="'+esc(r.end_code||'')+'"></div>',
-    async function(){
-      const label = el('mr_label').value.trim();
-      const start_code = el('mr_start').value.trim();
-      const end_code = el('mr_end').value.trim();
-      if (!label||!start_code||!end_code){ toast('Fill all fields','error'); return; }
-      const { error } = await sb.from('waybill_ranges').update({ label, start_code, end_code }).eq('id', id);
-      if (error) throw error;
-      await fetchCoreData(); populateAllSelects(); renderAdmin();
-      closeModal(); toast('✅ Range updated');
-    }
-  );
-}
-
-async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await sb.from('waybill_ranges').delete().eq('id', id); await fetchCoreData(); populateAllSelects(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
-
-async function addCourier(){
-  const name=el('newCourierName').value.trim();
-  const phone=el('newCourierPhone').value.trim();
-  const charge=Number(el('newCourierCharge').value)||0;
-  if (!name){ toast('Courier name required','error'); return; }
-  try {
-    const { error } = await sb.from('couriers').insert({ name, phone, charge });
-    if (error) throw error;
-    ['newCourierName','newCourierPhone','newCourierCharge'].forEach(i=>el(i).value='');
-    await fetchCoreData(); populateAllSelects(); renderAdmin();
-    toast('✅ Courier added');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-function editCourier(id){
-  const c = state.couriers.find(x=>String(x.id)===String(id)); if(!c) return;
-  openModal('✏️ Edit Courier',
-    '<div class="form-group"><label class="form-label">Name</label><input id="mc_name" class="form-input" value="'+esc(c.name||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Phone</label><input id="mc_phone" class="form-input" value="'+esc(c.phone||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Default Charge (Rs.)</label><input id="mc_charge" class="form-input" type="number" value="'+(num(c.charge)||0)+'"></div>',
-    async function(){
-      const name = el('mc_name').value.trim();
-      const phone = el('mc_phone').value.trim();
-      const charge = Number(el('mc_charge').value)||0;
-      if (!name){ toast('Name required','error'); return; }
-      const { error } = await sb.from('couriers').update({ name, phone, charge }).eq('id', id);
-      if (error) throw error;
-      await fetchCoreData(); populateAllSelects(); renderAdmin();
-      closeModal(); toast('✅ Courier updated');
-    }
-  );
-}
-
-async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await sb.from('couriers').delete().eq('id', id); await fetchCoreData(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
-
-async function addUserRole(){
-  const email = el('newUserEmail').value.trim();
-  const full_name = el('newUserFull').value.trim();
-  const role = el('newUserRole').value;
-  if (!email){ toast('Email required','error'); return; }
-  try {
-    const { error } = await sb.from('user_roles').insert({ username: email, role, full_name });
-    if (error) throw error;
-    ['newUserEmail','newUserFull'].forEach(i=>el(i).value='');
-    await loadAdminData(); renderAdmin();
-    toast('✅ Role added');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-function editUserRole(username){
-  const u = state.roles.find(x => x.username === username); if (!u) return;
-  const isMainAdmin = username === 'admin@msglowing.lk';
-  openModal('✏️ Edit User',
-    '<div class="form-group"><label class="form-label">Email</label><input class="form-input" value="'+esc(u.username)+'" readonly></div>'
-    +'<div class="form-group"><label class="form-label">Full Name</label><input id="mu_name" class="form-input" value="'+esc(u.full_name||'')+'"></div>'
-    +'<div class="form-group"><label class="form-label">Role</label><select id="mu_role" class="form-select" '+(isMainAdmin?'disabled':'')+'>'
-    +'<option value="user"'+(u.role==='user'?' selected':'')+'>User</option>'
-    +'<option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option></select></div>'
-    +'<p style="font-size:11px;color:var(--muted);margin-top:8px">Password reset: Supabase Dashboard → Auth → Users</p>',
-    async function(){
-      const full_name = el('mu_name').value.trim();
-      const role = isMainAdmin ? 'admin' : el('mu_role').value;
-      const { error } = await sb.from('user_roles').update({ full_name, role }).eq('username', username);
-      if (error) throw error;
-      await loadAdminData(); renderAdmin();
-      closeModal(); toast('✅ User updated');
-    }
-  );
-}
-
-async function deleteUserRole(username){
-  if (!confirm('Delete role for ' + username + '?')) return;
-  try { await sb.from('user_roles').delete().eq('username', username); await loadAdminData(); renderAdmin(); toast('🗑 Deleted'); }
-  catch(e){ toast(e.message,'error'); }
-}
-
-// ===== BACKUP =====
-async function downloadBackup(){
-  setLoading(true, 'Preparing backup...');
-  try {
-    const [orders, items, ranges, couriers, customers, settings, roles, logs] = await Promise.all([
-      sb.from('orders').select('*').order('created_at', {ascending:false}),
-      sb.from('items').select('*'),
-      sb.from('waybill_ranges').select('*'),
-      sb.from('couriers').select('*'),
-      sb.from('customers').select('*'),
-      sb.from('settings').select('*'),
-      sb.from('user_roles').select('*'),
-      sb.from('activity_logs').select('*').limit(500)
-    ]);
-    const backup = {
-      generated_at: new Date().toISOString(),
-      app: 'MS Glowing Orders',
-      version: '1.0',
-      tables: {
-        orders: orders.data || [],
-        items: items.data || [],
-        waybill_ranges: ranges.data || [],
-        couriers: couriers.data || [],
-        customers: customers.data || [],
-        settings: settings.data || [],
-        user_roles: roles.data || [],
-        activity_logs: logs.data || []
-      }
-    };
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'ms-glowing-backup-' + new Date().toISOString().slice(0,10) + '.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('✅ Backup downloaded (' + (orders.data?.length||0) + ' orders)');
-  } catch(e){ toast('❌ ' + e.message, 'error'); }
-  finally { setLoading(false); }
-}
-
-async function restoreBackup(event){
-  const file = event.target.files[0];
-  if (!file) return;
-  event.target.value = '';
-  
-  if (!confirm('⚠️ WARNING!\n\nThis will DELETE all current data and REPLACE with backup.\n\nType OK to confirm.')) return;
-  
-  setLoading(true, 'Restoring...');
-  try {
-    const text = await file.text();
-    const backup = JSON.parse(text);
-    if (!backup.tables) throw new Error('Invalid backup file');
-    const T = backup.tables;
-    
-    // Clear all
-    await sb.from('activity_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    await sb.from('orders').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    await sb.from('items').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    await sb.from('waybill_ranges').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    await sb.from('couriers').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    await sb.from('customers').delete().neq('phone', '__none__');
-    await sb.from('settings').delete().neq('key', '__none__');
-    await sb.from('user_roles').delete().neq('username', '__none__');
-    
-    // Insert
-    if (T.orders?.length) await sb.from('orders').insert(T.orders);
-    if (T.items?.length) await sb.from('items').insert(T.items);
-    if (T.waybill_ranges?.length) await sb.from('waybill_ranges').insert(T.waybill_ranges);
-    if (T.couriers?.length) await sb.from('couriers').insert(T.couriers);
-    if (T.customers?.length) await sb.from('customers').insert(T.customers);
-    if (T.settings?.length) await sb.from('settings').insert(T.settings);
-    if (T.user_roles?.length) await sb.from('user_roles').insert(T.user_roles);
-    if (T.activity_logs?.length) await sb.from('activity_logs').insert(T.activity_logs);
-    
-    toast('✅ Restored! Reloading...');
-    setTimeout(() => location.reload(), 1500);
-  } catch(e){ toast('❌ ' + e.message, 'error'); }
-  finally { setLoading(false); }
-}
-
-// ===== EXPORT =====
-function filterForExport(){
-  let list = state.orders.slice();
-  const status = el('expStatus').value;
-  if (status!=='all') list = list.filter(o=>o.status===status);
-  const dFrom = el('expDateFrom').value, dTo = el('expDateTo').value;
-  if (dFrom){ const f = new Date(dFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
-  if (dTo){ const t = new Date(dTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
-  return list;
-}
-
-function renderExportPreview(){
-  const list = filterForExport();
-  el('previewCount').textContent = list.length;
-  const readyInFilter = list.filter(o => o.status === 'ready');
-  const bulkCard = el('bulkCompleteCard');
-  if (readyInFilter.length > 0) {
-    bulkCard.hidden = false;
-    el('bulkReadyInfo2').innerHTML = '✅ Ready orders: <b>' + readyInFilter.length + '</b>';
-    el('bulkCompleteBtn').textContent = '📦 Complete ' + readyInFilter.length + ' Ready Order' + (readyInFilter.length !== 1 ? 's' : '');
-  } else { bulkCard.hidden = true; }
-  const box = el('exportPreview');
-  if (!list.length){ box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--faint);font-size:13px">No matching orders</div>'; return; }
-  box.innerHTML = list.slice(0,50).map(o=>
-    '<div class="preview-order-item"><div style="flex:1;min-width:0">'
-    +'<div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.receiver_name)+' <span style="color:var(--muted);font-weight:400">('+(o.quantity||1)+'x '+esc(o.description)+')</span></div>'
-    +'<div class="mini-sub">'+esc(o.waybill_id||'No WB')+' • '+fmtDate(o.created_at)+' • '+esc(o.status)+'</div>'
-    +'</div><div style="font-weight:700;color:var(--primary);font-size:12px">'+fmtRs(o.cod)+'</div></div>'
-  ).join('') + (list.length>50 ? '<div style="text-align:center;font-size:11px;color:var(--muted);padding-top:8px">+ '+(list.length-50)+' more</div>' : '');
-}
-
-async function bulkCompleteExported(){
-  const list = filterForExport().filter(o => o.status === 'ready');
-  if (!list.length) { toast('No ready orders in filter', 'error'); return; }
-  if (!confirm('Mark ' + list.length + ' Ready orders as COMPLETED?')) return;
-  const ids = list.map(o => o.id);
-  setLoading(true, 'Completing ' + ids.length + ' orders...');
-  try {
-    const { error } = await sb.from('orders').update({ status:'completed', completed_at:new Date().toISOString(), updated_at:new Date().toISOString() }).in('id', ids);
-    if (error) throw error;
-    await fetchCoreData(); renderAll(); renderExportPreview();
-    toast('✅ ' + ids.length + ' orders completed');
-  } catch(e) { toast(e.message, 'error'); }
-  finally { setLoading(false); }
-}
-
-function downloadCourierExcel(list, filename){
-  if (!list.length){ toast('⚠️ No orders match','error'); return; }
-  const headers = ['Waybill Id','Order Number','Receiver Name','Delivery Address','District Name','City','Receiver Phone','COD','Description','Actual Value'];
-  const rows = list.map(o=>[
-    o.waybill_id||'', o.order_number||'', o.receiver_name||'', o.delivery_address||'',
-    o.district||'', o.city||'', formatPhoneForCourier(o.receiver_phone), num(o.cod),
-    o.description||'', num(o.actual_value)
-  ]);
-  const aoa = [headers].concat(rows);
-  const ws1 = XLSX.utils.aoa_to_sheet(aoa);
-  const ws2 = XLSX.utils.aoa_to_sheet(DISTRICTS.map(d=>[d]));
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws1, 'Sheet1');
-  XLSX.utils.book_append_sheet(wb, ws2, 'District');
-  XLSX.writeFile(wb, filename);
-  toast('📥 Exported '+list.length+' orders');
-}
-function exportFiltered(){
-  const list = filterForExport();
-  const status = el('expStatus').value;
-  downloadCourierExcel(list, 'MS-Glowing-'+status+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
-}
-
-function showScreen(name){
-  if (name==='admin' && !state.user) return;
-  if (CUSTOMER_MODE) return;
-  state.currentScreen = name;
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const s = el('screen-'+name); if (s) s.classList.add('active');
-  if (name==='admin') el('headerTitle').textContent = state.user && state.user.role==='admin' ? 'Admin Panel' : 'Items & Stock';
-  else el('headerTitle').textContent = ({dashboard:SHOP, form:'Order Form', orders:'All Orders', detail:'Order Details', export:'Export'})[name] || SHOP;
-  const fab = el('fab');
-  fab.hidden = !(name==='dashboard' || name==='orders');
-  document.querySelectorAll('.nav button').forEach(b=>{
-    const ds = b.dataset.screen;
-    b.classList.toggle('active', ds===name || (name==='detail' && ds==='orders'));
-  });
-  window.scrollTo({top:0, behavior:'smooth'});
-  if (name==='export') renderExportPreview();
-  if (name==='admin') renderAdmin();
-}
-
-// ===== BOOT =====
-(async function boot(){
-  if (SUPABASE_URL.indexOf('PASTE_YOUR')!==-1){
-    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p>Paste your Supabase URL and anon key in the CONFIG section.</p></div>';
+  if (!name || !phone || !address){
+    toast('⚠️ Please fill name, phone & address', 'error');
     return;
   }
-  if (localStorage.getItem(LS.dark)==='1') document.documentElement.setAttribute('data-theme','dark');
-  updateThemeBtn();
-  populateDistricts();
+  
+  const hasOffer = currentProduct.offer_price && currentProduct.offer_price > 0 && currentProduct.offer_price < currentProduct.price;
+  const priceNow = hasOffer ? currentProduct.offer_price : currentProduct.price;
+  const total = priceNow * currentQty;
+  
+  let msg = `Hi MS Glowing! New order:\n\n`;
+  msg += `👤 Name: ${name}\n`;
+  msg += `📞 Phone: ${phone}\n`;
+  msg += `📍 Address: ${address}\n`;
+  if (district) msg += `🗺️ District: ${district}\n`;
+  if (city) msg += `🏙️ City: ${city}\n`;
+  msg += `\n👜 Item: ${currentProduct.name}\n`;
+  msg += `🔢 Quantity: ${currentQty}\n`;
+  msg += `💰 Total: Rs. ${total}\n`;
+  if (note) msg += `📝 Note: ${note}\n`;
+  msg += `\nThank you!`;
+  
+  window.open('https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
+}
 
-  if (CUSTOMER_MODE){ initCustomerMode(); return; }
+// Initialize
+el('year').textContent = new Date().getFullYear();
+loadProducts();
 
-  try {
-    const hasSession = await checkSession();
-    if (hasSession){ await initApp(); }
-    else { showLogin(); }
-  } catch(e){ console.error('Boot error:', e); showLogin(); }
-
-  sb.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT'){ state.user = null; showLogin(); }
+// Close modals on outside click
+['productModal','orderModal','successModal'].forEach(id => {
+  el(id).addEventListener('click', e => {
+    if (e.target === el(id)){
+      if (id === 'successModal') closeSuccessModal();
+      else if (id === 'productModal') closeProductModal();
+      else if (id === 'orderModal') closeOrderModal();
+    }
   });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-})();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    closeProductModal(); closeOrderModal(); closeSuccessModal();
+  }
+});
 </script>
 </body>
 </html>
