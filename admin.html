@@ -18,11 +18,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .header-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .header h1{font-size:19px;font-weight:700}
 .header-subtitle{font-size:11px;opacity:.85;margin-top:2px}
-.sync-badge{font-size:10px;opacity:.75;margin-top:2px}
 .header-btns{display:flex;gap:6px}
 .icon-btn{background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .icon-btn:active{transform:scale(.9)}
-.queue-badge{margin-top:4px;display:inline-block;background:rgba(255,255,255,.25);font-size:10.5px;padding:2px 8px;border-radius:10px}
 .screen{display:none;padding:0 16px}
 .screen.active{display:block}
 .card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
@@ -30,7 +28,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .stat-card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
 .stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
-.stat-icon.pending{background:var(--warning-light)}.stat-icon.ready{background:var(--success-light)}.stat-icon.dispatched{background:var(--primary-light)}.stat-icon.done{background:var(--purple-light)}.stat-icon.newcustomer{background:#fef3c7}
+.stat-icon.pending{background:var(--warning-light)}.stat-icon.ready{background:var(--success-light)}.stat-icon.dispatched{background:var(--primary-light)}.stat-icon.done{background:var(--purple-light)}
 .stat-num{font-size:20px;font-weight:700}
 .stat-label{font-size:11px;color:var(--muted);font-weight:500}
 .money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -80,6 +78,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .badge-cancelled{background:var(--border);color:var(--muted)}
 .badge-customer_order{background:#fbbf24;color:#78350f}
 .badge-cod-rec{background:var(--success-light);color:var(--success)}
+.badge-group{background:var(--primary);color:#fff}
 .order-cod{font-size:12.5px;font-weight:700;color:var(--primary);margin-top:3px}
 .search-box{position:relative;margin-bottom:10px}
 .search-box input{width:100%;padding:11px 80px 11px 38px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14.5px;background:var(--input);color:var(--text)}
@@ -107,13 +106,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .ready-name{font-weight:600}
 .ready-desc{font-size:11.5px;color:var(--muted)}
 .ready-cod{color:var(--primary);font-weight:700}
-.summary-item{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13.5px}
-.summary-item:last-child{border-bottom:none}
-.summary-qty{font-weight:700;color:var(--primary);background:var(--primary-light);padding:2px 9px;border-radius:12px;font-size:12px}
 .list-mini-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;gap:6px;flex-wrap:wrap}
 .list-mini-item:last-child{border-bottom:none}
 .mini-sub{font-size:11px;color:var(--muted)}
-.mini-input{width:58px;padding:5px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--input);color:var(--text)}
+.mini-input{width:70px;padding:5px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--input);color:var(--text)}
 .mini-btn{padding:5px 9px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;background:var(--border);color:var(--text);font-family:inherit}
 .mini-btn.primary{background:var(--primary);color:#fff}
 .mini-btn.danger{background:var(--danger);color:#fff}
@@ -168,49 +164,33 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .cust-success .ref{font-family:monospace;background:var(--soft);padding:10px;border-radius:8px;font-size:14px;font-weight:700;display:inline-block;margin:10px 0}
 .customer-banner{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:600}
 .settings-preview{font-family:monospace;background:var(--soft);padding:10px;border-radius:6px;font-size:12px;color:var(--primary);margin-top:6px;word-break:break-all}
+.cart-list{background:var(--soft);border:1px dashed var(--border);border-radius:var(--rs);padding:8px;margin-top:8px}
+.cart-item-row{display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-bottom:1px solid var(--border);font-size:12.5px;gap:6px}
+.cart-item-row:last-child{border-bottom:none}
+.cart-item-row .ci-name{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cart-total-line{display:flex;justify-content:space-between;padding:8px 6px 0;font-weight:700;color:var(--primary);font-size:13px;border-top:1.5px solid var(--primary);margin-top:4px}
 @media (min-width: 768px){
   body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
   .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
-  .header h1{font-size:22px}
-  .header-subtitle{font-size:12px}
   .screen{padding:0 24px;max-width:1280px;margin:0 auto}
   .stats-grid{grid-template-columns:repeat(4,1fr);gap:14px}
   .money-grid{grid-template-columns:repeat(4,1fr);gap:14px}
   .card{padding:20px;border-radius:16px;margin-bottom:16px}
-  .card-title{font-size:16px}
-  .stat-card{padding:18px}
-  .stat-num{font-size:24px}
-  .stat-label{font-size:12px}
-  .m-val{font-size:17px}
   #ordersList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   #ordersList .order-card{margin-bottom:0}
-  #ordersList .empty-state{grid-column:1 / -1}
-  #loadMoreBtn{margin-top:14px}
   .fab{display:none}
   #exportPreview{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  .preview-order-item{border:1px solid var(--border);border-radius:8px;padding:10px;border-bottom:1px solid var(--border)}
-  #screen-form .card{max-width:800px;margin-left:auto;margin-right:10px}
-  .wb-group{flex-wrap:nowrap}
-  .wb-group .form-input{flex:1 1 auto}
-  .wb-range{flex:0 0 220px}
-  .wb-next{flex:0 0 auto}
+  .preview-order-item{border:1px solid var(--border);border-radius:8px;padding:10px}
   .bottom-bar{position:fixed;left:0;top:0;bottom:0;right:auto;width:240px;max-width:240px;margin:0;box-shadow:4px 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:95}
   .nav{flex:1;flex-direction:column;padding-top:20px;border-top:none;border-bottom:1px solid var(--border);overflow-y:auto}
-  .nav button{flex:0 0 auto;flex-direction:row;padding:14px 22px;font-size:14px;gap:12px;justify-content:flex-start;text-align:left;border-left:3px solid transparent;border-radius:0;transition:all .15s}
-  .nav button:hover{background:var(--soft)}
+  .nav button{flex:0 0 auto;flex-direction:row;padding:14px 22px;font-size:14px;gap:12px;justify-content:flex-start;text-align:left;border-left:3px solid transparent;border-radius:0}
   .nav button.active{background:var(--primary-light);border-left-color:var(--primary)}
   .nav button .nav-icon{font-size:22px}
   .nav-badge{position:static;margin-left:auto}
-  .credit-bar{padding:14px 18px;font-size:11px;text-align:center;letter-spacing:.1px}
+  .credit-bar{padding:14px 18px;font-size:11px}
   .toast{bottom:40px}
   .bulk-bar{top:90px}
 }
-@media (min-width: 1200px){
-  #ordersList{grid-template-columns:repeat(3,1fr)}
-}
-body.customer-mode{padding-left:0!important;padding-bottom:30px;max-width:560px;margin:0 auto}
-body.customer-mode .bottom-bar, body.customer-mode #mainHeader, body.customer-mode .fab{display:none!important}
-body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -220,7 +200,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div>
       <h1 id="headerTitle">MS Glowing</h1>
       <div class="header-subtitle" id="headerSubtitle"></div>
-      <div class="sync-badge" id="syncBadge"></div>
     </div>
     <div class="header-btns">
       <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
@@ -256,10 +235,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <div class="form-group"><label class="form-label">Address <span class="req">*</span></label><textarea id="c_address" class="form-textarea" rows="2" placeholder="No, Street, Town"></textarea></div>
       <div class="form-group"><label class="form-label">District</label><select id="c_district" class="form-select"><option value="">-- Select District --</option></select></div>
       <div class="form-group"><label class="form-label">City</label><input id="c_city" class="form-input" placeholder="e.g. Maharagama"></div>
-      <div class="form-group">
-        <label class="form-label">Item <span class="req">*</span></label>
-        <select id="c_item" class="form-select"><option value="">-- Select Item --</option></select>
-      </div>
+      <div class="form-group"><label class="form-label">Item <span class="req">*</span></label><select id="c_item" class="form-select"><option value="">-- Select Item --</option></select></div>
       <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="c_qty" class="form-input" type="number" min="1" value="1"></div>
       <div class="form-group"><label class="form-label">Note (optional)</label><input id="c_note" class="form-input" placeholder="Color, size, special request..."></div>
       <div class="action-group">
@@ -297,24 +273,9 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div class="card">
     <div class="card-title">💰 Money (Completed)</div>
     <div class="money-grid">
-      <div><div class="m-label">Today COD</div><div class="m-val" id="mToday">Rs 0</div></div>
       <div><div class="m-label">Total COD</div><div class="m-val" id="mCod">Rs 0</div></div>
-      <div><div class="m-label">Today Profit</div><div class="m-val" id="mTodayProfit" style="color:var(--success)">Rs 0</div></div>
       <div><div class="m-label">Total Profit</div><div class="m-val" id="mProfit" style="color:var(--success)">Rs 0</div></div>
     </div>
-  </div>
-  <div class="card">
-    <div class="card-title">💰 Courier Settlement</div>
-    <div class="money-grid">
-      <div><div class="m-label">Pending COD</div><div class="m-val" id="mPendingCod" style="color:var(--warning)">Rs 0</div></div>
-      <div><div class="m-label">Settled COD</div><div class="m-val" id="mSettledCod" style="color:var(--success)">Rs 0</div></div>
-      <div><div class="m-label">Courier Charges</div><div class="m-val" id="mCharge">Rs 0</div></div>
-      <div><div class="m-label">Net</div><div class="m-val" id="mNet">Rs 0</div></div>
-    </div>
-  </div>
-  <div class="card" id="lowStockCard" hidden>
-    <div class="card-title">⚠️ Low Stock Alerts</div>
-    <div id="lowStockList"></div>
   </div>
   <div class="card">
     <div class="card-title">🚚 Ready to Dispatch</div>
@@ -329,7 +290,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div class="form-group">
       <label class="form-label">Order Number <span class="auto-badge">AUTO</span></label>
       <input id="f_orderNumber" class="form-input" placeholder="Auto-generated">
-      <div class="form-hint">Editable. Leave as-is for auto sequence.</div>
+      <div class="form-hint">Multiple items share this base number with -1, -2, -3 suffix.</div>
     </div>
     <div class="form-group">
       <label class="form-label">Waybill ID <span class="auto-badge">AUTO</span></label>
@@ -354,18 +315,29 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     </div>
     <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
     <div class="form-group"><label class="form-label">Postal Code</label><input id="f_postalCode" class="form-input" inputmode="numeric"></div>
-    <div class="form-group">
-      <label class="form-label">Item (from Stock)</label>
-      <select id="f_itemSelect" class="form-select" onchange="onItemSelect()"><option value="">-- Select item (optional) --</option></select>
+
+    <!-- ===== ITEMS CART ===== -->
+    <div class="card" style="background:var(--soft);margin:12px 0;padding:12px;border:1.5px dashed var(--border)">
+      <div class="card-title" style="font-size:13px;margin-bottom:10px">🛍 Items <span id="cartCountBadge" class="badge badge-group">0</span></div>
+      <div class="form-group">
+        <label class="form-label">Item (from Stock)</label>
+        <select id="f_itemSelect" class="form-select" onchange="onItemSelect()"><option value="">-- Select item --</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2"></textarea></div>
+      <div class="row-inline" style="margin-bottom:10px">
+        <div style="flex:1"><label class="form-label">Quantity</label><input id="f_quantity" class="form-input" type="number" min="1" value="1" oninput="recalcValues()"></div>
+        <div style="flex:1"><label class="form-label">Price (per unit)</label><input id="f_price" class="form-input" type="number" oninput="recalcValues()"></div>
+      </div>
+      <button type="button" class="btn btn-success" id="addToCartBtn" onclick="addFormItem()">➕ Add to Order</button>
+      <div id="formCartList" class="cart-list" style="margin-top:10px"></div>
     </div>
-    <div class="form-group"><label class="form-label">Description <span class="req">*</span></label><textarea id="f_description" class="form-textarea" rows="2"></textarea></div>
-    <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="f_quantity" class="form-input" type="number" min="1" value="1"></div>
+
     <div class="form-group">
       <label class="form-label">Courier</label>
       <input id="f_courier" class="form-input" list="courierList">
       <datalist id="courierList"></datalist>
     </div>
-    <div class="form-group"><label class="form-label">Courier Charge</label><input id="f_courierCharge" class="form-input" type="number"></div>
+    <div class="form-group"><label class="form-label">Courier Charge</label><input id="f_courierCharge" class="form-input" type="number" oninput="recalcValues()"></div>
     <div class="form-group"><label class="form-label">COD <span class="auto-badge">AUTO</span></label><input id="f_cod" class="form-input" type="number"></div>
     <div class="form-group"><label class="form-label">Actual Value <span class="auto-badge">AUTO</span></label><input id="f_actualValue" class="form-input" type="number"></div>
     <div class="action-group">
@@ -383,24 +355,13 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   </div>
   <div class="chips" id="statusChips">
     <button class="chip active" data-f="all" onclick="setFilter('all',this)">All</button>
-    <button class="chip" data-f="customer_order" onclick="setFilter('customer_order',this)">New Customer</button>
+    <button class="chip" data-f="customer_order" onclick="setFilter('customer_order',this)">New</button>
     <button class="chip" data-f="pending" onclick="setFilter('pending',this)">Pending</button>
     <button class="chip" data-f="ready" onclick="setFilter('ready',this)">Ready</button>
     <button class="chip" data-f="dispatched" onclick="setFilter('dispatched',this)">Dispatched</button>
     <button class="chip" data-f="completed" onclick="setFilter('completed',this)">Completed</button>
     <button class="chip" data-f="returned" onclick="setFilter('returned',this)">Returned</button>
     <button class="chip" data-f="cancelled" onclick="setFilter('cancelled',this)">Cancelled</button>
-  </div>
-  <div class="chips">
-    <button class="chip" onclick="setQuickDate('all',this)">All Dates</button>
-    <button class="chip" onclick="setQuickDate('today',this)">Today</button>
-    <button class="chip" onclick="setQuickDate('7d',this)">7 Days</button>
-    <button class="chip" onclick="setQuickDate('month',this)">This Month</button>
-  </div>
-  <div class="date-row">
-    <input id="dateFrom" class="form-input" type="date" onchange="onDateChange()">
-    <input id="dateTo" class="form-input" type="date" onchange="onDateChange()">
-    <select id="sortSel" class="form-select" onchange="onDateChange()"><option value="desc">Newest</option><option value="asc">Oldest</option></select>
   </div>
   <div class="bulk-bar" id="bulkReadyBar" hidden>
     <span class="bulk-info" id="bulkReadyInfo">0 selected</span>
@@ -411,7 +372,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     </div>
   </div>
   <div id="ordersList"></div>
-  <button class="btn btn-outline" id="loadMoreBtn" hidden onclick="loadMore()">Load more</button>
 </div>
 
 <div id="screen-detail" class="screen"><div id="detailContent"></div></div>
@@ -437,11 +397,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div class="card">
     <div class="card-title">👁 Preview (<span id="previewCount">0</span>)</div>
     <div id="exportPreview"></div>
-  </div>
-  <div class="card" id="bulkCompleteCard" hidden>
-    <div class="card-title">✅ Complete Orders</div>
-    <div id="bulkReadyInfo2" style="font-size:13px;margin-bottom:10px;padding:10px;background:var(--soft);border-radius:8px"></div>
-    <button class="btn btn-purple" id="bulkCompleteBtn" onclick="bulkCompleteExported()">📦 Complete Ready Orders</button>
   </div>
 </div>
 
@@ -473,7 +428,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div id="admin-stock" hidden>
     <div class="card">
       <div class="card-title">🔢 Stock Management</div>
-      <div class="form-hint" style="margin-bottom:12px">Update stock for each item. Click "Save All" to apply all changes.</div>
+      <div class="form-hint" style="margin-bottom:12px">Update stock for each item. Click "Save All" to apply.</div>
       <div id="stockList"></div>
       <button class="btn btn-primary" style="margin-top:12px" onclick="saveAllStock()">💾 Save All Stock</button>
     </div>
@@ -493,7 +448,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <div class="card-title">Add Courier</div>
       <div class="form-group"><input id="newCourierName" class="form-input" placeholder="Courier name"></div>
       <div class="form-group"><input id="newCourierPhone" class="form-input" placeholder="Phone"></div>
-      <div class="form-group"><input id="newCourierCharge" class="form-input" type="number" placeholder="Default charge (Rs.)"></div>
+      <div class="form-group"><input id="newCourierCharge" class="form-input" type="number" placeholder="Charge"></div>
       <button class="btn btn-primary" onclick="addCourier()">➕ Add Courier</button>
     </div>
     <div class="card"><div class="card-title">Couriers</div><div id="adminCouriersList"></div></div>
@@ -501,7 +456,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div id="admin-users" hidden>
     <div class="card">
       <div class="card-title">Add User Role</div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">First create user in Supabase → Auth → Users. Then add role here.</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Create user in Supabase → Auth → Users first. Then add role here.</p>
       <div class="form-group"><input id="newUserEmail" class="form-input" placeholder="Email"></div>
       <div class="form-group"><input id="newUserFull" class="form-input" placeholder="Full Name"></div>
       <div class="form-group"><select id="newUserRole" class="form-select"><option value="user">User</option><option value="admin">Admin</option></select></div>
@@ -518,55 +473,31 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div id="admin-settings" hidden>
     <div class="card">
       <div class="card-title">🔢 Order Number Settings</div>
-      <div class="form-group">
-        <label class="form-label">Prefix (optional)</label>
-        <input id="set_ord_prefix" class="form-input" placeholder="e.g. MS-">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Next Number</label>
-        <input id="set_ord_next" class="form-input" type="number" placeholder="1000">
-        <div class="settings-preview" id="set_ord_preview">Next order will be: 1000</div>
-      </div>
+      <div class="form-group"><label class="form-label">Prefix</label><input id="set_ord_prefix" class="form-input" placeholder="e.g. MS-"></div>
+      <div class="form-group"><label class="form-label">Next Number</label><input id="set_ord_next" class="form-input" type="number"><div class="settings-preview" id="set_ord_preview">Next order will be: 1000</div></div>
       <button class="btn btn-primary" onclick="saveOrderNumberSettings()">💾 Save</button>
     </div>
     <div class="card">
       <div class="card-title">🚚 Courier Defaults</div>
-      <div class="form-group">
-        <label class="form-label">Default Courier</label>
-        <select id="set_courier_name" class="form-select"><option value="">-- None --</option></select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Default Charge (Rs.)</label>
-        <input id="set_courier_charge" class="form-input" type="number" placeholder="350">
-      </div>
+      <div class="form-group"><label class="form-label">Default Courier</label><select id="set_courier_name" class="form-select"><option value="">-- None --</option></select></div>
+      <div class="form-group"><label class="form-label">Default Charge (Rs.)</label><input id="set_courier_charge" class="form-input" type="number"></div>
       <button class="btn btn-primary" onclick="saveCourierSettings()">💾 Save</button>
     </div>
     <div class="card">
-      <div class="card-title">💬 WhatsApp Message Templates</div>
+      <div class="card-title">💬 WhatsApp Templates</div>
       <div class="form-hint" style="margin-bottom:10px">Placeholders: {name}, {order_number}, {description}, {qty}, {cod}, {waybill}, {courier}, {shop}</div>
-      <div class="form-group">
-        <label class="form-label">Confirm Message</label>
-        <textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Dispatch Message</label>
-        <textarea id="set_msg_dispatch" class="form-textarea" rows="3"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Delivered Message</label>
-        <textarea id="set_msg_delivered" class="form-textarea" rows="3"></textarea>
-      </div>
+      <div class="form-group"><label class="form-label">Confirm</label><textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea></div>
+      <div class="form-group"><label class="form-label">Dispatch</label><textarea id="set_msg_dispatch" class="form-textarea" rows="3"></textarea></div>
+      <div class="form-group"><label class="form-label">Delivered</label><textarea id="set_msg_delivered" class="form-textarea" rows="3"></textarea></div>
       <button class="btn btn-primary" onclick="saveMessagesSettings()">💾 Save</button>
     </div>
     <div class="card">
       <div class="card-title">🛡 Backup & Restore</div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Download full database backup (all tables). Store safely in Google Drive.</p>
       <div class="action-group">
         <button class="btn btn-success" onclick="downloadBackup()">📥 Download Full Backup (JSON)</button>
         <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">📤 Restore from Backup</button>
         <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
       </div>
-      <p style="font-size:11px;color:var(--danger);margin-top:12px;font-weight:600">⚠️ Restore will REPLACE all current data. Backup first!</p>
     </div>
   </div>
 </div>
@@ -611,7 +542,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
 const SUPABASE_URL = 'https://ytihobstbiztqrxhpmhe.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_pGOd1W4iSCR8Vk7fPT3BFw_oMoz8jwO';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-// =====================================
 
 const OWNER_WHATSAPP = '94741107917';
 const LS = { dark:'bs_dark' };
@@ -629,7 +559,7 @@ const state = {
   filter:'all', search:'', dateFrom:'', dateTo:'', sort:'desc', shown:40,
   editingId:null, loading:false, selectedPending:new Set(),
   currentScreen:'login', realtimeChannel:null, publicCatalog:[],
-  homeSearch:'', stockEdits:{}
+  homeSearch:'', stockEdits:{}, formCart:[]
 };
 let qrScanner = null;
 let modalOnSave = null;
@@ -737,11 +667,13 @@ async function logActivity(action, details){
 async function upsertCustomer(data){
   const phone = String(data.receiver_phone||'').trim();
   if (!phone) return;
-  await sb.from('customers').upsert({
-    phone: phone, name: data.receiver_name||'',
-    address: data.delivery_address||'', district: data.district||'',
-    city: data.city||'', updated_at: new Date().toISOString()
-  }, { onConflict: 'phone' });
+  try {
+    await sb.from('customers').upsert({
+      phone: phone, name: data.receiver_name||'',
+      address: data.delivery_address||'', district: data.district||'',
+      city: data.city||'', updated_at: new Date().toISOString()
+    }, { onConflict: 'phone' });
+  } catch(e){ console.error('upsertCustomer:', e); }
 }
 
 // ===== STOCK ADJUSTMENT =====
@@ -785,12 +717,7 @@ async function doLogin(){
   setLoading(true,'Logging in...');
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      let msg = error.message || 'Login failed';
-      if (error.code === 'invalid_credentials') msg = 'Invalid email or password';
-      else if (error.code === 'email_not_confirmed') msg = 'Email not confirmed. Contact admin.';
-      throw new Error(msg);
-    }
+    if (error) throw new Error(error.message || 'Login failed');
     const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).maybeSingle();
     state.user = {
       email: email, role: roleData ? roleData.role : 'user',
@@ -798,7 +725,6 @@ async function doLogin(){
     };
     await initApp();
   } catch(e){
-    console.error('Login error:', e);
     errorBox.textContent = '❌ ' + (e.message || 'Login failed');
     errorBox.style.display = 'block';
     toast('❌ ' + (e.message || 'Login failed'),'error');
@@ -823,7 +749,6 @@ function showLogin(){
   document.querySelectorAll('.screen').forEach(s=>{ if(s.id!=='screen-login') s.classList.remove('active'); });
 }
 
-// ===== SHOW SCREEN =====
 function showScreen(name){
   state.currentScreen = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -832,14 +757,12 @@ function showScreen(name){
   if (el('headerTitle')) el('headerTitle').textContent = titles[name] || 'MS Glowing';
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active',
     b.dataset.screen === name ||
-    (name === 'detail' && b.dataset.screen === 'orders') ||
-    (name === 'form' && b.dataset.screen === 'form')));
+    (name === 'detail' && b.dataset.screen === 'orders')));
   window.scrollTo({top:0, behavior:'smooth'});
   if (name === 'export') renderExportPreview();
   if (name === 'admin'){
     const active = document.querySelector('#screen-admin .chip.active');
-    const tab = active ? active.id.replace('atab-','') : 'items';
-    switchAdminTab(tab);
+    switchAdminTab(active ? active.id.replace('atab-','') : 'items');
   }
 }
 
@@ -869,7 +792,6 @@ function handleOrderChange(payload){
   } else if (ev === 'UPDATE'){
     const idx = state.orders.findIndex(o=>o.id===payload.new.id);
     if (idx !== -1) state.orders[idx] = payload.new;
-    if (state.currentScreen === 'detail' && state.editingId === payload.new.id) openDetail(payload.new.id);
   } else if (ev === 'DELETE'){
     state.orders = state.orders.filter(o=>o.id!==payload.old.id);
   }
@@ -888,7 +810,6 @@ function handleItemChange(payload){
   }
   populateAllSelects();
   renderAll();
-  if (state.currentScreen === 'admin') switchAdminTab((document.querySelector('#screen-admin .chip.active')?.id||'atab-items').replace('atab-',''));
 }
 
 // ===== APP INIT =====
@@ -937,12 +858,11 @@ async function refreshData(){
   finally { setLoading(false); }
 }
 
-// ===== ORDER NUMBER =====
+// ===== ORDER NUMBER & TEMPLATES =====
 function previewNextOrderNumber(){
   const cfg = state.settings.order_number || { next: 1000, prefix: '' };
   return (cfg.prefix || '') + String(cfg.next);
 }
-
 function fillTemplate(template, data){
   return (template || '')
     .replace(/{name}/g, data.name || '')
@@ -956,21 +876,25 @@ function fillTemplate(template, data){
 }
 
 function populateAllSelects(){
-  const sel = el('f_itemSelect'); const cur = sel.value;
+  const sel = el('f_itemSelect'); if (!sel) return;
+  const cur = sel.value;
   sel.innerHTML = '<option value="">-- Select item (optional) --</option>' + state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' (Stock: '+i.stock+' · Rs.'+i.price+')</option>').join('');
   if (cur) sel.value = cur;
 
-  const rs = el('f_rangeSelect'); const curR = rs.value;
-  rs.innerHTML = state.ranges.length ? state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+' ('+esc(r.start_code)+'-'+esc(r.end_code)+')</option>').join('') : '<option value="">No range</option>';
-  if (curR) rs.value = curR;
-  const hasRanges = state.ranges.length > 0;
-  rs.hidden = !hasRanges; el('wbNextBtn').hidden = !hasRanges;
+  const rs = el('f_rangeSelect');
+  if (rs){
+    const curR = rs.value;
+    rs.innerHTML = state.ranges.length ? state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+' ('+esc(r.start_code)+'-'+esc(r.end_code)+')</option>').join('') : '<option value="">No range</option>';
+    if (curR) rs.value = curR;
+    const hasRanges = state.ranges.length > 0;
+    rs.hidden = !hasRanges; if (el('wbNextBtn')) el('wbNextBtn').hidden = !hasRanges;
+  }
 
-  el('courierList').innerHTML = state.couriers.map(c=>'<option value="'+esc(c.name)+'">').join('');
-  el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
+  if (el('courierList')) el('courierList').innerHTML = state.couriers.map(c=>'<option value="'+esc(c.name)+'">').join('');
+  if (el('customerPhones')) el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
 
   const sc = el('set_courier_name');
-  if (sc) {
+  if (sc){
     const curSc = state.settings.courier?.default_name || '';
     sc.innerHTML = '<option value="">-- None --</option>' + state.couriers.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+' ('+fmtRs(c.charge||0)+')</option>').join('');
     if (curSc) sc.value = curSc;
@@ -985,47 +909,259 @@ function getDistrictValue(){ const v = el('f_district').value; return v === '__o
 function setDistrictValue(val){
   val = String(val||'').trim();
   const sel = el('f_district'), other = el('f_districtOther');
+  if (!sel) return;
   if (!val){ sel.value=''; other.hidden=true; other.value=''; return; }
   const match = DISTRICTS.find(d=>d.toLowerCase()===val.toLowerCase());
   if (match){ sel.value = match; other.hidden=true; other.value=''; }
   else { sel.value='__other__'; other.hidden=false; other.value = val; }
 }
 
-function recalcValues(){
-  const itemId = el('f_itemSelect').value; if (!itemId) return;
-  const it = state.items.find(i=>String(i.id)===String(itemId)); if (!it) return;
+// ===== FORM CART (MULTI-ITEM) =====
+function renderFormCart(){
+  const box = el('formCartList');
+  const badge = el('cartCountBadge');
+  if (!box) return;
+  if (badge) badge.textContent = state.formCart.length;
+  if (!state.formCart.length){
+    box.innerHTML = '<div style="font-size:12px;color:var(--faint);padding:8px;text-align:center">No items yet — add one above</div>';
+    return;
+  }
+  const total = state.formCart.reduce((s,c)=>s + num(c.price)*num(c.qty), 0);
+  box.innerHTML = state.formCart.map((c, idx) =>
+    '<div class="cart-item-row">'
+    +'<div class="ci-name">'+esc(c.description)+'</div>'
+    +'<div class="mini-sub">'+c.qty+' × '+fmtRs(c.price)+'</div>'
+    +'<div style="font-weight:700">'+fmtRs(num(c.price)*num(c.qty))+'</div>'
+    +'<button class="mini-btn danger" onclick="removeFormItem('+idx+')">✕</button>'
+    +'</div>'
+  ).join('') + '<div class="cart-total-line"><span>Total Items</span><span>'+fmtRs(total)+'</span></div>';
+}
+
+function addFormItem(){
+  const desc = el('f_description').value.trim();
   const qty = Math.max(1, parseInt(el('f_quantity').value,10)||1);
-  const charge = parseFloat(el('f_courierCharge').value)||0;
-  const itemTotal = num(it.offer_price && it.offer_price > 0 && it.offer_price < it.price ? it.offer_price : it.price) * qty;
-  el('f_actualValue').value = itemTotal;
-  el('f_cod').value = itemTotal + charge;
+  const price = num(el('f_price').value);
+  const itemId = el('f_itemSelect').value || null;
+  if (!desc){ toast('Description required','error'); return; }
+  if (!price){ toast('Price required','error'); return; }
+  const item = itemId ? state.items.find(i=>String(i.id)===String(itemId)) : null;
+  state.formCart.push({
+    item_id: itemId,
+    description: desc,
+    quantity: qty,
+    price: price,
+    cost_price: item ? num(item.cost) : 0
+  });
+  el('f_description').value = '';
+  el('f_itemSelect').value = '';
+  el('f_quantity').value = 1;
+  el('f_price').value = '';
+  renderFormCart();
+  recalcValues();
+  toast('✅ Added to order');
 }
+
+function removeFormItem(idx){
+  state.formCart.splice(idx, 1);
+  renderFormCart();
+  recalcValues();
+}
+
+function recalcValues(){
+  if (!el('f_courierCharge')) return;
+  const charge = parseFloat(el('f_courierCharge').value) || 0;
+  const cartTotal = state.formCart.reduce((s,c)=>s + num(c.price)*num(c.qty), 0);
+  el('f_actualValue').value = cartTotal;
+  el('f_cod').value = cartTotal + charge;
+}
+
 function onItemSelect(){
-  const id = el('f_itemSelect').value; if(!id) return;
+  const id = el('f_itemSelect').value; if (!id) return;
   const it = state.items.find(i=>String(i.id)===String(id));
-  if (it){ el('f_description').value = it.name; recalcValues(); }
-}
-el('f_quantity').addEventListener('input', recalcValues);
-el('f_courierCharge').addEventListener('input', recalcValues);
-el('f_courier').addEventListener('change', e=>{
-  const selected = state.couriers.find(c => c.name === e.target.value);
-  if (selected && num(selected.charge) > 0) {
-    el('f_courierCharge').value = num(selected.charge);
+  if (it){
+    el('f_description').value = it.name;
+    el('f_price').value = num(it.offer_price && it.offer_price>0 && it.offer_price<it.price ? it.offer_price : it.price);
     recalcValues();
   }
-});
+}
 
-function onPhoneChange(){
-  const p = normPhone(el('f_receiverPhone').value);
-  if (p.length < 9) return;
-  const c = state.customers.find(c=>normPhone(c.phone)===p);
-  if (c){
-    if (!el('f_receiverName').value) el('f_receiverName').value = c.name||'';
-    if (!el('f_deliveryAddress').value) el('f_deliveryAddress').value = c.address||'';
-    if (!getDistrictValue()) setDistrictValue(c.district||'');
-    if (!el('f_city').value) el('f_city').value = c.city||'';
-    toast('👤 '+(c.name||'Customer')+' found');
+function clearForm(){
+  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge','f_price'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  if (el('f_itemSelect')) el('f_itemSelect').value='';
+  if (el('f_quantity')) el('f_quantity').value='1';
+  if (el('f_district')) el('f_district').value='';
+  if (el('f_districtOther')){ el('f_districtOther').value=''; el('f_districtOther').hidden = true; }
+  state.formCart = [];
+  renderFormCart();
+}
+
+function startAdd(){
+  state.editingId = null;
+  clearForm();
+  el('formTitle').textContent = '➕ Add New Order';
+  el('saveBtn').textContent = '💾 Save Order';
+  showScreen('form');
+  setTimeout(()=>el('f_receiverName').focus(), 200);
+  const cfg = state.settings.courier || {};
+  if (cfg.default_name) el('f_courier').value = cfg.default_name;
+  if (cfg.default_charge) el('f_courierCharge').value = cfg.default_charge;
+  el('f_orderNumber').value = previewNextOrderNumber();
+  autoFillWaybill();
+  renderFormCart();
+}
+
+function startEdit(id){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  state.editingId = id;
+  el('f_orderNumber').value = o.order_number||'';
+  el('f_waybillId').value = o.waybill_id||'';
+  el('f_receiverName').value = o.receiver_name||'';
+  el('f_receiverPhone').value = o.receiver_phone||'';
+  el('f_deliveryAddress').value = o.delivery_address||'';
+  setDistrictValue(o.district||'');
+  el('f_city').value = o.city||'';
+  el('f_postalCode').value = o.postal_code||'';
+  el('f_courier').value = o.courier||'';
+  el('f_courierCharge').value = o.courier_charge||'';
+  populateAllSelects();
+  const qty = num(o.quantity) || 1;
+  const price = qty > 0 ? num(o.actual_value) / qty : 0;
+  state.formCart = [{
+    item_id: o.item_id || null,
+    description: o.description || '',
+    quantity: qty,
+    price: price,
+    cost_price: num(o.cost_price)
+  }];
+  renderFormCart();
+  el('f_cod').value = o.cod||'';
+  el('f_actualValue').value = o.actual_value||'';
+  el('formTitle').textContent = '✏️ Edit Order — ' + o.order_number;
+  el('saveBtn').textContent = '💾 Update Order';
+  showScreen('form');
+}
+
+function cancelForm(){ if(state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
+
+async function saveOrder(){
+  const name = el('f_receiverName').value.trim();
+  const phone = el('f_receiverPhone').value.trim();
+  if (!name || !phone){ toast('⚠️ Name & phone required','error'); return; }
+
+  // Auto-add if description filled but cart empty
+  if (!state.formCart.length){
+    const desc = el('f_description').value.trim();
+    const price = num(el('f_price').value);
+    if (desc && price){
+      const itemId = el('f_itemSelect').value || null;
+      const item = itemId ? state.items.find(i=>String(i.id)===String(itemId)) : null;
+      state.formCart.push({
+        item_id: itemId,
+        description: desc,
+        quantity: Math.max(1, parseInt(el('f_quantity').value,10)||1),
+        price: price,
+        cost_price: item ? num(item.cost) : 0
+      });
+    } else {
+      toast('⚠️ Add at least one item to the order','error'); return;
+    }
   }
+
+  const baseOrderNum = el('f_orderNumber').value.trim() || previewNextOrderNumber();
+  const charge = parseFloat(el('f_courierCharge').value) || 0;
+  const now = new Date().toISOString();
+
+  setLoading(true, state.editingId ? 'Updating...' : 'Saving...');
+  try {
+    if (state.editingId){
+      // UPDATE single row
+      const o = state.orders.find(x=>x.id===state.editingId);
+      const c = state.formCart[0];
+      if (!o || !c){ toast('Nothing to update','error'); return; }
+      const oldQty = num(o.quantity), newQty = num(c.quantity);
+      if (o.stock_deducted && o.item_id && oldQty !== newQty){
+        await adjustStock(o.item_id, oldQty - newQty);
+      }
+      const data = {
+        order_number: baseOrderNum,
+        order_group: o.order_group || baseOrderNum.replace(/-\d+$/,''),
+        waybill_id: el('f_waybillId').value.trim() || null,
+        receiver_name: name,
+        receiver_phone: phone,
+        delivery_address: el('f_deliveryAddress').value.trim() || null,
+        district: getDistrictValue() || null,
+        city: el('f_city').value.trim() || null,
+        postal_code: el('f_postalCode').value.trim() || null,
+        description: c.description,
+        quantity: newQty,
+        courier: el('f_courier').value.trim() || null,
+        courier_charge: charge,
+        actual_value: num(c.price) * newQty,
+        cod: num(c.price) * newQty + charge,
+        item_id: c.item_id,
+        cost_price: num(c.cost_price),
+        updated_at: now
+      };
+      const { error } = await sb.from('orders').update(data).eq('id', state.editingId);
+      if (error) throw error;
+      await upsertCustomer(data);
+      await logActivity('order_edit', 'Order '+baseOrderNum);
+      toast('✅ Updated');
+      await fetchCoreData(); renderAll();
+      openDetail(state.editingId);
+    } else {
+      // CREATE N rows
+      const multi = state.formCart.length > 1;
+      const orderGroup = baseOrderNum;
+      const rows = state.formCart.map((c, idx) => {
+        const suffix = multi ? '-' + (idx + 1) : '';
+        const qty = Math.max(1, num(c.quantity));
+        const actual = num(c.price) * qty;
+        return {
+          order_number: baseOrderNum + suffix,
+          order_group: orderGroup,
+          waybill_id: el('f_waybillId').value.trim() || null,
+          receiver_name: name,
+          receiver_phone: phone,
+          delivery_address: el('f_deliveryAddress').value.trim() || null,
+          district: getDistrictValue() || null,
+          city: el('f_city').value.trim() || null,
+          postal_code: el('f_postalCode').value.trim() || null,
+          description: c.description,
+          quantity: qty,
+          courier: el('f_courier').value.trim() || null,
+          courier_charge: idx === 0 ? charge : 0,
+          actual_value: actual,
+          cod: actual + (idx === 0 ? charge : 0),
+          item_id: c.item_id,
+          cost_price: num(c.cost_price),
+          status: 'pending',
+          source: 'admin',
+          created_by: state.user?.email || null,
+          stock_deducted: false,
+          created_at: now,
+          updated_at: now
+        };
+      });
+      const { error } = await sb.from('orders').insert(rows);
+      if (error) throw error;
+
+      // Increment order number
+      const cfg = state.settings.order_number || { next:1000, prefix:'' };
+      const usedNum = parseInt(String(baseOrderNum).replace(/\D/g,''),10);
+      const nextNum = (!isNaN(usedNum) && usedNum >= num(cfg.next)) ? usedNum + 1 : num(cfg.next) + 1;
+      await saveSettings('order_number', { prefix: cfg.prefix||'', next: nextNum });
+
+      await upsertCustomer(rows[0]);
+      await logActivity('order_create', 'Order '+baseOrderNum+' ('+rows.length+' items) for '+name);
+      toast('✅ Saved: '+baseOrderNum+(multi?' · '+rows.length+' items':''));
+      clearForm();
+      await fetchCoreData(); renderAll();
+      showScreen('orders');
+    }
+  } catch(e){
+    toast('❌ '+e.message,'error');
+  } finally { setLoading(false); }
 }
 
 // ===== WAYBILL =====
@@ -1049,7 +1185,6 @@ async function getNextWaybill(rangeId){
   if (next > endNum) throw new Error('Waybill range exhausted: '+r.label);
   return prefix + String(next).padStart(pad,'0');
 }
-
 async function autoFillWaybill(){
   if (!state.ranges.length) return;
   try { const wb = await getNextWaybill(el('f_rangeSelect').value); if (wb) el('f_waybillId').value = wb; } catch(e){}
@@ -1069,9 +1204,9 @@ function startScan(targetId){
     qrScanner = new Html5Qrcode("qrReader");
     qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 260, height: 140 } },
       (text) => {
-        if (scanTarget) {
+        if (scanTarget){
           const target = el(scanTarget);
-          if (target) {
+          if (target){
             target.value = text;
             if (scanTarget === 'homeSearch') homeSearchRun();
             if (scanTarget === 'searchInput') onSearch();
@@ -1102,7 +1237,7 @@ function homeSearchRun(){
     String(o.waybill_id||'').toLowerCase().includes(q) ||
     String(o.description||'').toLowerCase().includes(q)
   ).slice(0, 10);
-  if (!results.length) {
+  if (!results.length){
     box.innerHTML = '<div class="empty-state" style="padding:16px"><div>No results found</div></div>';
     return;
   }
@@ -1126,7 +1261,7 @@ function parseWhatsAppOrder(raw){
   const text = String(raw||'').replace(/\r/g,'');
   const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
   const full = text.replace(/\s+/g,' ').trim();
-  const out = {receiver_name:'', receiver_phone:'', delivery_address:'', district:'', city:'', postal_code:'', description:'', quantity:1, cod:'', waybill_id:'', item_id:''};
+  const out = {receiver_name:'', receiver_phone:'', delivery_address:'', district:'', city:'', postal_code:'', description:'', quantity:1, cod:'', waybill_id:''};
   const labelMap = [
     ['receiver_name', /^(?:name|full name|receiver(?: name)?|නම)\s*[:\-=]\s*(.+)$/i],
     ['receiver_phone', /^(?:phone|tel|mobile|contact|phone number|receiver phone)\s*[:\-=]\s*(.+)$/i],
@@ -1183,17 +1318,15 @@ function applyParsedOrder(p){
   if (p.city){ el('f_city').value = p.city; filled++; }
   if (p.postal_code){ el('f_postalCode').value = p.postal_code; filled++; }
   if (p.waybill_id){ el('f_waybillId').value = p.waybill_id; filled++; }
-  if (p.item_id){ el('f_itemSelect').value = p.item_id; filled++; }
   if (p.description){ el('f_description').value = p.description; filled++; }
   if (p.quantity){ el('f_quantity').value = p.quantity; }
-  if (p.item_id){ recalcValues(); }
   if (p.cod){ el('f_cod').value = p.cod; }
-  toast(filled ? '✅ Parsed '+filled+' fields' : '⚠️ Fill manually', filled ? 'success' : 'error');
+  toast(filled ? '✅ Parsed '+filled+' fields — now add to cart' : '⚠️ Fill manually', filled ? 'success' : 'error');
 }
 
 function openWhatsAppParser(){
   openModal('📋 Paste WhatsApp Order',
-    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer WhatsApp message copy කරලා මෙතන paste කරන්න.</p>'
+    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer WhatsApp message paste කරන්න.</p>'
     +'<div class="form-group"><textarea id="waPaste" class="form-textarea" rows="7" placeholder="Name: Nimal Perera&#10;Phone: 0771234567&#10;Address: No 10, Main Street&#10;Item: Black Handbag x2&#10;COD: Rs 3500"></textarea></div>',
     function(){
       const text = el('waPaste').value;
@@ -1203,7 +1336,7 @@ function openWhatsAppParser(){
   setTimeout(()=>el('waPaste').focus(), 150);
 }
 
-// ===== CUSTOMER MODE =====
+// ===== CUSTOMER MODE (via ?order=1) =====
 async function initCustomerMode(){
   document.body.classList.add('customer-mode');
   el('mainHeader').hidden = true; el('bottomBar').hidden = true; el('fab').hidden = true;
@@ -1228,17 +1361,16 @@ async function submitCustomerOrderToSystem(){
   const itemId = el('c_item').value;
   const qty = Math.max(1, parseInt(el('c_qty').value,10)||1);
   const note = el('c_note').value.trim();
-  if (!name || !phone || !address || !itemId){
-    toast('⚠️ Please fill all required fields', 'error'); return;
-  }
+  if (!name || !phone || !address || !itemId){ toast('⚠️ Fill all required fields', 'error'); return; }
   const item = state.publicCatalog.find(i => i.id === itemId);
-  if (!item){ toast('⚠️ Please select an item', 'error'); return; }
-  if (item.stock <= 0){ toast('⚠️ This item is out of stock', 'error'); return; }
+  if (!item){ toast('⚠️ Select an item', 'error'); return; }
+  if (item.stock <= 0){ toast('⚠️ Out of stock', 'error'); return; }
   setLoading(true, 'Sending order...');
   try {
     const refNum = 'C' + Date.now().toString().slice(-8);
     const { error } = await sb.from('orders').insert({
       order_number: refNum,
+      order_group: refNum,
       receiver_name: name,
       receiver_phone: phone,
       delivery_address: address,
@@ -1259,13 +1391,11 @@ async function submitCustomerOrderToSystem(){
         <div class="big-icon">✅</div>
         <h2>Order Submitted!</h2>
         <p style="color:var(--muted)">Reference: <span class="ref">${esc(refNum)}</span></p>
-        <p style="color:var(--muted);font-size:13px;margin-top:12px">We'll contact you shortly on WhatsApp to confirm your order and delivery.</p>
+        <p style="color:var(--muted);font-size:13px;margin-top:12px">We'll contact you shortly on WhatsApp.</p>
         <button class="btn btn-primary" style="margin-top:24px" onclick="location.reload()">Place Another Order</button>
-      </div>
-    `;
-  } catch(e){
-    toast('❌ ' + (e.message || 'Failed to submit'), 'error');
-  } finally { setLoading(false); }
+      </div>`;
+  } catch(e){ toast('❌ ' + (e.message || 'Failed'), 'error'); }
+  finally { setLoading(false); }
 }
 
 function sendCustomerOrderWa(){
@@ -1277,14 +1407,10 @@ function sendCustomerOrderWa(){
   const itemId = el('c_item').value;
   const qty = Math.max(1, parseInt(el('c_qty').value,10)||1);
   const note = el('c_note').value.trim();
-  if (!name || !phone || !address || !itemId){
-    toast('⚠️ Fill all required fields', 'error'); return;
-  }
+  if (!name || !phone || !address || !itemId){ toast('⚠️ Fill all fields', 'error'); return; }
   const item = state.publicCatalog.find(i => i.id === itemId);
   if (!item){ toast('⚠️ Select item', 'error'); return; }
-  let msg = 'Name: ' + name + '\n';
-  msg += 'Phone: ' + phone + '\n';
-  msg += 'Address: ' + address + '\n';
+  let msg = 'Name: ' + name + '\nPhone: ' + phone + '\nAddress: ' + address + '\n';
   if (district) msg += 'District: ' + district + '\n';
   if (city) msg += 'City: ' + city + '\n';
   msg += 'Item: ' + item.name + ' x' + qty + '\n';
@@ -1295,7 +1421,7 @@ function sendCustomerOrderWa(){
 function openCustomerLinkModal(){
   const link = location.origin + location.pathname + '?order=1';
   openModal('🛒 Customer Order Form Link',
-    '<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">Share this link with customers. They fill form & submit directly to your system.</p>'
+    '<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">Share this link with customers.</p>'
     +'<div class="share-link-box">'+esc(link)+'</div>'
     +'<div class="action-group" style="margin-top:12px">'
     +'<button class="btn btn-outline" onclick="copyCustomerLink()">📋 Copy Link</button>'
@@ -1307,6 +1433,17 @@ function openCustomerLinkModal(){
 function copyCustomerLink(){
   const link = location.origin + location.pathname + '?order=1';
   if (navigator.clipboard) navigator.clipboard.writeText(link).then(()=>toast('📋 Link copied'));
+}
+
+// ===== GROUP HELPERS =====
+function baseOrderNum(o){
+  if (!o) return '';
+  if (o.order_group) return o.order_group;
+  return String(o.order_number||'').replace(/-\d+$/,'');
+}
+function getSiblings(o){
+  const base = baseOrderNum(o);
+  return state.orders.filter(x => baseOrderNum(x) === base);
 }
 
 // ===== RENDER =====
@@ -1329,21 +1466,21 @@ function renderDashboard(){
   if (customerOrders.length > 0){
     cc.hidden = false;
     el('customerOrdersCount').textContent = customerOrders.length;
-    el('customerOrdersList').innerHTML = customerOrders.slice(0, 5).map(x => `
-      <div class="list-mini-item" style="cursor:pointer" onclick="openDetail('${x.id}')">
+    el('customerOrdersList').innerHTML = customerOrders.slice(0, 5).map(x => {
+      const sibs = getSiblings(x);
+      const groupTag = sibs.length > 1 ? ' <span class="badge badge-group">'+sibs.length+' items</span>' : '';
+      return `<div class="list-mini-item" style="cursor:pointer" onclick="openDetail('${x.id}')">
         <div style="flex:1;min-width:0">
-          <div style="font-weight:600;font-size:13px">${esc(x.receiver_name)}</div>
+          <div style="font-weight:600;font-size:13px">${esc(x.receiver_name)}${groupTag}</div>
           <div class="mini-sub">${esc(x.description)} x${x.quantity} • ${esc(x.receiver_phone)}</div>
         </div>
         <div style="text-align:right">
           <span class="badge badge-customer_order">NEW</span>
           <div class="mini-sub">${fmtDateTime(x.created_at)}</div>
         </div>
-      </div>
-    `).join('');
-  } else {
-    cc.hidden = true;
-  }
+      </div>`;
+    }).join('');
+  } else { cc.hidden = true; }
 
   const badge = el('navOrdersBadge');
   if (badge){
@@ -1351,30 +1488,16 @@ function renderDashboard(){
     else badge.hidden = true;
   }
 
-  const todayStr = new Date().toDateString();
-  const compToday = completed.filter(x=>x.completed_at && new Date(x.completed_at).toDateString()===todayStr);
-  const todayCod = compToday.reduce((s,x)=>s+num(x.cod),0);
   const totalCod = completed.reduce((s,x)=>s+num(x.cod),0);
-  const todayProfit = compToday.reduce((s,x)=>s+(num(x.cod) - num(x.courier_charge) - num(x.cost_price)*num(x.quantity)),0);
   const totalProfit = completed.reduce((s,x)=>s+(num(x.cod) - num(x.courier_charge) - num(x.cost_price)*num(x.quantity)),0);
-  const pendingCod = completed.filter(x=>!x.cod_received).reduce((s,x)=>s+num(x.cod),0);
-  const settledCod = completed.filter(x=>x.cod_received).reduce((s,x)=>s+num(x.cod),0);
-  const totalCharge = completed.reduce((s,x)=>s+num(x.courier_charge),0);
-
-  el('mToday').textContent = fmtRs(todayCod);
   el('mCod').textContent = fmtRs(totalCod);
-  el('mTodayProfit').textContent = fmtRs(todayProfit);
   el('mProfit').textContent = fmtRs(totalProfit);
-  el('mPendingCod').textContent = fmtRs(pendingCod);
-  el('mSettledCod').textContent = fmtRs(settledCod);
-  el('mCharge').textContent = fmtRs(totalCharge);
-  el('mNet').textContent = fmtRs(totalCod - totalCharge);
 
-  const low = state.items.filter(i => i.low_stock>0 ? (i.stock<=i.low_stock) : (i.stock<=0));
-  el('lowStockCard').hidden = !low.length;
-  el('lowStockList').innerHTML = low.map(i=>'<div class="low-stock-item"><span>'+esc(i.name)+'</span><span class="low-stock-badge">Stock: '+i.stock+'</span></div>').join('');
-
-  el('readyList').innerHTML = ready.length ? ready.slice(0,10).map(x=>'<div class="ready-item"><div><div class="ready-name">'+esc(x.receiver_name)+' ('+(x.quantity||1)+'x)</div><div class="ready-desc">'+esc(x.description)+' • '+esc(x.waybill_id||'No WB')+'</div></div><div class="ready-cod">'+fmtRs(x.cod)+'</div></div>').join('') : '<div style="text-align:center;padding:14px;color:var(--faint);font-size:13px">No ready orders</div>';
+  el('readyList').innerHTML = ready.length ? ready.slice(0,10).map(x=>{
+    const sibs = getSiblings(x);
+    const groupTag = sibs.length > 1 ? ' <span class="badge badge-group">'+sibs.length+'</span>' : '';
+    return '<div class="ready-item"><div><div class="ready-name">'+esc(x.receiver_name)+groupTag+' ('+(x.quantity||1)+'x)</div><div class="ready-desc">'+esc(x.description)+' • '+esc(x.waybill_id||'No WB')+'</div></div><div class="ready-cod">'+fmtRs(x.cod)+'</div></div>';
+  }).join('') : '<div style="text-align:center;padding:14px;color:var(--faint);font-size:13px">No ready orders</div>';
 }
 
 function viewAllCustomerOrders(){
@@ -1384,18 +1507,6 @@ function viewAllCustomerOrders(){
 
 function onSearch(){ state.search = el('searchInput').value; state.shown = 40; renderOrders(); }
 function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); if (btn) btn.classList.add('active'); state.shown = 40; renderOrders(); }
-function setQuickDate(type, btn){
-  const today = new Date(); const iso = d => d.toISOString().slice(0,10);
-  if (type==='all'){ el('dateFrom').value=''; el('dateTo').value=''; }
-  else if (type==='today'){ el('dateFrom').value = iso(today); el('dateTo').value = iso(today); }
-  else if (type==='7d'){ const f=new Date(today); f.setDate(f.getDate()-6); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
-  else if (type==='month'){ const f=new Date(today.getFullYear(), today.getMonth(), 1); el('dateFrom').value=iso(f); el('dateTo').value=iso(today); }
-  state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value;
-  state.shown = 40; renderOrders();
-  btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active');
-}
-function onDateChange(){ state.dateFrom = el('dateFrom').value; state.dateTo = el('dateTo').value; state.sort = el('sortSel').value; state.shown = 40; renderOrders(); }
-function loadMore(){ state.shown += 40; renderOrders(); }
 
 function filteredOrders(){
   let list = state.orders.slice();
@@ -1404,9 +1515,7 @@ function filteredOrders(){
     const q = state.search.toLowerCase();
     list = list.filter(o=> [o.receiver_name,o.receiver_phone,o.order_number,o.waybill_id,o.description,o.city,o.postal_code].some(v=>String(v||'').toLowerCase().includes(q)));
   }
-  if (state.dateFrom){ const f = new Date(state.dateFrom+'T00:00:00'); list = list.filter(o=>new Date(o.created_at)>=f); }
-  if (state.dateTo){ const t = new Date(state.dateTo+'T23:59:59'); list = list.filter(o=>new Date(o.created_at)<=t); }
-  list.sort((a,b)=> state.sort==='asc' ? new Date(a.created_at)-new Date(b.created_at) : new Date(b.created_at)-new Date(a.created_at));
+  list.sort((a,b)=> new Date(b.created_at) - new Date(a.created_at));
   return list;
 }
 
@@ -1426,13 +1535,13 @@ function updateBulkBar(){
   const pendingInList = filteredOrders().filter(o=>o.status==='pending').length;
   if (pendingInList === 0){ bar.hidden = true; return; }
   bar.hidden = false;
-  el('bulkReadyInfo').textContent = state.selectedPending.size + ' selected of ' + pendingInList + ' pending';
+  el('bulkReadyInfo').textContent = state.selectedPending.size + ' selected of ' + pendingInList;
 }
 
 async function bulkMarkReady(){
   const ids = Array.from(state.selectedPending);
   if (!ids.length){ toast('Select pending orders first','error'); return; }
-  if (!confirm('Mark ' + ids.length + ' pending orders as READY?')) return;
+  if (!confirm('Mark ' + ids.length + ' orders as READY?')) return;
   setLoading(true,'Updating '+ids.length+' orders...');
   try {
     const now = new Date().toISOString();
@@ -1451,11 +1560,13 @@ function orderCard(o){
   const checked = state.selectedPending.has(o.id);
   const codRecBadge = (o.status==='completed' && o.cod_received) ? ' <span class="badge badge-cod-rec">COD ✓</span>' : '';
   const avatarClass = isCustomer ? 'customer' : '';
+  const sibs = getSiblings(o);
+  const multiBadge = sibs.length > 1 ? ' <span class="badge badge-group">'+sibs.length+' items</span>' : '';
   return '<div class="order-card'+(checked?' selected':'')+'" onclick="openDetail(\''+o.id+'\')">'
     +(isPending ? '<input type="checkbox" class="order-check" '+(checked?'checked':'')+' onclick="toggleSelect(event,\''+o.id+'\')">' : '')
     +'<div class="order-avatar '+avatarClass+'">'+esc(initials(o.receiver_name))+'</div>'
     +'<div class="order-info">'
-    +'<div class="order-name">'+esc(o.receiver_name)+(isCustomer?' 🆕':'')+'</div>'
+    +'<div class="order-name">'+esc(o.receiver_name)+(isCustomer?' 🆕':'')+multiBadge+'</div>'
     +'<div class="order-desc">'+(o.quantity||1)+'x '+esc(o.description)+'</div>'
     +'<div class="order-meta">'+esc(o.order_number)+' • '+esc(o.waybill_id||'No WB')+(o.courier?' • '+esc(o.courier):'')+'</div>'
     +'</div>'
@@ -1466,18 +1577,18 @@ function orderCard(o){
 function renderOrders(){
   const list = filteredOrders();
   const box = el('ordersList');
-  if (!list.length){ box.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; el('loadMoreBtn').hidden = true; updateBulkBar(); return; }
-  const shown = list.slice(0, state.shown);
-  box.innerHTML = shown.map(orderCard).join('');
-  const more = list.length - state.shown;
-  el('loadMoreBtn').hidden = more <= 0;
-  el('loadMoreBtn').textContent = 'Load more ('+more+' more)';
+  if (!list.length){ box.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No orders</div></div>'; updateBulkBar(); return; }
+  box.innerHTML = list.slice(0, state.shown).map(orderCard).join('');
   updateBulkBar();
 }
 
 function openDetail(id){
   const o = state.orders.find(x=>x.id===id); if(!o) return;
   const isCustomerOrder = o.status === 'customer_order';
+  const sibs = getSiblings(o);
+  const isMulti = sibs.length > 1;
+  const myIndex = sibs.findIndex(x => x.id === o.id) + 1;
+  const groupTotal = sibs.reduce((s,x)=>s+num(x.cod),0);
 
   const msgs = state.settings.messages || {};
   const msgData = {
@@ -1489,7 +1600,6 @@ function openDetail(id){
   const deliveredMsg = fillTemplate(msgs.delivered || 'Hi {name}, Your order {order_number} has been delivered. Thank you! - {shop}', msgData);
 
   const profit = num(o.cod) - num(o.courier_charge) - (num(o.cost_price) * num(o.quantity));
-  const costTotal = num(o.cost_price) * num(o.quantity);
 
   const statusOptions = ['customer_order','pending','ready','dispatched','completed','returned','cancelled'];
   const statusSelect = isCustomerOrder ? '' : '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label><select class="form-select" onchange="if(this.value&&this.value!==\''+o.status+'\') updateStatus(\''+o.id+'\', this.value)">'
@@ -1497,15 +1607,18 @@ function openDetail(id){
 
   const btns = [];
   if (isCustomerOrder){
-    btns.push('<button class="btn btn-success" onclick="approveCustomerOrder(\''+o.id+'\')">✅ Approve as Pending</button>');
-    btns.push('<button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit & Approve</button>');
+    if (isMulti){
+      btns.push('<button class="btn btn-success" onclick="approveGroup(\''+o.id+'\')">✅ Approve ALL '+sibs.length+' Items</button>');
+    }
+    btns.push('<button class="btn btn-success" onclick="approveCustomerOrder(\''+o.id+'\')">✅ Approve This Item Only</button>');
+    btns.push('<button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit</button>');
     btns.push('<button class="btn btn-danger" onclick="rejectCustomerOrder(\''+o.id+'\')">❌ Reject & Delete</button>');
   } else {
     if (o.status==='pending'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>'); }
     if (o.status==='ready'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>'); }
     if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
     if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
-    if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open as Pending</button>'); }
+    if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open</button>'); }
   }
 
   const codReceivedSection = o.status==='completed' ? (
@@ -1522,10 +1635,23 @@ function openDetail(id){
 
   const customerBanner = isCustomerOrder ? '<div class="customer-banner">🆕 New Customer Order — Review and Approve</div>' : '';
 
+  const siblingsCard = isMulti ? (
+    '<div class="card"><div class="card-title">🛍 All Items in this Order ('+sibs.length+') — Total '+fmtRs(groupTotal)+'</div>'
+    + sibs.map(s => {
+      const isMe = s.id === o.id;
+      return '<div class="list-mini-item" style="'+(isMe?'background:var(--primary-light);border-radius:8px;padding:8px':'')+'">'
+        +'<div style="flex:1;min-width:0"><b>'+esc(s.description)+'</b>'
+        +'<div class="mini-sub">'+esc(s.order_number)+' • x'+s.quantity+' • '+fmtRs(s.cod)+' • <span class="badge badge-'+s.status+'">'+s.status.replace('_',' ')+'</span></div></div>'
+        +(isMe ? '<span style="font-size:10px;color:var(--primary);font-weight:700">THIS ONE</span>' : '<button class="mini-btn" onclick="openDetail(\''+s.id+'\')">View →</button>')
+        +'</div>';
+    }).join('')
+    +'</div>'
+  ) : '';
+
   el('detailContent').innerHTML =
     customerBanner
     +'<div class="card">'
-    +'<div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span></div>'
+    +'<div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+(isMulti?' · <b>'+myIndex+' / '+sibs.length+'</b>':'')+'</div></div><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span></div>'
     +'<div class="detail-row"><div class="detail-label">Waybill ID</div><div class="detail-value">'+esc(o.waybill_id||'-')+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">'+esc(o.courier||'-')+(o.courier_charge?' ('+fmtRs(o.courier_charge)+')':'')+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText(\''+esc(o.receiver_phone)+'\')">'+esc(o.receiver_phone)+' 📋</div></div>'
@@ -1536,16 +1662,16 @@ function openDetail(id){
     +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
     +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">'+fmtRs(o.actual_value)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Cost Price</div><div class="detail-value">'+fmtRs(o.cost_price)+' × '+(o.quantity||1)+' = <b>'+fmtRs(costTotal)+'</b></div></div>'
     +'<div class="detail-row"><div class="detail-label">Profit</div><div class="detail-value" style="color:var(--success);font-weight:700">'+fmtRs(profit)+'</div></div>'
     +(o.notes?'<div class="detail-row"><div class="detail-label">Customer Note</div><div class="detail-value" style="color:var(--warning)">'+esc(o.notes)+'</div></div>':'')
     +codReceivedSection
     +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
     +'</div>'
+    + siblingsCard
     +(o.receiver_phone? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm Message</a>'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, dispatchMsg)+'">🚚 Send Dispatched + Waybill</a>'
-      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered Message</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, dispatchMsg)+'">🚚 Send Dispatched</a>'
+      +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered</a>'
       +'</div></div>' : '')
     +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
     + btns.join('') + codBtn + statusSelect
@@ -1556,9 +1682,52 @@ function openDetail(id){
 }
 function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
 
+// ===== APPROVE ALL SIBLINGS =====
+async function approveGroup(id){
+  const o = state.orders.find(x => x.id === id); if (!o) return;
+  const sibs = getSiblings(o).filter(s => s.status === 'customer_order');
+  if (!sibs.length){ toast('Nothing to approve','error'); return; }
+  if (!confirm('Approve ALL '+sibs.length+' items in this order?\n\nStock will be deducted for each item.')) return;
+  setLoading(true, 'Approving '+sibs.length+' items...');
+  try {
+    const cfg = state.settings.courier || {};
+    for (let i = 0; i < sibs.length; i++){
+      const s = sibs[i];
+      let actualVal = num(s.actual_value);
+      let costVal = num(s.cost_price);
+      if ((!actualVal || !costVal) && s.item_id){
+        const it = state.items.find(x => String(x.id) === String(s.item_id));
+        if (it){
+          if (!actualVal) actualVal = num(it.offer_price && it.offer_price>0 && it.offer_price<it.price ? it.offer_price : it.price) * num(s.quantity);
+          if (!costVal) costVal = num(it.cost);
+        }
+      }
+      const charge = i === 0 ? num(s.courier_charge || cfg.default_charge || 0) : 0;
+      const data = {
+        status: 'pending',
+        stock_deducted: true,
+        actual_value: actualVal,
+        cost_price: costVal,
+        courier: s.courier || cfg.default_name || null,
+        courier_charge: charge,
+        cod: actualVal + charge,
+        updated_at: new Date().toISOString()
+      };
+      if (s.item_id && s.quantity > 0) await adjustStock(s.item_id, -num(s.quantity));
+      const { error } = await sb.from('orders').update(data).eq('id', s.id);
+      if (error) throw error;
+    }
+    await upsertCustomer(sibs[0]);
+    await logActivity('group_approve', 'Order '+baseOrderNum(o)+' ('+sibs.length+' items)');
+    await fetchCoreData(); renderAll(); openDetail(id);
+    toast('✅ All '+sibs.length+' items approved');
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
+}
+
+// ===== SINGLE APPROVE =====
 async function approveCustomerOrder(id){
-  const o = state.orders.find(x => x.id === id);
-  if (!o) return;
+  const o = state.orders.find(x => x.id === id); if (!o) return;
   if (!confirm('Approve this customer order as Pending?\n\nStock will be deducted.')) return;
   setLoading(true, 'Approving order...');
   try {
@@ -1573,30 +1742,31 @@ async function approveCustomerOrder(id){
       data.courier_charge = cfg.default_charge || 0;
     }
     let actualVal = num(o.actual_value);
-    if (!actualVal && o.item_id){
+    let costVal = num(o.cost_price);
+    if ((!actualVal || !costVal) && o.item_id){
       const it = state.items.find(i=>String(i.id)===String(o.item_id));
-      if (it) actualVal = num(it.offer_price && it.offer_price>0 && it.offer_price<it.price ? it.offer_price : it.price) * num(o.quantity);
+      if (it){
+        if (!actualVal) actualVal = num(it.offer_price && it.offer_price>0 && it.offer_price<it.price ? it.offer_price : it.price) * num(o.quantity);
+        if (!costVal) costVal = num(it.cost);
+      }
     }
     data.actual_value = actualVal;
+    data.cost_price = costVal;
     const charge = data.courier_charge !== undefined ? data.courier_charge : num(o.courier_charge);
     data.cod = actualVal + charge;
-    if (!num(o.cost_price) && o.item_id){
-      const it = state.items.find(i=>String(i.id)===String(o.item_id));
-      if (it) data.cost_price = num(it.cost);
-    }
     if (o.item_id && o.quantity > 0) await adjustStock(o.item_id, -num(o.quantity));
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
     await upsertCustomer(o);
     await logActivity('order_approve', 'Order '+o.order_number);
     await fetchCoreData(); renderAll(); openDetail(id);
-    toast('✅ Order approved & stock deducted');
+    toast('✅ Approved & stock deducted');
   } catch(e){ toast(e.message,'error'); }
   finally { setLoading(false); }
 }
 
 async function rejectCustomerOrder(id){
-  if (!confirm('Reject this customer order and delete it?')) return;
+  if (!confirm('Reject this order and delete it?')) return;
   setLoading(true, 'Deleting...');
   try {
     const o = state.orders.find(x=>x.id===id);
@@ -1604,7 +1774,7 @@ async function rejectCustomerOrder(id){
     if (error) throw error;
     await logActivity('order_reject', 'Order '+(o?.order_number||id));
     await fetchCoreData(); renderAll(); showScreen('dashboard');
-    toast('🗑 Rejected & deleted');
+    toast('🗑 Deleted');
   } catch(e){ toast(e.message,'error'); }
   finally { setLoading(false); }
 }
@@ -1621,7 +1791,7 @@ async function markCodReceived(id, received){
     const idx = state.orders.findIndex(x=>x.id===id);
     if (idx !== -1) state.orders[idx] = data;
     renderAll(); openDetail(id);
-    toast(received ? '✅ COD received' : '↩ COD marked as pending');
+    toast(received ? '✅ COD received' : '↩ COD pending');
   } catch(e){ toast(e.message,'error'); }
   finally { setLoading(false); }
 }
@@ -1633,8 +1803,7 @@ async function updateStatus(id, status){
   if (oldStatus === 'customer_order' && status === 'pending'){
     if (o.item_id && o.quantity > 0) await adjustStock(o.item_id, -num(o.quantity));
     data.stock_deducted = true;
-  } else if ((oldStatus === 'pending' || oldStatus === 'ready' || oldStatus === 'dispatched' || oldStatus === 'completed')
-             && (status === 'returned' || status === 'cancelled')){
+  } else if (['pending','ready','dispatched','completed'].includes(oldStatus) && ['returned','cancelled'].includes(status)){
     if (o.stock_deducted && o.item_id) await adjustStock(o.item_id, +num(o.quantity));
     data.stock_deducted = false;
   }
@@ -1643,10 +1812,8 @@ async function updateStatus(id, status){
   if (status==='completed' && !o.completed_at) data.completed_at = new Date().toISOString();
   setLoading(true,'Updating...');
   try {
-    const { data: updated, error } = await sb.from('orders').update(data).eq('id', id).select().single();
+    const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
-    const idx = state.orders.findIndex(x=>x.id===id);
-    if (idx !== -1) state.orders[idx] = updated;
     await logActivity('status_change', 'Order '+o.order_number+': '+oldStatus+' → '+status);
     await fetchCoreData();
     renderAll(); openDetail(id);
@@ -1670,132 +1837,6 @@ async function deleteOrder(id){
   finally { setLoading(false); }
 }
 
-function clearForm(){
-  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge'].forEach(id=>{ if(el(id)) el(id).value=''; });
-  el('f_itemSelect').value=''; el('f_quantity').value='1';
-  el('f_district').value=''; el('f_districtOther').value=''; el('f_districtOther').hidden = true;
-}
-
-function startAdd(){
-  state.editingId = null; clearForm();
-  el('formTitle').textContent = '➕ Add New Order';
-  el('saveBtn').textContent = '💾 Save Order';
-  showScreen('form');
-  setTimeout(()=>el('f_receiverName').focus(), 200);
-  const cfg = state.settings.courier || {};
-  if (cfg.default_name) el('f_courier').value = cfg.default_name;
-  if (cfg.default_charge) el('f_courierCharge').value = cfg.default_charge;
-  el('f_orderNumber').value = previewNextOrderNumber();
-  autoFillWaybill();
-}
-
-function startEdit(id){
-  const o = state.orders.find(x=>x.id===id); if(!o) return;
-  state.editingId = id;
-  el('f_orderNumber').value = o.order_number||'';
-  el('f_waybillId').value = o.waybill_id||'';
-  el('f_receiverName').value = o.receiver_name||'';
-  el('f_receiverPhone').value = o.receiver_phone||'';
-  el('f_deliveryAddress').value = o.delivery_address||'';
-  setDistrictValue(o.district||'');
-  el('f_city').value = o.city||'';
-  el('f_postalCode').value = o.postal_code||'';
-  el('f_description').value = o.description||'';
-  el('f_quantity').value = o.quantity||1;
-  el('f_courier').value = o.courier||'';
-  el('f_courierCharge').value = o.courier_charge||'';
-  el('f_cod').value = o.cod||'';
-  el('f_actualValue').value = o.actual_value||'';
-  populateAllSelects();
-  el('f_itemSelect').value = o.item_id||'';
-  el('formTitle').textContent = '✏️ Edit Order';
-  el('saveBtn').textContent = '💾 Update Order';
-  showScreen('form');
-}
-
-function cancelForm(){ if(state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
-
-function collectForm(){
-  const itemId = el('f_itemSelect').value;
-  const item = itemId ? state.items.find(i=>String(i.id)===String(itemId)) : null;
-  let costPrice = 0;
-  if (item) costPrice = num(item.cost);
-  else if (state.editingId){
-    const editing = state.orders.find(o=>o.id===state.editingId);
-    if (editing) costPrice = num(editing.cost_price);
-  }
-  return {
-    order_number: el('f_orderNumber').value.trim(),
-    waybill_id: el('f_waybillId').value.trim() || null,
-    receiver_name: el('f_receiverName').value.trim(),
-    receiver_phone: el('f_receiverPhone').value.trim(),
-    delivery_address: el('f_deliveryAddress').value.trim() || null,
-    district: getDistrictValue() || null,
-    city: el('f_city').value.trim() || null,
-    postal_code: el('f_postalCode').value.trim() || null,
-    description: el('f_description').value.trim(),
-    quantity: Math.max(1, parseInt(el('f_quantity').value,10)||1),
-    courier: el('f_courier').value.trim() || null,
-    courier_charge: parseFloat(el('f_courierCharge').value)||0,
-    cod: parseFloat(el('f_cod').value)||0,
-    actual_value: parseFloat(el('f_actualValue').value)||0,
-    item_id: itemId || null,
-    cost_price: costPrice
-  };
-}
-
-async function saveOrder(){
-  const data = collectForm();
-  if (!data.receiver_name || !data.receiver_phone || !data.description){
-    toast('⚠️ Name, phone & description required','error'); return;
-  }
-  if (!data.order_number){
-    data.order_number = previewNextOrderNumber();
-    el('f_orderNumber').value = data.order_number;
-  }
-  setLoading(true, state.editingId ? 'Updating...' : 'Saving...');
-  try {
-    if (state.editingId){
-      const old = state.orders.find(o=>o.id===state.editingId);
-      if (old && old.stock_deducted && old.item_id && num(old.quantity) !== data.quantity){
-        await adjustStock(old.item_id, num(old.quantity) - data.quantity);
-      }
-      data.updated_at = new Date().toISOString();
-      const { error } = await sb.from('orders').update(data).eq('id', state.editingId);
-      if (error) throw error;
-      await upsertCustomer(data);
-      await logActivity('order_edit', 'Order '+data.order_number);
-      toast('✅ Updated');
-      await fetchCoreData(); renderAll();
-      openDetail(state.editingId);
-    } else {
-      const now = new Date().toISOString();
-      const payload = Object.assign({}, data, {
-        status: 'pending',
-        source: 'admin',
-        created_by: state.user?.email || null,
-        stock_deducted: false,
-        created_at: now,
-        updated_at: now
-      });
-      const { error } = await sb.from('orders').insert(payload);
-      if (error) throw error;
-      const cfg = state.settings.order_number || { next:1000, prefix:'' };
-      const usedNum = parseInt(String(data.order_number).replace(/\D/g,''),10);
-      const nextNum = (!isNaN(usedNum) && usedNum >= num(cfg.next)) ? usedNum + 1 : num(cfg.next) + 1;
-      await saveSettings('order_number', { prefix: cfg.prefix||'', next: nextNum });
-      await upsertCustomer(data);
-      await logActivity('order_create', 'Order '+data.order_number+' for '+data.receiver_name);
-      toast('✅ Order saved: '+data.order_number);
-      clearForm();
-      await fetchCoreData(); renderAll();
-      showScreen('orders');
-    }
-  } catch(e){
-    toast('❌ '+e.message,'error');
-  } finally { setLoading(false); }
-}
-
 // ===== ADMIN TABS =====
 function switchAdminTab(tab){
   ['items','stock','ranges','couriers','users','customers','logs','settings'].forEach(t=>{
@@ -1810,11 +1851,6 @@ function switchAdminTab(tab){
   if (tab==='customers') renderCustomersList();
   if (tab==='logs') renderLogsList();
   if (tab==='settings') renderSettingsForm();
-}
-
-function renderAdmin(){
-  const active = document.querySelector('#screen-admin .chip.active');
-  switchAdminTab(active ? active.id.replace('atab-','') : 'items');
 }
 
 function renderAdminItems(){
@@ -1874,7 +1910,7 @@ function renderStockList(){
   if (!state.items.length){ box.innerHTML = '<div style="color:var(--faint);font-size:13px">No items</div>'; return; }
   box.innerHTML = state.items.map(i =>
     '<div class="list-mini-item"><div style="flex:1"><b>'+esc(i.name)+'</b><div class="mini-sub">Current: '+i.stock+'</div></div>'
-    +'<input class="mini-input" type="number" id="stk_'+i.id+'" value="'+i.stock+'" oninput="state.stockEdits[\''+i.id+'\']=parseInt(this.value,10)||0"></div>'
+    +'<input class="mini-input" type="number" value="'+i.stock+'" oninput="state.stockEdits[\''+i.id+'\']=parseInt(this.value,10)||0"></div>'
   ).join('');
 }
 
@@ -1883,9 +1919,7 @@ async function saveAllStock(){
   if (!ids.length){ toast('No changes','error'); return; }
   setLoading(true,'Saving stock...');
   try {
-    for (const id of ids){
-      await sb.from('items').update({ stock: state.stockEdits[id] }).eq('id', id);
-    }
+    for (const id of ids) await sb.from('items').update({ stock: state.stockEdits[id] }).eq('id', id);
     await fetchCoreData(); populateAllSelects(); renderStockList(); renderDashboard();
     toast('✅ Stock saved');
   } catch(e){ toast(e.message,'error'); } finally { setLoading(false); }
@@ -2055,15 +2089,6 @@ function renderExportPreview(){
   const pc = el('previewCount'); if (!pc) return;
   const list = filterForExport();
   pc.textContent = list.length;
-  const readyInFilter = list.filter(o=>o.status==='ready');
-  const bulkCard = el('bulkCompleteCard');
-  if (bulkCard){
-    if (readyInFilter.length > 0){
-      bulkCard.hidden = false;
-      el('bulkReadyInfo2').innerHTML = '✅ Ready orders: <b>'+readyInFilter.length+'</b>';
-      el('bulkCompleteBtn').textContent = '📦 Complete '+readyInFilter.length+' Ready';
-    } else bulkCard.hidden = true;
-  }
   const box = el('exportPreview'); if (!box) return;
   if (!list.length){ box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--faint);font-size:13px">No matching orders</div>'; return; }
   box.innerHTML = list.slice(0,50).map(o =>
@@ -2096,27 +2121,6 @@ function exportFiltered(){
   const list = filterForExport();
   const status = el('expStatus').value;
   downloadCourierExcel(list, 'MS-Glowing-'+status+'-'+new Date().toISOString().slice(0,10)+'.xlsx');
-}
-
-async function bulkCompleteExported(){
-  const list = filterForExport().filter(o=>o.status==='ready');
-  if (!list.length){ toast('No ready orders','error'); return; }
-  if (!confirm('Complete '+list.length+' ready orders?')) return;
-  const ids = list.map(o=>o.id);
-  setLoading(true,'Completing...');
-  try {
-    const now = new Date().toISOString();
-    for (const o of list){
-      if (o.item_id && !o.stock_deducted) await adjustStock(o.item_id, -num(o.quantity));
-    }
-    const { error } = await sb.from('orders').update({
-      status:'completed', completed_at:now, stock_deducted:true, updated_at:now
-    }).in('id', ids);
-    if (error) throw error;
-    await logActivity('bulk_complete', 'Completed '+ids.length+' orders');
-    await fetchCoreData(); renderAll(); renderExportPreview();
-    toast('✅ Completed '+ids.length);
-  } catch(e){ toast(e.message,'error'); } finally { setLoading(false); }
 }
 
 // ===== BACKUP / RESTORE =====
@@ -2154,12 +2158,12 @@ async function downloadBackup(){
 async function restoreBackup(event){
   const file = event.target.files[0]; if (!file) return;
   event.target.value = '';
-  if (!confirm('⚠️ This will REPLACE all current data with the backup. Continue?')) return;
+  if (!confirm('⚠️ Replace all data with backup?')) return;
   setLoading(true,'Restoring...');
   try {
     const text = await file.text();
     const backup = JSON.parse(text);
-    if (!backup.tables) throw new Error('Invalid backup file');
+    if (!backup.tables) throw new Error('Invalid backup');
     const t = backup.tables;
     await sb.from('orders').delete().neq('id','00000000-0000-0000-0000-000000000000');
     await sb.from('items').delete().neq('id','00000000-0000-0000-0000-000000000000');
@@ -2183,10 +2187,7 @@ async function restoreBackup(event){
   if (localStorage.getItem(LS.dark) === '1') document.documentElement.setAttribute('data-theme','dark');
   updateThemeBtn();
   populateDistricts();
-  if (CUSTOMER_MODE){
-    await initCustomerMode();
-    return;
-  }
+  if (CUSTOMER_MODE){ await initCustomerMode(); return; }
   try {
     const hasSession = await checkSession();
     if (hasSession){ await initApp(); }
