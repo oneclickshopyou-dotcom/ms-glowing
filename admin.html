@@ -854,7 +854,14 @@ function startEdit(id){
   populateAllSelects();
   const qty = num(o.quantity)||1;
   const price = qty>0 ? num(o.actual_value)/qty : 0;
-  state.formCart = [{ item_id:o.item_id||null, description:o.description||'', quantity:qty, price, cost_price:num(o.cost_price) }];
+  // ✅ use qty field
+  state.formCart = [{ 
+    item_id:o.item_id||null, 
+    description:o.description||'', 
+    qty:qty,               // ← qty (not quantity)
+    price:price, 
+    cost_price:num(o.cost_price) 
+  }];
   renderFormCart();
   el('f_cod').value = o.cod||'';
   el('f_actualValue').value = o.actual_value||'';
