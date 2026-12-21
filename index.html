@@ -30,7 +30,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .stat-card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
 .stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
-.stat-icon.pending{background:var(--warning-light)}.stat-icon.ready{background:var(--success-light)}.stat-icon.dispatched{background:var(--primary-light)}.stat-icon.done{background:var(--purple-light)}
+.stat-icon.pending{background:var(--warning-light)}.stat-icon.ready{background:var(--success-light)}.stat-icon.dispatched{background:var(--primary-light)}.stat-icon.done{background:var(--purple-light)}.stat-icon.newcustomer{background:#fef3c7}
 .stat-num{font-size:20px;font-weight:700}
 .stat-label{font-size:11px;color:var(--muted);font-weight:500}
 .money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -53,6 +53,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .btn-success{background:var(--success);color:#fff}
 .btn-danger{background:var(--danger);color:#fff}
 .btn-purple{background:var(--purple);color:#fff}
+.btn-warning{background:var(--warning);color:#fff}
 .btn-outline{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
 .btn-wa{background:#25D366;color:#fff}
 .btn-row{display:flex;gap:8px}.btn-row .btn{flex:1}
@@ -64,6 +65,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .order-card.selected{outline:2px solid var(--primary);background:var(--primary-light)}
 .order-check{width:20px;height:20px;flex-shrink:0;cursor:pointer;accent-color:var(--primary)}
 .order-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.order-avatar.customer{background:linear-gradient(135deg,#f59e0b,#d97706)}
 .order-info{flex:1;min-width:0}
 .order-name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .order-desc{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -76,11 +78,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .badge-completed{background:var(--purple-light);color:var(--purple)}
 .badge-returned{background:var(--danger-light);color:var(--danger)}
 .badge-cancelled{background:var(--border);color:var(--muted)}
+.badge-customer_order{background:#fbbf24;color:#78350f}
 .badge-cod-rec{background:var(--success-light);color:var(--success)}
 .order-cod{font-size:12.5px;font-weight:700;color:var(--primary);margin-top:3px}
 .search-box{position:relative;margin-bottom:10px}
-.search-box input{width:100%;padding:11px 13px 11px 38px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14.5px;background:var(--input);color:var(--text)}
+.search-box input{width:100%;padding:11px 80px 11px 38px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14.5px;background:var(--input);color:var(--text)}
 .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--faint)}
+.search-scan-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--primary);color:#fff;border:none;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:14px}
+.search-results{margin-top:8px}
+.search-result-item{padding:10px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.search-result-item:hover{background:var(--soft)}
 .date-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
 .date-row .form-input,.date-row .form-select{padding:9px 8px;font-size:12.5px}
 .detail-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
@@ -114,9 +121,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .preview-order-item:last-child{border-bottom:none}
 .bottom-bar{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:90;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
 .nav{background:var(--card);display:flex;border-top:1px solid var(--border)}
-.nav button{flex:1;padding:8px 2px;background:none;border:none;font-size:10px;font-weight:600;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit}
+.nav button{flex:1;padding:8px 2px;background:none;border:none;font-size:10px;font-weight:600;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;position:relative}
 .nav button .nav-icon{font-size:19px}
 .nav button.active{color:var(--primary)}
+.nav-badge{position:absolute;top:2px;right:12px;background:var(--danger);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700}
 .credit-bar{background:#111827;color:#9ca3af;text-align:center;font-size:11px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));letter-spacing:.2px}
 .fab{position:fixed;bottom:118px;right:18px;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:26px;box-shadow:var(--shadow-lg);cursor:pointer;z-index:85}
 .toast{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;transition:all .3s;z-index:1300;pointer-events:none;max-width:85%;text-align:center}
@@ -154,6 +162,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .cust-brand{text-align:center;padding:8px 0 14px}
 .cust-brand h2{font-size:20px;font-weight:800;color:var(--primary)}
 .cust-brand p{font-size:12px;color:var(--muted);margin-top:4px}
+.cust-success{text-align:center;padding:40px 20px}
+.cust-success .big-icon{font-size:60px;margin-bottom:16px}
+.cust-success h2{font-size:20px;margin-bottom:10px;color:var(--success)}
+.cust-success .ref{font-family:monospace;background:var(--soft);padding:10px;border-radius:8px;font-size:14px;font-weight:700;display:inline-block;margin:10px 0}
+.customer-banner{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:600}
+.settings-preview{font-family:monospace;background:var(--soft);padding:10px;border-radius:6px;font-size:12px;color:var(--primary);margin-top:6px;word-break:break-all}
 @media (min-width: 768px){
   body{max-width:none;padding-left:240px;padding-bottom:24px;margin:0}
   .header{padding:14px 24px;border-bottom-left-radius:0;border-bottom-right-radius:20px;margin-bottom:20px}
@@ -186,6 +200,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   .nav button:hover{background:var(--soft)}
   .nav button.active{background:var(--primary-light);border-left-color:var(--primary)}
   .nav button .nav-icon{font-size:22px}
+  .nav-badge{position:static;margin-left:auto}
   .credit-bar{padding:14px 18px;font-size:11px;text-align:center;letter-spacing:.1px}
   .toast{bottom:40px}
   .bulk-bar{top:90px}
@@ -206,7 +221,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <h1 id="headerTitle">MS Glowing</h1>
       <div class="header-subtitle" id="headerSubtitle"></div>
       <div class="sync-badge" id="syncBadge"></div>
-      <div class="queue-badge" id="queueBadge" hidden>⏳ <span id="queueCount">0</span> offline changes</div>
     </div>
     <div class="header-btns">
       <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
@@ -225,40 +239,55 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     </div>
     <div class="form-group"><label class="form-label">Email</label><input id="loginEmail" class="form-input" type="email" placeholder="admin@msglowing.lk" autocomplete="username"></div>
     <div class="form-group"><label class="form-label">Password</label><input id="loginPass" class="form-input" type="password" placeholder="Password" autocomplete="current-password"></div>
+    <div id="loginError" style="display:none;background:var(--danger-light);color:var(--danger);padding:12px;border-radius:8px;font-size:13px;margin-bottom:12px;font-weight:600;text-align:center"></div>
     <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
       <button class="btn btn-outline" onclick="openCustomerLinkModal()">🛒 Customer Order Form Link</button>
-      <p style="font-size:11px;color:var(--faint);margin-top:8px;text-align:center">Share this link with customers</p>
     </div>
-    <p style="font-size:11px;color:var(--faint);margin-top:12px;text-align:center">Default Admin: <b>admin@msglowing.lk / admin123</b><br>Default User: <b>user@msglowing.lk / user123</b></p>
   </div>
 </div>
 
 <div id="screen-customer" class="screen">
-  <div class="cust-brand"><h2>🛍 MS Glowing</h2><p>Place your order easily — we'll contact you on WhatsApp</p></div>
-  <div class="card">
-    <div class="form-group"><label class="form-label">Your Name <span class="req">*</span></label><input id="c_name" class="form-input" placeholder="e.g. Nimal Perera"></div>
-    <div class="form-group"><label class="form-label">Phone <span class="req">*</span></label><input id="c_phone" class="form-input" type="tel" placeholder="e.g. 0771234567"></div>
-    <div class="form-group"><label class="form-label">Address <span class="req">*</span></label><textarea id="c_address" class="form-textarea" rows="2"></textarea></div>
-    <div class="form-group"><label class="form-label">District</label><select id="c_district" class="form-select"><option value="">-- Select District --</option></select></div>
-    <div class="form-group"><label class="form-label">City</label><input id="c_city" class="form-input"></div>
-    <div class="form-group">
-      <label class="form-label">Item <span class="req">*</span></label>
-      <input id="c_item" class="form-input" list="publicItems" oninput="onCustomerItemChange()">
-      <datalist id="publicItems"></datalist>
-      <div class="form-hint" id="c_item_hint"></div>
-    </div>
-    <div class="form-group"><label class="form-label">Quantity</label><input id="c_qty" class="form-input" type="number" min="1" value="1" oninput="recalcCustomerTotal()"></div>
-    <div class="form-group"><label class="form-label">Expected COD (Rs.)</label><input id="c_cod" class="form-input" type="number"></div>
-    <div class="form-group"><label class="form-label">Note</label><input id="c_note" class="form-input"></div>
-    <div class="action-group">
-      <button class="btn btn-wa" onclick="sendCustomerOrderWa()">💬 Send Order via WhatsApp</button>
-      <button class="btn btn-outline" onclick="copyCustomerOrderMsg()">📋 Copy Message</button>
+  <div id="customerFormContainer">
+    <div class="cust-brand"><h2>🛍 MS Glowing</h2><p>Place your order easily</p></div>
+    <div class="card">
+      <div class="form-group"><label class="form-label">Your Name <span class="req">*</span></label><input id="c_name" class="form-input" placeholder="e.g. Nimal Perera"></div>
+      <div class="form-group"><label class="form-label">Phone <span class="req">*</span></label><input id="c_phone" class="form-input" type="tel" placeholder="e.g. 0771234567"></div>
+      <div class="form-group"><label class="form-label">Address <span class="req">*</span></label><textarea id="c_address" class="form-textarea" rows="2" placeholder="No, Street, Town"></textarea></div>
+      <div class="form-group"><label class="form-label">District</label><select id="c_district" class="form-select"><option value="">-- Select District --</option></select></div>
+      <div class="form-group"><label class="form-label">City</label><input id="c_city" class="form-input" placeholder="e.g. Maharagama"></div>
+      <div class="form-group">
+        <label class="form-label">Item <span class="req">*</span></label>
+        <select id="c_item" class="form-select"><option value="">-- Select Item --</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Quantity <span class="req">*</span></label><input id="c_qty" class="form-input" type="number" min="1" value="1"></div>
+      <div class="form-group"><label class="form-label">Note (optional)</label><input id="c_note" class="form-input" placeholder="Color, size, special request..."></div>
+      <div class="action-group">
+        <button class="btn btn-primary" onclick="submitCustomerOrderToSystem()">📤 Send Order</button>
+        <button class="btn btn-wa" onclick="sendCustomerOrderWa()">💬 Send via WhatsApp</button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:12px">We'll contact you soon on WhatsApp to confirm</p>
     </div>
   </div>
 </div>
 
 <div id="screen-dashboard" class="screen">
+  <div class="card" id="customerOrdersCard" hidden>
+    <div class="card-title">🆕 Customer Orders (Pending Review) <span id="customerOrdersCount" style="background:var(--warning);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700"></span></div>
+    <div id="customerOrdersList"></div>
+    <button class="btn btn-outline" style="margin-top:8px" onclick="viewAllCustomerOrders()">View All Customer Orders →</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔍 Quick Search</div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="homeSearch" placeholder="Name, phone, order #, waybill..." oninput="homeSearchRun()">
+      <button class="search-scan-btn" onclick="startScan('homeSearch')">📷</button>
+    </div>
+    <div id="homeSearchResults" class="search-results"></div>
+  </div>
+
   <div class="stats-grid">
     <div class="stat-card"><div class="stat-icon pending">⏳</div><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending</div></div>
     <div class="stat-card"><div class="stat-icon ready">✅</div><div class="stat-num" id="statReady">0</div><div class="stat-label">Ready</div></div>
@@ -288,10 +317,6 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
     <div id="lowStockList"></div>
   </div>
   <div class="card">
-    <div class="card-title">📦 Active Items</div>
-    <div id="itemSummaryList"></div>
-  </div>
-  <div class="card">
     <div class="card-title">🚚 Ready to Dispatch</div>
     <div id="readyList"></div>
   </div>
@@ -301,12 +326,16 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div class="card">
     <div class="card-title" id="formTitle">➕ Add New Order</div>
     <button type="button" class="btn btn-outline" style="margin-bottom:14px" onclick="openWhatsAppParser()">📋 Paste WhatsApp Order</button>
-    <div class="form-group"><label class="form-label">Order Number (auto)</label><input id="f_orderNumber" class="form-input" readonly placeholder="Enter phone first"></div>
+    <div class="form-group">
+      <label class="form-label">Order Number <span class="auto-badge">AUTO</span></label>
+      <input id="f_orderNumber" class="form-input" placeholder="Auto-generated">
+      <div class="form-hint">Editable. Leave as-is for auto sequence.</div>
+    </div>
     <div class="form-group">
       <label class="form-label">Waybill ID <span class="auto-badge">AUTO</span></label>
       <div class="wb-group">
         <input id="f_waybillId" class="form-input" placeholder="Auto / Scan / Type">
-        <button type="button" class="wb-scan" onclick="startScan()">📷</button>
+        <button type="button" class="wb-scan" onclick="startScan('f_waybillId')">📷</button>
         <select id="f_rangeSelect" class="form-select wb-range" onchange="nextWaybill()"></select>
         <button type="button" id="wbNextBtn" class="mini-btn primary wb-next" onclick="nextWaybill()">Next</button>
       </div>
@@ -347,9 +376,14 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
 </div>
 
 <div id="screen-orders" class="screen">
-  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search..." oninput="onSearch()"></div>
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input id="searchInput" placeholder="Search..." oninput="onSearch()">
+    <button class="search-scan-btn" onclick="startScan('searchInput')">📷</button>
+  </div>
   <div class="chips" id="statusChips">
     <button class="chip active" data-f="all" onclick="setFilter('all',this)">All</button>
+    <button class="chip" data-f="customer_order" onclick="setFilter('customer_order',this)">New Customer</button>
     <button class="chip" data-f="pending" onclick="setFilter('pending',this)">Pending</button>
     <button class="chip" data-f="ready" onclick="setFilter('ready',this)">Ready</button>
     <button class="chip" data-f="dispatched" onclick="setFilter('dispatched',this)">Dispatched</button>
@@ -394,6 +428,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
         <option value="pending">Pending</option>
         <option value="dispatched">Dispatched</option>
         <option value="completed">Completed</option>
+        <option value="customer_order">New Customer</option>
         <option value="all">All</option>
       </select>
     </div>
@@ -413,11 +448,13 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
 <div id="screen-admin" class="screen">
   <div class="chips">
     <button class="chip active" id="atab-items" onclick="switchAdminTab('items')">📦 Items</button>
+    <button class="chip" id="atab-stock" onclick="switchAdminTab('stock')">🔢 Stock</button>
     <button class="chip" id="atab-ranges" onclick="switchAdminTab('ranges')">🚚 Waybill</button>
     <button class="chip" id="atab-couriers" onclick="switchAdminTab('couriers')">🚛 Couriers</button>
     <button class="chip" id="atab-users" onclick="switchAdminTab('users')">👥 Users</button>
     <button class="chip" id="atab-customers" onclick="switchAdminTab('customers')">👤 Customers</button>
     <button class="chip" id="atab-logs" onclick="switchAdminTab('logs')">📜 Logs</button>
+    <button class="chip" id="atab-settings" onclick="switchAdminTab('settings')">⚙️ Settings</button>
   </div>
   <div id="admin-items">
     <div class="card">
@@ -432,6 +469,14 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <button class="btn btn-primary" onclick="addItem()">➕ Add Item</button>
     </div>
     <div class="card"><div class="card-title">Items List</div><div id="adminItemsList"></div></div>
+  </div>
+  <div id="admin-stock" hidden>
+    <div class="card">
+      <div class="card-title">🔢 Stock Management</div>
+      <div class="form-hint" style="margin-bottom:12px">Update stock for each item. Click "Save All" to apply all changes.</div>
+      <div id="stockList"></div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="saveAllStock()">💾 Save All Stock</button>
+    </div>
   </div>
   <div id="admin-ranges" hidden>
     <div class="card">
@@ -448,6 +493,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
       <div class="card-title">Add Courier</div>
       <div class="form-group"><input id="newCourierName" class="form-input" placeholder="Courier name"></div>
       <div class="form-group"><input id="newCourierPhone" class="form-input" placeholder="Phone"></div>
+      <div class="form-group"><input id="newCourierCharge" class="form-input" type="number" placeholder="Default charge (Rs.)"></div>
       <button class="btn btn-primary" onclick="addCourier()">➕ Add Courier</button>
     </div>
     <div class="card"><div class="card-title">Couriers</div><div id="adminCouriersList"></div></div>
@@ -455,7 +501,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div id="admin-users" hidden>
     <div class="card">
       <div class="card-title">Add User Role</div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Users Supabase Dashboard → Authentication → Users වලින් add කරන්න. Role මෙතනින් set කරන්න.</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">First create user in Supabase → Auth → Users. Then add role here.</p>
       <div class="form-group"><input id="newUserEmail" class="form-input" placeholder="Email"></div>
       <div class="form-group"><input id="newUserFull" class="form-input" placeholder="Full Name"></div>
       <div class="form-group"><select id="newUserRole" class="form-select"><option value="user">User</option><option value="admin">Admin</option></select></div>
@@ -469,13 +515,67 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
   <div id="admin-logs" hidden>
     <div class="card"><div class="card-title">Activity Logs</div><div id="logList"></div></div>
   </div>
+  <div id="admin-settings" hidden>
+    <div class="card">
+      <div class="card-title">🔢 Order Number Settings</div>
+      <div class="form-group">
+        <label class="form-label">Prefix (optional)</label>
+        <input id="set_ord_prefix" class="form-input" placeholder="e.g. MS-">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Next Number</label>
+        <input id="set_ord_next" class="form-input" type="number" placeholder="1000">
+        <div class="settings-preview" id="set_ord_preview">Next order will be: 1000</div>
+      </div>
+      <button class="btn btn-primary" onclick="saveOrderNumberSettings()">💾 Save</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🚚 Courier Defaults</div>
+      <div class="form-group">
+        <label class="form-label">Default Courier</label>
+        <select id="set_courier_name" class="form-select"><option value="">-- None --</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Default Charge (Rs.)</label>
+        <input id="set_courier_charge" class="form-input" type="number" placeholder="350">
+      </div>
+      <button class="btn btn-primary" onclick="saveCourierSettings()">💾 Save</button>
+    </div>
+    <div class="card">
+      <div class="card-title">💬 WhatsApp Message Templates</div>
+      <div class="form-hint" style="margin-bottom:10px">Placeholders: {name}, {order_number}, {description}, {qty}, {cod}, {waybill}, {courier}, {shop}</div>
+      <div class="form-group">
+        <label class="form-label">Confirm Message</label>
+        <textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dispatch Message</label>
+        <textarea id="set_msg_dispatch" class="form-textarea" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivered Message</label>
+        <textarea id="set_msg_delivered" class="form-textarea" rows="3"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveMessagesSettings()">💾 Save</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🛡 Backup & Restore</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Download full database backup (all tables). Store safely in Google Drive.</p>
+      <div class="action-group">
+        <button class="btn btn-success" onclick="downloadBackup()">📥 Download Full Backup (JSON)</button>
+        <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">📤 Restore from Backup</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreBackup(event)">
+      </div>
+      <p style="font-size:11px;color:var(--danger);margin-top:12px;font-weight:600">⚠️ Restore will REPLACE all current data. Backup first!</p>
+    </div>
+  </div>
 </div>
 
 <div class="bottom-bar" id="bottomBar" hidden>
   <div class="nav">
     <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Home</button>
     <button data-screen="form" onclick="startAdd()"><span class="nav-icon">➕</span>Add</button>
-    <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders</button>
+    <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders<span class="nav-badge" id="navOrdersBadge" hidden>0</span></button>
     <button data-screen="export" onclick="showScreen('export')"><span class="nav-icon">📊</span>Export</button>
     <button data-screen="admin" id="navAdminBtn" onclick="showScreen('admin')"><span class="nav-icon">⚙️</span>Admin</button>
   </div>
@@ -487,7 +587,7 @@ body.customer-mode .screen{padding:0 16px;max-width:560px;margin:0 auto}
 <div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingText">Loading...</div></div>
 
 <div id="scanModal" class="scan-modal" hidden>
-  <h3>📷 Scan Waybill Barcode</h3>
+  <h3>📷 Scan Barcode</h3>
   <div id="qrReader" class="qr-reader"></div>
   <button class="btn btn-outline" style="margin-top:20px;max-width:280px" onclick="stopScan()">Cancel</button>
 </div>
@@ -513,7 +613,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_pGOd1W4iSCR8Vk7fPT3BFw_oMoz8jwO';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // =====================================
 
-const OWNER_WHATSAPP = '94741107917';
+const OWNER_WHATSAPP = '94713422529';
 const LS = { dark:'bs_dark' };
 const SHOP = 'MS Glowing';
 const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
@@ -521,12 +621,19 @@ const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Gal
 const state = {
   user:null,
   orders:[], items:[], ranges:[], couriers:[], customers:[], logs:[], roles:[],
+  settings: {
+    order_number: { next: 1000, prefix: '' },
+    courier: { default_name: 'Koombiyo Delivery', default_charge: 350 },
+    messages: { confirm:'', dispatch:'', delivered:'' }
+  },
   filter:'all', search:'', dateFrom:'', dateTo:'', sort:'desc', shown:40,
   editingId:null, loading:false, selectedPending:new Set(),
-  currentScreen:'login', realtimeChannel:null, publicCatalog:[]
+  currentScreen:'login', realtimeChannel:null, publicCatalog:[],
+  homeSearch:'', stockEdits:{}
 };
 let qrScanner = null;
 let modalOnSave = null;
+let scanTarget = null;
 const CUSTOMER_MODE = (new URLSearchParams(location.search).get('order') === '1') || (location.hash === '#order');
 
 const el = id => document.getElementById(id);
@@ -539,7 +646,6 @@ const initials = n => { if(!n) return '?'; const p=String(n).trim().split(/\s+/)
 const normPhone = p => String(p||'').replace(/\D/g,'').slice(-9);
 function waNumber(p){ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d='94'+d.slice(1); else if(d.startsWith('94')){} else if(d.length===9) d='94'+d; else if(d.length>9) d='94'+d.slice(-9); return d; }
 function waLink(phone, text){ return 'https://wa.me/'+waNumber(phone)+'?text='+encodeURIComponent(text||''); }
-function genOrderNum(phone){ const last4=(String(phone||'0000').replace(/\D/g,'').slice(-4)||'0000').padStart(4,'0'); const n=new Date(); const dd=String(n.getDate()).padStart(2,'0'), mm=String(n.getMonth()+1).padStart(2,'0'), yy=String(n.getFullYear()).slice(-2); return last4+'-'+dd+mm+yy+'-'+Math.floor(Math.random()*9000+1000); }
 function formatPhoneForCourier(p){ let d=String(p||'').replace(/\D/g,''); if (d.length===10 && d.startsWith('0')) d=d.slice(1); return d; }
 
 function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2400); }
@@ -584,15 +690,29 @@ async function fetchCoreData(){
     sb.from('customers').select('*').order('updated_at',{ascending:false}).limit(1000)
   ]);
   if (orders.error) throw orders.error;
-  if (items.error) throw items.error;
-  if (ranges.error) throw ranges.error;
-  if (couriers.error) throw couriers.error;
-  if (customers.error) throw customers.error;
   state.orders = orders.data || [];
   state.items = items.data || [];
   state.ranges = ranges.data || [];
   state.couriers = couriers.data || [];
   state.customers = customers.data || [];
+}
+
+async function loadSettings(){
+  const { data, error } = await sb.from('settings').select('*');
+  if (error){ console.error('Settings fetch error:', error); return; }
+  (data||[]).forEach(s => {
+    if (s.key === 'order_number') state.settings.order_number = s.value || { next: 1000, prefix: '' };
+    if (s.key === 'courier') state.settings.courier = s.value || { default_name: '', default_charge: 0 };
+    if (s.key === 'messages') state.settings.messages = s.value || { confirm:'', dispatch:'', delivered:'' };
+  });
+}
+
+async function saveSettings(key, value){
+  const { error } = await sb.from('settings').upsert({
+    key: key, value: value, updated_at: new Date().toISOString()
+  }, { onConflict: 'key' });
+  if (error) throw error;
+  state.settings[key] = value;
 }
 
 async function loadAdminData(){
@@ -609,8 +729,7 @@ async function logActivity(action, details){
   try {
     await sb.from('activity_logs').insert({
       username: state.user ? state.user.email : 'system',
-      action: action,
-      details: details || ''
+      action: action, details: details || ''
     });
   } catch(e){ console.error(e); }
 }
@@ -619,13 +738,20 @@ async function upsertCustomer(data){
   const phone = String(data.receiver_phone||'').trim();
   if (!phone) return;
   await sb.from('customers').upsert({
-    phone: phone,
-    name: data.receiver_name||'',
-    address: data.delivery_address||'',
-    district: data.district||'',
-    city: data.city||'',
-    updated_at: new Date().toISOString()
+    phone: phone, name: data.receiver_name||'',
+    address: data.delivery_address||'', district: data.district||'',
+    city: data.city||'', updated_at: new Date().toISOString()
   }, { onConflict: 'phone' });
+}
+
+// ===== STOCK ADJUSTMENT =====
+async function adjustStock(itemId, delta){
+  if (!itemId || !delta) return;
+  const item = state.items.find(i => String(i.id) === String(itemId));
+  if (!item) return;
+  const newStock = num(item.stock) + delta;
+  await sb.from('items').update({ stock: newStock }).eq('id', itemId);
+  item.stock = newStock;
 }
 
 // ===== AUTH =====
@@ -633,7 +759,7 @@ async function checkSession(){
   const { data: { session } } = await sb.auth.getSession();
   if (session && session.user){
     const email = session.user.email;
-    const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).single();
+    const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).maybeSingle();
     state.user = {
       email: email,
       role: roleData ? roleData.role : 'user',
@@ -648,23 +774,35 @@ async function checkSession(){
 async function doLogin(){
   const email = el('loginEmail').value.trim();
   const password = el('loginPass').value.trim();
-  if (!email || !password){ toast('Enter email & password','error'); return; }
+  const errorBox = el('loginError');
+  errorBox.style.display = 'none';
+  errorBox.textContent = '';
+  
+  if (!email || !password){
+    errorBox.textContent = '⚠️ Enter email & password';
+    errorBox.style.display = 'block';
+    return;
+  }
   setLoading(true,'Logging in...');
   try {
-    const { data, error } = await sb.auth.signInWithPassword({ email: email, password: password });
-    if (error) throw error;
-    const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).single();
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      let msg = error.message || 'Login failed';
+      if (error.code === 'invalid_credentials') msg = 'Invalid email or password';
+      else if (error.code === 'email_not_confirmed') msg = 'Email not confirmed. Contact admin.';
+      throw new Error(msg);
+    }
+    const { data: roleData } = await sb.from('user_roles').select('*').eq('username', email).maybeSingle();
     state.user = {
-      email: email,
-      role: roleData ? roleData.role : 'user',
-      name: roleData ? roleData.full_name : email,
-      id: data.user.id
+      email: email, role: roleData ? roleData.role : 'user',
+      name: roleData ? roleData.full_name : email, id: data.user.id
     };
     await initApp();
   } catch(e){
-    let msg = e.message || 'Login failed';
-    if (msg.includes('Invalid login')) msg = 'Invalid email or password';
-    toast('❌ ' + msg,'error');
+    console.error('Login error:', e);
+    errorBox.textContent = '❌ ' + (e.message || 'Login failed');
+    errorBox.style.display = 'block';
+    toast('❌ ' + (e.message || 'Login failed'),'error');
   }
   finally { setLoading(false); }
 }
@@ -704,7 +842,11 @@ function handleOrderChange(payload){
   const ev = payload.eventType;
   if (ev === 'INSERT'){
     if (!state.orders.find(o=>o.id===payload.new.id)) state.orders.unshift(payload.new);
-    toast('🔔 New order: ' + payload.new.receiver_name);
+    if (payload.new.source === 'customer') {
+      toast('🆕 New customer order: ' + payload.new.receiver_name);
+    } else {
+      toast('🔔 New order: ' + payload.new.receiver_name);
+    }
   } else if (ev === 'UPDATE'){
     const idx = state.orders.findIndex(o=>o.id===payload.new.id);
     if (idx !== -1) state.orders[idx] = payload.new;
@@ -738,14 +880,18 @@ async function initApp(){
   const admin = state.user.role === 'admin';
   el('headerSubtitle').textContent = state.user.name + ' (' + state.user.role + ')';
   el('navAdminBtn').innerHTML = '<span class="nav-icon">'+(admin?'⚙️':'📦')+'</span>'+(admin?'Admin':'Stock');
-  ['ranges','couriers','users','customers','logs'].forEach(t=>{ el('atab-'+t).style.display = admin?'':'none'; });
+  ['ranges','couriers','users','customers','logs','settings','stock'].forEach(t=>{ 
+    const btn = el('atab-'+t); if (btn) btn.style.display = admin ? '' : 'none';
+  });
 
   setLoading(true,'Loading...');
   try {
+    await loadSettings();
     await fetchCoreData();
     if (admin) await loadAdminData();
     populateAllSelects();
     renderAll();
+    renderSettingsForm();
     showScreen('dashboard');
     setupRealtime();
   } catch(e){ toast('Load error: ' + e.message, 'error'); }
@@ -755,10 +901,12 @@ async function initApp(){
 async function refreshData(){
   setLoading(true,'Refreshing...');
   try {
+    await loadSettings();
     await fetchCoreData();
     if (state.user.role==='admin') await loadAdminData();
     populateAllSelects();
     renderAll();
+    renderSettingsForm();
     if (state.currentScreen === 'export') renderExportPreview();
     if (state.currentScreen === 'admin') renderAdmin();
     toast('✅ Refreshed');
@@ -766,17 +914,43 @@ async function refreshData(){
   finally { setLoading(false); }
 }
 
+// ===== ORDER NUMBER =====
+function previewNextOrderNumber(){
+  const cfg = state.settings.order_number || { next: 1000, prefix: '' };
+  return (cfg.prefix || '') + String(cfg.next);
+}
+
+function fillTemplate(template, data){
+  return (template || '')
+    .replace(/{name}/g, data.name || '')
+    .replace(/{order_number}/g, data.order_number || '')
+    .replace(/{description}/g, data.description || '')
+    .replace(/{qty}/g, data.qty || '1')
+    .replace(/{cod}/g, data.cod || '0')
+    .replace(/{waybill}/g, data.waybill || '-')
+    .replace(/{courier}/g, data.courier || '-')
+    .replace(/{shop}/g, SHOP);
+}
+
 function populateAllSelects(){
   const sel = el('f_itemSelect'); const cur = sel.value;
   sel.innerHTML = '<option value="">-- Select item (optional) --</option>' + state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+' (Stock: '+i.stock+' · Rs.'+i.price+')</option>').join('');
   if (cur) sel.value = cur;
+  
   const rs = el('f_rangeSelect'); const curR = rs.value;
   rs.innerHTML = state.ranges.length ? state.ranges.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.label)+' ('+esc(r.start_code)+'-'+esc(r.end_code)+')</option>').join('') : '<option value="">No range</option>';
   if (curR) rs.value = curR;
   const hasRanges = state.ranges.length > 0;
   rs.hidden = !hasRanges; el('wbNextBtn').hidden = !hasRanges;
+  
   el('courierList').innerHTML = state.couriers.map(c=>'<option value="'+esc(c.name)+'">').join('');
   el('customerPhones').innerHTML = state.customers.map(c=>'<option value="'+esc(c.phone)+'">').join('');
+  
+  // Settings: courier dropdown
+  const sc = el('set_courier_name');
+  if (sc) {
+    sc.innerHTML = '<option value="">-- None --</option>' + state.couriers.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+' ('+fmtRs(c.charge||0)+')</option>').join('');
+  }
 }
 
 function onDistrictChange(){
@@ -809,6 +983,13 @@ function onItemSelect(){
 }
 el('f_quantity').addEventListener('input', recalcValues);
 el('f_courierCharge').addEventListener('input', recalcValues);
+el('f_courier').addEventListener('change', e=>{
+  const selected = state.couriers.find(c => c.name === e.target.value);
+  if (selected && num(selected.charge) > 0) {
+    el('f_courierCharge').value = num(selected.charge);
+    recalcValues();
+  }
+});
 
 function onPhoneChange(){
   const p = normPhone(el('f_receiverPhone').value);
@@ -856,19 +1037,67 @@ async function nextWaybill(){
 }
 
 // ===== SCAN =====
-function startScan(){
+function startScan(targetId){
+  scanTarget = targetId;
   el('scanModal').hidden = false;
   if (typeof Html5Qrcode === 'undefined'){ toast('Scanner not loaded','error'); stopScan(); return; }
   try {
     qrScanner = new Html5Qrcode("qrReader");
     qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 260, height: 140 } },
-      (text) => { el('f_waybillId').value = text; stopScan(); toast('📷 Scanned: '+text); }, () => {}
+      (text) => {
+        if (scanTarget) {
+          const target = el(scanTarget);
+          if (target) {
+            target.value = text;
+            if (scanTarget === 'homeSearch') homeSearchRun();
+            if (scanTarget === 'searchInput') onSearch();
+          }
+        }
+        stopScan();
+        toast('📷 Scanned: '+text);
+      }, () => {}
     ).catch(err => { toast('Camera error: '+err,'error'); stopScan(); });
   } catch(e){ toast('Error: '+e.message,'error'); stopScan(); }
 }
 function stopScan(){
   if (qrScanner){ try { qrScanner.stop().then(()=>{ qrScanner.clear(); qrScanner = null; }).catch(()=>{ qrScanner = null; }); } catch(e){ qrScanner = null; } }
   el('scanModal').hidden = true;
+  scanTarget = null;
+}
+
+// ===== HOME SEARCH =====
+function homeSearchRun(){
+  const q = el('homeSearch').value.trim().toLowerCase();
+  state.homeSearch = q;
+  const box = el('homeSearchResults');
+  if (!q) { box.innerHTML = ''; return; }
+  
+  const results = state.orders.filter(o => 
+    String(o.receiver_name||'').toLowerCase().includes(q) ||
+    String(o.receiver_phone||'').toLowerCase().includes(q) ||
+    String(o.order_number||'').toLowerCase().includes(q) ||
+    String(o.waybill_id||'').toLowerCase().includes(q) ||
+    String(o.description||'').toLowerCase().includes(q)
+  ).slice(0, 10);
+  
+  if (!results.length) {
+    box.innerHTML = '<div class="empty-state" style="padding:16px"><div>No results found</div></div>';
+    return;
+  }
+  
+  box.innerHTML = results.map(o => `
+    <div class="search-result-item" onclick="openDetail('${o.id}')">
+      <div class="order-avatar" style="width:36px;height:36px;font-size:13px">${esc(initials(o.receiver_name))}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:13px">${esc(o.receiver_name)}</div>
+        <div style="font-size:11px;color:var(--muted)">${esc(o.order_number)} • ${esc(o.waybill_id||'No WB')} • ${esc(o.receiver_phone)}</div>
+      </div>
+      <div style="text-align:right">
+        <span class="badge badge-${o.status}">${o.status.replace('_',' ')}</span>
+        <div style="font-size:11px;font-weight:700;color:var(--primary)">${fmtRs(o.cod)}</div>
+      </div>
+    </div>
+  `).join('');
 }
 
 // ===== WHATSAPP PARSER =====
@@ -879,14 +1108,14 @@ function parseWhatsAppOrder(raw){
   const out = {receiver_name:'', receiver_phone:'', delivery_address:'', district:'', city:'', postal_code:'', description:'', quantity:1, cod:'', waybill_id:'', item_id:''};
   const labelMap = [
     ['receiver_name', /^(?:name|full name|receiver(?: name)?|නම)\s*[:\-=]\s*(.+)$/i],
-    ['receiver_phone', /^(?:phone|tel|mobile|contact|phone number|receiver phone|දුරකථන(?: අංකය)?|ෆෝන්)\s*[:\-=]\s*(.+)$/i],
-    ['delivery_address', /^(?:address|delivery address|ලිපිනය)\s*[:\-=]\s*(.+)$/i],
-    ['district', /^(?:district(?: name)?|දිස්ත්‍රික්කය)\s*[:\-=]\s*(.+)$/i],
-    ['city', /^(?:city|town|නගරය)\s*[:\-=]\s*(.+)$/i],
-    ['postal_code', /^(?:postal(?: code)?|zip(?: code)?|තැපැල්)\s*[:\-=]\s*(.+)$/i],
-    ['description', /^(?:item|items|product|description|order|භාණ්ඩය)\s*[:\-=]\s*(.+)$/i],
-    ['quantity', /^(?:qty|quantity|count|ප්‍රමාණය)\s*[:\-=]\s*(.+)$/i],
-    ['cod', /^(?:cod|amount|total|මුදල)\s*[:\-=]\s*(.+)$/i],
+    ['receiver_phone', /^(?:phone|tel|mobile|contact|phone number|receiver phone)\s*[:\-=]\s*(.+)$/i],
+    ['delivery_address', /^(?:address|delivery address)\s*[:\-=]\s*(.+)$/i],
+    ['district', /^(?:district(?: name)?)\s*[:\-=]\s*(.+)$/i],
+    ['city', /^(?:city|town)\s*[:\-=]\s*(.+)$/i],
+    ['postal_code', /^(?:postal(?: code)?|zip(?: code)?)\s*[:\-=]\s*(.+)$/i],
+    ['description', /^(?:item|items|product|description|order)\s*[:\-=]\s*(.+)$/i],
+    ['quantity', /^(?:qty|quantity|count)\s*[:\-=]\s*(.+)$/i],
+    ['cod', /^(?:cod|amount|total)\s*[:\-=]\s*(.+)$/i],
     ['waybill_id', /^(?:waybill(?: id)?|tracking(?: no| number)?)\s*[:\-=]\s*(.+)$/i]
   ];
   lines.forEach(function(line){
@@ -917,49 +1146,8 @@ function parseWhatsAppOrder(raw){
     else if (p.length===9 && p.startsWith('7')) p = '0' + p;
     out.receiver_phone = p;
   }
-  if (!out.receiver_name){
-    const m = full.match(/(?:my name is|name is|i am|i'm|this is|මගේ නම)\s+([A-Za-z\u0D80-\u0DFF][A-Za-z\u0D80-\u0DFF .]{2,40})/i);
-    if (m) out.receiver_name = m[1].trim().replace(/\s+/g,' ');
-  }
-  if (!out.receiver_name){
-    for (let i=0;i<lines.length;i++){
-      const line = lines[i]; const words = line.split(/\s+/);
-      if (words.length>=2 && words.length<=4 && /^[A-Za-z][A-Za-z .]+$/.test(line)
-          && !/^(hi|hello|hey|dear|good|item|order|address|phone|name|i |we |want|need|please|qty|quantity|cod)/i.test(line)
-          && !/(road|street|lane|city|district|bag|rs|lkr|phone|x\d)/i.test(line)){ out.receiver_name = line; break; }
-    }
-  }
-  if (out.receiver_name) out.receiver_name = out.receiver_name.split(/\b(?:from|at|near|no\.?|#)\b/i)[0].trim().replace(/[.,;]+$/,'');
-  if (!out.delivery_address){
-    const addr = lines.filter(function(l){ return /(road|rd\b|street|st\b|lane|mawatha|mawata|avenue|ave\b|place|garden|colony|junction|no\.?\s*\d|#\s*\d|near|opposite)/i.test(l) && !/^(?:name|phone|item|qty|cod|waybill)/i.test(l); });
-    if (addr.length) out.delivery_address = addr.join(', ');
-  }
   if (!out.district){
     for (let i=0;i<DISTRICTS.length;i++){ const d = DISTRICTS[i]; if (new RegExp('\\b'+d+'\\b','i').test(full)){ out.district = d; break; } }
-  }
-  if (!out.postal_code){
-    const cleaned = text.replace(/(?:\+?94[\s\-]?|0)?7[\s\-]?\d{3}[\s\-]?\d{4}/g,' ');
-    const pc = cleaned.match(/\b\d{5}\b/);
-    if (pc) out.postal_code = pc[0];
-  }
-  if (!out.item_id && state.items && state.items.length){
-    for (let i=0;i<state.items.length;i++){
-      const it = state.items[i]; if (!it.name) continue;
-      const escName = it.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      if (new RegExp(escName,'i').test(full)){ out.item_id = it.id; if(!out.description) out.description = it.name; break; }
-    }
-  }
-  if (!out.description){
-    const km = full.match(/\b([A-Za-z]+(?:\s+[A-Za-z]+)?\s*(?:hand ?bag|school ?bag|travel ?bag|laptop ?bag|sling ?bag|backpack|bagpack|purse|wallet|clutch|bag|dress|frock|shirt))\b/i);
-    if (km) out.description = km[1].trim();
-  }
-  if (out.quantity === 1){
-    const qm = full.match(/\bx\s*(\d{1,3})\b/i) || full.match(/(\d{1,3})\s*(?:pcs|pc|pieces|units|nos|items)\b/i);
-    if (qm){ const q = parseInt(qm[1],10); if (q>0 && q<1000) out.quantity = q; }
-  }
-  if (!out.cod){
-    const cm = full.match(/(?:rs\.?|lkr|rupees|රු\.?)\s*([\d,]+)/i);
-    if (cm) out.cod = cm[1].replace(/,/g,'');
   }
   Object.keys(out).forEach(function(k){ if (typeof out[k]==='string') out[k]=out[k].trim(); });
   return out;
@@ -968,7 +1156,7 @@ function parseWhatsAppOrder(raw){
 function applyParsedOrder(p){
   let filled = 0;
   if (p.receiver_name){ el('f_receiverName').value = p.receiver_name; filled++; }
-  if (p.receiver_phone){ el('f_receiverPhone').value = p.receiver_phone; filled++; if (!state.editingId && !el('f_orderNumber').value) el('f_orderNumber').value = genOrderNum(p.receiver_phone); }
+  if (p.receiver_phone){ el('f_receiverPhone').value = p.receiver_phone; filled++; }
   if (p.delivery_address){ el('f_deliveryAddress').value = p.delivery_address; filled++; }
   if (p.district){ setDistrictValue(p.district); filled++; }
   if (p.city){ el('f_city').value = p.city; filled++; }
@@ -984,8 +1172,8 @@ function applyParsedOrder(p){
 
 function openWhatsAppParser(){
   openModal('📋 Paste WhatsApp Order',
-    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer ගේ WhatsApp message එක copy කරලා මෙතන paste කරන්න.</p>'
-    +'<div class="form-group"><textarea id="waPaste" class="form-textarea" rows="7" placeholder="Name: Nimal Perera&#10;Phone: 0771234567&#10;Address: No 10, Main Street, Maharagama&#10;Item: Black Handbag x2&#10;COD: Rs 3500"></textarea></div>',
+    '<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customer WhatsApp message copy කරලා මෙතන paste කරන්න.</p>'
+    +'<div class="form-group"><textarea id="waPaste" class="form-textarea" rows="7" placeholder="Name: Nimal Perera&#10;Phone: 0771234567&#10;Address: No 10, Main Street&#10;Item: Black Handbag x2&#10;COD: Rs 3500"></textarea></div>',
     function(){
       const text = el('waPaste').value;
       if (!text.trim()){ toast('Paste a message first','error'); return; }
@@ -994,6 +1182,7 @@ function openWhatsAppParser(){
   setTimeout(()=>el('waPaste').focus(), 150);
 }
 
+// ===== CUSTOMER MODE =====
 async function initCustomerMode(){
   document.body.classList.add('customer-mode');
   el('mainHeader').hidden = true; el('bottomBar').hidden = true; el('fab').hidden = true;
@@ -1001,58 +1190,108 @@ async function initCustomerMode(){
   el('screen-customer').classList.add('active');
   populateDistricts();
   try {
-    const { data, error } = await sb.from('items').select('name, price, stock').order('name');
+    const { data, error } = await sb.from('items').select('id, name, stock').order('name');
     if (error) throw error;
     state.publicCatalog = data || [];
-    el('publicItems').innerHTML = state.publicCatalog.map(i=>'<option value="'+esc(i.name)+'">').join('');
+    // Populate dropdown - NO prices shown
+    el('c_item').innerHTML = '<option value="">-- Select Item --</option>' + 
+      state.publicCatalog.map(i => '<option value="' + esc(i.id) + '">' + esc(i.name) + (i.stock <= 0 ? ' (Out of Stock)' : '') + '</option>').join('');
   } catch(e){ console.error(e); }
 }
 
-function onCustomerItemChange(){
-  const name = el('c_item').value.trim().toLowerCase();
-  const it = state.publicCatalog.find(i=>String(i.name||'').trim().toLowerCase() === name);
-  const hint = el('c_item_hint');
-  if (it){ hint.textContent = 'Price: Rs.' + it.price + ' each' + (it.stock<=0 ? ' · Out of stock' : ''); recalcCustomerTotal(); } else { hint.textContent = ''; }
-}
-function recalcCustomerTotal(){
-  const name = el('c_item').value.trim().toLowerCase();
-  const it = state.publicCatalog.find(i=>String(i.name||'').trim().toLowerCase() === name);
-  if (!it) return;
+async function submitCustomerOrderToSystem(){
+  const name = el('c_name').value.trim();
+  const phone = el('c_phone').value.trim();
+  const address = el('c_address').value.trim();
+  const district = el('c_district').value;
+  const city = el('c_city').value.trim();
+  const itemId = el('c_item').value;
   const qty = Math.max(1, parseInt(el('c_qty').value,10)||1);
-  el('c_cod').value = num(it.price) * qty;
+  const note = el('c_note').value.trim();
+  
+  if (!name || !phone || !address || !itemId){
+    toast('⚠️ Please fill all required fields', 'error');
+    return;
+  }
+  
+  const item = state.publicCatalog.find(i => i.id === itemId);
+  if (!item){
+    toast('⚠️ Please select an item', 'error');
+    return;
+  }
+  if (item.stock <= 0){
+    toast('⚠️ This item is out of stock', 'error');
+    return;
+  }
+  
+  setLoading(true, 'Sending order...');
+  try {
+    const refNum = 'C' + Date.now().toString().slice(-8);
+    const { error } = await sb.from('orders').insert({
+      order_number: refNum,
+      receiver_name: name,
+      receiver_phone: phone,
+      delivery_address: address,
+      district: district,
+      city: city,
+      description: item.name,
+      quantity: qty,
+      item_id: item.id,
+      status: 'customer_order',
+      source: 'customer',
+      notes: note,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    });
+    if (error) throw error;
+    
+    // Success screen
+    el('customerFormContainer').innerHTML = `
+      <div class="card cust-success">
+        <div class="big-icon">✅</div>
+        <h2>Order Submitted!</h2>
+        <p style="color:var(--muted)">Reference: <span class="ref">${esc(refNum)}</span></p>
+        <p style="color:var(--muted);font-size:13px;margin-top:12px">We'll contact you shortly on WhatsApp to confirm your order and delivery.</p>
+        <button class="btn btn-primary" style="margin-top:24px" onclick="location.reload()">Place Another Order</button>
+      </div>
+    `;
+  } catch(e){
+    toast('❌ ' + (e.message || 'Failed to submit'), 'error');
+  } finally { setLoading(false); }
 }
-function buildCustomerMsg(){
-  const name = el('c_name').value.trim(), phone = el('c_phone').value.trim();
-  const address = el('c_address').value.trim(), district = el('c_district').value;
-  const city = el('c_city').value.trim(), item = el('c_item').value.trim();
-  const qty = Math.max(1, parseInt(el('c_qty').value,10)||1), cod = el('c_cod').value.trim(), note = el('c_note').value.trim();
-  if (!name || !phone || !address || !item) return null;
-  let msg = '';
-  msg += 'Name: ' + name + '\n';
+
+function sendCustomerOrderWa(){
+  const name = el('c_name').value.trim();
+  const phone = el('c_phone').value.trim();
+  const address = el('c_address').value.trim();
+  const district = el('c_district').value;
+  const city = el('c_city').value.trim();
+  const itemId = el('c_item').value;
+  const qty = Math.max(1, parseInt(el('c_qty').value,10)||1);
+  const note = el('c_note').value.trim();
+  
+  if (!name || !phone || !address || !itemId){
+    toast('⚠️ Fill all required fields', 'error');
+    return;
+  }
+  const item = state.publicCatalog.find(i => i.id === itemId);
+  if (!item){ toast('⚠️ Select item', 'error'); return; }
+  
+  let msg = 'Name: ' + name + '\n';
   msg += 'Phone: ' + phone + '\n';
   msg += 'Address: ' + address + '\n';
   if (district) msg += 'District: ' + district + '\n';
   if (city) msg += 'City: ' + city + '\n';
-  msg += 'Item: ' + item + ' x' + qty + '\n';
-  if (cod) msg += 'COD: Rs ' + cod + '\n';
-  if (note) msg += 'Note: ' + note + '\n';
-  return msg.trim();
-}
-function sendCustomerOrderWa(){
-  const msg = buildCustomerMsg();
-  if (!msg){ toast('⚠️ Name, Phone, Address, Item required','error'); return; }
+  msg += 'Item: ' + item.name + ' x' + qty + '\n';
+  if (note) msg += 'Note: ' + note;
+  
   window.open('https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
-}
-function copyCustomerOrderMsg(){
-  const msg = buildCustomerMsg();
-  if (!msg){ toast('⚠️ Fill required fields','error'); return; }
-  if (navigator.clipboard) navigator.clipboard.writeText(msg).then(()=>toast('📋 Copied'));
 }
 
 function openCustomerLinkModal(){
   const link = location.origin + location.pathname + '?order=1';
   openModal('🛒 Customer Order Form Link',
-    '<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">මේ link එක customers ලාට WhatsApp කරන්න.</p>'
+    '<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">Share this link with customers. They fill form & submit directly to your system.</p>'
     +'<div class="share-link-box">'+esc(link)+'</div>'
     +'<div class="action-group" style="margin-top:12px">'
     +'<button class="btn btn-outline" onclick="copyCustomerLink()">📋 Copy Link</button>'
@@ -1071,14 +1310,44 @@ function renderAll(){ renderDashboard(); renderOrders(); }
 
 function renderDashboard(){
   const o = state.orders;
+  const customerOrders = o.filter(x => x.status === 'customer_order');
   const pending = o.filter(x=>x.status==='pending');
   const ready = o.filter(x=>x.status==='ready');
   const dispatched = o.filter(x=>x.status==='dispatched');
   const completed = o.filter(x=>x.status==='completed');
+  
   el('statPending').textContent = pending.length;
   el('statReady').textContent = ready.length;
   el('statDispatched').textContent = dispatched.length;
   el('statCompleted').textContent = completed.length;
+  
+  // Customer orders card
+  const cc = el('customerOrdersCard');
+  if (customerOrders.length > 0){
+    cc.hidden = false;
+    el('customerOrdersCount').textContent = customerOrders.length;
+    el('customerOrdersList').innerHTML = customerOrders.slice(0, 5).map(x => `
+      <div class="list-mini-item" style="cursor:pointer" onclick="openDetail('${x.id}')">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:13px">${esc(x.receiver_name)}</div>
+          <div class="mini-sub">${esc(x.description)} x${x.quantity} • ${esc(x.receiver_phone)}</div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-customer_order">NEW</span>
+          <div class="mini-sub">${fmtDateTime(x.created_at)}</div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    cc.hidden = true;
+  }
+  
+  // Nav badge
+  const badge = el('navOrdersBadge');
+  if (badge){
+    if (customerOrders.length > 0){ badge.hidden = false; badge.textContent = customerOrders.length; }
+    else badge.hidden = true;
+  }
 
   const todayStr = new Date().toDateString();
   const compToday = completed.filter(x=>x.completed_at && new Date(x.completed_at).toDateString()===todayStr);
@@ -1103,19 +1372,16 @@ function renderDashboard(){
   el('lowStockCard').hidden = !low.length;
   el('lowStockList').innerHTML = low.map(i=>'<div class="low-stock-item"><span>'+esc(i.name)+'</span><span class="low-stock-badge">Stock: '+i.stock+'</span></div>').join('');
 
-  const map = {};
-  o.filter(x=>['pending','ready','dispatched'].indexOf(x.status)!==-1).forEach(x=>{
-    const key = x.description || 'Unknown';
-    map[key] = (map[key]||0) + (num(x.quantity)||1);
-  });
-  const keys = Object.keys(map).sort((a,b)=>map[b]-map[a]);
-  el('itemSummaryList').innerHTML = keys.length ? keys.map(k=>'<div class="summary-item"><span>'+esc(k)+'</span><span class="summary-qty">'+map[k]+' pcs</span></div>').join('') : '<div style="text-align:center;padding:10px;color:var(--faint);font-size:13px">No active orders</div>';
-
   el('readyList').innerHTML = ready.length ? ready.slice(0,10).map(x=>'<div class="ready-item"><div><div class="ready-name">'+esc(x.receiver_name)+' ('+(x.quantity||1)+'x)</div><div class="ready-desc">'+esc(x.description)+' • '+esc(x.waybill_id||'No WB')+'</div></div><div class="ready-cod">'+fmtRs(x.cod)+'</div></div>').join('') : '<div style="text-align:center;padding:14px;color:var(--faint);font-size:13px">No ready orders</div>';
 }
 
+function viewAllCustomerOrders(){
+  showScreen('orders');
+  setFilter('customer_order', document.querySelector('#statusChips .chip[data-f="customer_order"]'));
+}
+
 function onSearch(){ state.search = el('searchInput').value; state.shown = 40; renderOrders(); }
-function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); state.shown = 40; renderOrders(); }
+function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); if (btn) btn.classList.add('active'); state.shown = 40; renderOrders(); }
 function setQuickDate(type, btn){
   const today = new Date(); const iso = d => d.toISOString().slice(0,10);
   if (type==='all'){ el('dateFrom').value=''; el('dateTo').value=''; }
@@ -1178,17 +1444,19 @@ async function bulkMarkReady(){
 
 function orderCard(o){
   const isPending = o.status==='pending';
+  const isCustomer = o.status==='customer_order';
   const checked = state.selectedPending.has(o.id);
   const codRecBadge = (o.status==='completed' && o.cod_received) ? ' <span class="badge badge-cod-rec">COD ✓</span>' : '';
+  const avatarClass = isCustomer ? 'customer' : '';
   return '<div class="order-card'+(checked?' selected':'')+'" onclick="openDetail(\''+o.id+'\')">'
     +(isPending ? '<input type="checkbox" class="order-check" '+(checked?'checked':'')+' onclick="toggleSelect(event,\''+o.id+'\')">' : '')
-    +'<div class="order-avatar">'+esc(initials(o.receiver_name))+'</div>'
+    +'<div class="order-avatar '+avatarClass+'">'+esc(initials(o.receiver_name))+'</div>'
     +'<div class="order-info">'
-    +'<div class="order-name">'+esc(o.receiver_name)+'</div>'
+    +'<div class="order-name">'+esc(o.receiver_name)+(isCustomer?' 🆕':'')+'</div>'
     +'<div class="order-desc">'+(o.quantity||1)+'x '+esc(o.description)+'</div>'
     +'<div class="order-meta">'+esc(o.order_number)+' • '+esc(o.waybill_id||'No WB')+(o.courier?' • '+esc(o.courier):'')+'</div>'
     +'</div>'
-    +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status+'</span>'+codRecBadge+'<div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
+    +'<div class="order-right"><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span>'+codRecBadge+'<div class="order-cod">'+fmtRs(o.cod)+'</div></div>'
     +'</div>';
 }
 
@@ -1206,24 +1474,36 @@ function renderOrders(){
 
 function openDetail(id){
   const o = state.orders.find(x=>x.id===id); if(!o) return;
-  const waBase = 'Hi '+o.receiver_name+', ';
-  const confirmMsg = waBase+'We received your order '+o.order_number+': '+o.description+' x'+(o.quantity||1)+'. COD: Rs.'+num(o.cod)+' | Item Price: Rs.'+num(o.actual_value)+'. Thank you! - '+SHOP;
-  const dispatchMsg = waBase+'Your order '+o.order_number+' has been dispatched via '+(o.courier||'courier')+'. Waybill: '+(o.waybill_id||'-')+'. COD: Rs.'+num(o.cod)+'. Thank you! - '+SHOP;
-  const deliveredMsg = waBase+'Your order '+o.order_number+' has been delivered. Thank you for shopping with us! - '+SHOP;
+  const isCustomerOrder = o.status === 'customer_order';
+  
+  const msgs = state.settings.messages || {};
+  const msgData = {
+    name: o.receiver_name, order_number: o.order_number, description: o.description,
+    qty: o.quantity || 1, cod: num(o.cod), waybill: o.waybill_id, courier: o.courier
+  };
+  const confirmMsg = fillTemplate(msgs.confirm || 'Hi {name}, We received your order {order_number}. COD: Rs.{cod}. Thank you! - {shop}', msgData);
+  const dispatchMsg = fillTemplate(msgs.dispatch || 'Hi {name}, Your order {order_number} has been dispatched. Waybill: {waybill}. COD: Rs.{cod}. - {shop}', msgData);
+  const deliveredMsg = fillTemplate(msgs.delivered || 'Hi {name}, Your order {order_number} has been delivered. Thank you! - {shop}', msgData);
 
   const profit = num(o.actual_value) - (num(o.cost_price) * num(o.quantity));
   const costTotal = num(o.cost_price) * num(o.quantity);
 
-  const statusOptions = ['pending','ready','dispatched','completed','returned','cancelled'];
-  const statusSelect = '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label><select class="form-select" onchange="if(this.value&&this.value!==\''+o.status+'\') updateStatus(\''+o.id+'\', this.value)">'
-    + statusOptions.map(s=>'<option value="'+s+'"'+(s===o.status?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>').join('') + '</select></div>';
+  const statusOptions = ['customer_order','pending','ready','dispatched','completed','returned','cancelled'];
+  const statusSelect = isCustomerOrder ? '' : '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label><select class="form-select" onchange="if(this.value&&this.value!==\''+o.status+'\') updateStatus(\''+o.id+'\', this.value)">'
+    + statusOptions.map(s=>'<option value="'+s+'"'+(s===o.status?' selected':'')+'>'+s.replace('_',' ').charAt(0).toUpperCase()+s.replace('_',' ').slice(1)+'</option>').join('') + '</select></div>';
 
   const btns = [];
-  if (o.status==='pending'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>'); }
-  if (o.status==='ready'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>'); }
-  if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
-  if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
-  if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open as Pending</button>'); }
+  if (isCustomerOrder){
+    btns.push('<button class="btn btn-success" onclick="approveCustomerOrder(\''+o.id+'\')">✅ Approve as Pending</button>');
+    btns.push('<button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit & Approve</button>');
+    btns.push('<button class="btn btn-danger" onclick="rejectCustomerOrder(\''+o.id+'\')">❌ Reject & Delete</button>');
+  } else {
+    if (o.status==='pending'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'ready\')">✅ Mark Ready</button>'); }
+    if (o.status==='ready'){ btns.push('<button class="btn btn-success" onclick="updateStatus(\''+o.id+'\',\'dispatched\')">🚚 Mark Dispatched</button>'); }
+    if (o.status==='dispatched'){ btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed</button>'); btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
+    if (o.status==='completed'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>'); }
+    if (o.status==='returned'||o.status==='cancelled'){ btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'pending\')">🔄 Re-open as Pending</button>'); }
+  }
 
   const codReceivedSection = o.status==='completed' ? (
     o.cod_received
@@ -1237,21 +1517,25 @@ function openDetail(id){
       : '<button class="btn btn-success" onclick="markCodReceived(\''+o.id+'\', true)">💰 Mark COD Received</button>'
   ) : '';
 
+  const customerBanner = isCustomerOrder ? '<div class="customer-banner">🆕 New Customer Order — Review and Approve</div>' : '';
+
   el('detailContent').innerHTML =
-    '<div class="card">'
-    +'<div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status+'</span></div>'
+    customerBanner
+    +'<div class="card">'
+    +'<div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span></div>'
     +'<div class="detail-row"><div class="detail-label">Waybill ID</div><div class="detail-value">'+esc(o.waybill_id||'-')+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">'+esc(o.courier||'-')+(o.courier_charge?' ('+fmtRs(o.courier_charge)+')':'')+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText(\''+esc(o.receiver_phone)+'\')">'+esc(o.receiver_phone)+' 📋</div></div>'
     +'<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">'+esc(o.delivery_address||'-')+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">'+esc(o.district||'-')+' / '+esc(o.city||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Postal Code</div><div class="detail-value">'+esc(o.postal_code||'-')+'</div></div>'
+    +(o.postal_code?'<div class="detail-row"><div class="detail-label">Postal Code</div><div class="detail-value">'+esc(o.postal_code)+'</div></div>':'')
     +'<div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">'+esc(o.description)+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
     +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">'+fmtRs(o.actual_value)+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Cost Price</div><div class="detail-value">'+fmtRs(o.cost_price)+' × '+(o.quantity||1)+' = <b>'+fmtRs(costTotal)+'</b></div></div>'
     +'<div class="detail-row"><div class="detail-label">Profit</div><div class="detail-value" style="color:var(--success);font-weight:700">'+fmtRs(profit)+'</div></div>'
+    +(o.notes?'<div class="detail-row"><div class="detail-label">Customer Note</div><div class="detail-value" style="color:var(--warning)">'+esc(o.notes)+'</div></div>':'')
     +codReceivedSection
     +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
     +'</div>'
@@ -1262,15 +1546,65 @@ function openDetail(id){
       +'</div></div>' : '')
     +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
     + btns.join('') + codBtn + statusSelect
-    +'<div class="btn-row"><button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder(\''+o.id+'\')">🗑 Delete</button></div>'
+    +(isCustomerOrder ? '' : '<div class="btn-row"><button class="btn btn-outline" onclick="startEdit(\''+o.id+'\')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder(\''+o.id+'\')">🗑 Delete</button></div>')
     +'<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
     +'</div></div>';
   showScreen('detail');
 }
 function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
 
+async function approveCustomerOrder(id){
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  if (!confirm('Approve this customer order as Pending?\n\nStock will be deducted.')) return;
+  
+  setLoading(true, 'Approving order...');
+  try {
+    const data = { 
+      status: 'pending',
+      stock_deducted: true,
+      updated_at: new Date().toISOString()
+    };
+    
+    // Set default courier if not set
+    const cfg = state.settings.courier || {};
+    if (!o.courier && cfg.default_name){
+      data.courier = cfg.default_name;
+      data.courier_charge = cfg.default_charge || 0;
+    }
+    // Recalculate COD = actual_value + courier_charge
+    data.cod = num(o.actual_value) + num(data.courier_charge !== undefined ? data.courier_charge : o.courier_charge);
+    
+    // Deduct stock
+    if (o.item_id && o.quantity > 0) {
+      await adjustStock(o.item_id, -num(o.quantity));
+    }
+    
+    const { data: updated, error } = await sb.from('orders').update(data).eq('id', id).select().single();
+    if (error) throw error;
+    
+    await fetchCoreData();
+    renderAll(); openDetail(id);
+    toast('✅ Order approved & stock deducted');
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
+}
+
+async function rejectCustomerOrder(id){
+  if (!confirm('Reject this customer order and delete it?')) return;
+  setLoading(true, 'Deleting...');
+  try {
+    const { error } = await sb.from('orders').delete().eq('id', id);
+    if (error) throw error;
+    await fetchCoreData();
+    renderAll(); showScreen('dashboard');
+    toast('🗑 Rejected & deleted');
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
+}
+
 async function markCodReceived(id, received){
-  setLoading(true, received ? 'Marking COD received...' : 'Unmarking COD...');
+  setLoading(true, received ? 'Marking...' : 'Unmarking...');
   try {
     const { data, error } = await sb.from('orders').update({
       cod_received: received,
@@ -1288,26 +1622,31 @@ async function markCodReceived(id, received){
 
 async function updateStatus(id, status){
   const o = state.orders.find(x=>x.id===id); if(!o) return;
+  const oldStatus = o.status;
   const data = {status:status, updated_at:new Date().toISOString()};
-  if (status==='ready') data.ready_at = new Date().toISOString();
-  if (status==='dispatched') data.dispatched_at = new Date().toISOString();
-  if (status==='completed') data.completed_at = new Date().toISOString();
+  
+  // Stock logic based on new rules
+  if (oldStatus === 'customer_order' && status === 'pending'){
+    // Approve customer order
+    if (o.item_id && o.quantity > 0){
+      await adjustStock(o.item_id, -num(o.quantity));
+    }
+    data.stock_deducted = true;
+  } else if ((oldStatus === 'pending' || oldStatus === 'ready' || oldStatus === 'dispatched' || oldStatus === 'completed')
+             && (status === 'returned' || status === 'cancelled')){
+    // Return/cancel - restore stock if deducted
+    if (o.stock_deducted && o.item_id){
+      await adjustStock(o.item_id, +num(o.quantity));
+    }
+    data.stock_deducted = false;
+  }
+  
+  if (status==='ready' && !o.ready_at) data.ready_at = new Date().toISOString();
+  if (status==='dispatched' && !o.dispatched_at) data.dispatched_at = new Date().toISOString();
+  if (status==='completed' && !o.completed_at) data.completed_at = new Date().toISOString();
+  
   setLoading(true,'Updating...');
   try {
-    if (status==='completed' && o.item_id && !o.stock_deducted){
-      const item = state.items.find(i=>String(i.id)===String(o.item_id));
-      if (item){
-        await sb.from('items').update({ stock: num(item.stock) - num(o.quantity) }).eq('id', o.item_id);
-      }
-      data.stock_deducted = true;
-    }
-    if (status==='returned' && o.stock_deducted && o.item_id){
-      const item = state.items.find(i=>String(i.id)===String(o.item_id));
-      if (item){
-        await sb.from('items').update({ stock: num(item.stock) + num(o.quantity) }).eq('id', o.item_id);
-      }
-      data.stock_deducted = false;
-    }
     const { data: updated, error } = await sb.from('orders').update(data).eq('id', id).select().single();
     if (error) throw error;
     const idx = state.orders.findIndex(x=>x.id===id);
@@ -1324,13 +1663,12 @@ async function deleteOrder(id){
   setLoading(true,'Deleting...');
   try {
     const o = state.orders.find(x=>x.id===id);
+    // Restore stock if deducted
     if (o && o.stock_deducted && o.item_id){
-      const item = state.items.find(i=>String(i.id)===String(o.item_id));
-      if (item) await sb.from('items').update({ stock: num(item.stock) + num(o.quantity) }).eq('id', o.item_id);
+      await adjustStock(o.item_id, +num(o.quantity));
     }
     const { error } = await sb.from('orders').delete().eq('id', id);
     if (error) throw error;
-    state.orders = state.orders.filter(x=>x.id!==id);
     await fetchCoreData();
     renderAll(); showScreen('orders'); toast('🗑 Deleted');
   } catch(e){ toast(e.message,'error'); }
@@ -1342,14 +1680,25 @@ function clearForm(){
   el('f_itemSelect').value=''; el('f_quantity').value='1';
   el('f_district').value=''; el('f_districtOther').value=''; el('f_districtOther').hidden = true;
 }
+
 function startAdd(){
   state.editingId = null; clearForm();
   el('formTitle').textContent = '➕ Add New Order';
   el('saveBtn').textContent = '💾 Save Order';
   showScreen('form');
   setTimeout(()=>el('f_receiverName').focus(), 200);
+  
+  // Apply defaults from settings
+  const cfg = state.settings.courier || {};
+  if (cfg.default_name) el('f_courier').value = cfg.default_name;
+  if (cfg.default_charge) el('f_courierCharge').value = cfg.default_charge;
+  
+  // Auto order number from settings
+  el('f_orderNumber').value = previewNextOrderNumber();
+  
   autoFillWaybill();
 }
+
 function startEdit(id){
   const o = state.orders.find(x=>x.id===id); if(!o) return;
   state.editingId = id;
@@ -1373,13 +1722,8 @@ function startEdit(id){
   el('saveBtn').textContent = '💾 Update Order';
   showScreen('form');
 }
-function cancelForm(){ if(state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
 
-el('f_receiverPhone').addEventListener('input', e=>{
-  if (state.editingId) return;
-  const digits = e.target.value.replace(/\D/g,'');
-  el('f_orderNumber').value = digits.length>=4 ? genOrderNum(e.target.value) : '';
-});
+function cancelForm(){ if(state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
 
 function collectForm(){
   const itemId = el('f_itemSelect').value;
@@ -1391,7 +1735,7 @@ function collectForm(){
     if (editing) costPrice = num(editing.cost_price);
   }
   return {
-    order_number: el('f_orderNumber').value.trim() || genOrderNum(el('f_receiverPhone').value),
+    order_number: el('f_orderNumber').value.trim() || previewNextOrderNumber(),
     waybill_id: el('f_waybillId').value.trim(),
     receiver_name: el('f_receiverName').value.trim(),
     receiver_phone: el('f_receiverPhone').value.trim(),
@@ -1422,37 +1766,94 @@ async function saveOrder(){
   setLoading(true, editing?'Updating...':'Saving...');
   try {
     if (editing){
+      const old = state.orders.find(x => x.id === editing);
+      const itemChanged = old && old.item_id !== data.item_id;
+      const qtyChanged = old && num(old.quantity) !== num(data.quantity);
+      
+      // Stock adjustment on edit if item/qty changed and stock was deducted
+      if (old && old.stock_deducted && (itemChanged || qtyChanged)){
+        if (old.item_id) await adjustStock(old.item_id, +num(old.quantity));
+        if (data.item_id) await adjustStock(data.item_id, -num(data.quantity));
+        data.stock_deducted = true;
+      }
+      
+      // If editing customer_order, auto-approve (change to pending, deduct stock)
+      if (old && old.status === 'customer_order'){
+        data.status = 'pending';
+        if (!old.stock_deducted){
+          if (data.item_id) await adjustStock(data.item_id, -num(data.quantity));
+          data.stock_deducted = true;
+        }
+        // Set courier defaults if not set
+        const cfg = state.settings.courier || {};
+        if (!data.courier && cfg.default_name) data.courier = cfg.default_name;
+        if (!data.courier_charge && cfg.default_charge) data.courier_charge = cfg.default_charge;
+        data.cod = num(data.actual_value) + num(data.courier_charge);
+      }
+      
       const { data: updated, error } = await sb.from('orders').update(data).eq('id', editing).select().single();
       if (error) throw error;
-      const idx = state.orders.findIndex(x=>x.id===editing);
-      if (idx !== -1) state.orders[idx] = updated;
       await upsertCustomer(data);
       await fetchCoreData();
       renderAll(); openDetail(editing);
       toast('✅ Updated');
     } else {
+      // New order - deduct stock immediately (even though status is pending)
+      data.stock_deducted = true;
+      data.source = 'admin';
       data.created_by = state.user.email;
       data.client_request_id = 'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+      
+      // Save order number to settings (increment)
+      const formOrderNum = data.order_number;
+      const cfg = state.settings.order_number;
+      let newNext = cfg.next + 1;
+      const prefix = cfg.prefix || '';
+      const numPart = formOrderNum.replace(prefix, '').replace(/\D/g, '');
+      const parsed = parseInt(numPart, 10);
+      if (!isNaN(parsed) && parsed >= newNext) newNext = parsed + 1;
+      
+      // Deduct stock before insert (so if insert fails we can rollback... or do it after)
+      if (data.item_id && data.quantity > 0){
+        await adjustStock(data.item_id, -num(data.quantity));
+      }
+      
       const { data: created, error } = await sb.from('orders').insert(data).select().single();
-      if (error) throw error;
-      state.orders.unshift(created);
+      if (error) {
+        // Rollback stock
+        if (data.item_id && data.quantity > 0) await adjustStock(data.item_id, +num(data.quantity));
+        throw error;
+      }
+      
+      // Update settings
+      await saveSettings('order_number', { ...cfg, next: newNext });
+      
       await upsertCustomer(data);
       await fetchCoreData();
       renderAll();
       clearForm(); showScreen('dashboard');
-      toast('✅ Saved');
+      toast('✅ Saved (Order #' + created.order_number + ')');
     }
   } catch(e){ toast(e.message,'error'); }
   finally { setLoading(false); }
 }
 
+// ===== ADMIN =====
 function switchAdminTab(tab){
-  ['items','ranges','couriers','users','customers','logs'].forEach(t=>{ el('admin-'+t).hidden = t!==tab; el('atab-'+t).classList.toggle('active', t===tab); });
+  ['items','stock','ranges','couriers','users','customers','logs','settings'].forEach(t=>{ 
+    const elm = el('admin-'+t); 
+    if (elm) elm.hidden = t!==tab; 
+    const btn = el('atab-'+t); 
+    if (btn) btn.classList.toggle('active', t===tab); 
+  });
   renderAdmin();
+  if (tab === 'settings') renderSettingsForm();
 }
 
 function renderAdmin(){
   if (!state.user) return;
+  
+  // Items list
   el('adminItemsList').innerHTML = state.items.length ? state.items.map(i=>
     '<div class="list-mini-item">'
     +'<div style="flex:1;min-width:120px"><b>'+esc(i.name)+'</b><div class="mini-sub">Price: '+fmtRs(i.price)+' · Cost: '+fmtRs(i.cost)+' · Low: '+i.low_stock+'</div></div>'
@@ -1463,6 +1864,15 @@ function renderAdmin(){
     +'<button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button>'
     +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No items</div>';
 
+  // Stock tab - separate list
+  el('stockList').innerHTML = state.items.length ? state.items.map(i =>
+    '<div class="list-mini-item">'
+    +'<div style="flex:1;min-width:140px"><b>'+esc(i.name)+'</b><div class="mini-sub">Current: '+i.stock+' · Low: '+i.low_stock+'</div></div>'
+    +'<input type="number" class="mini-input" style="width:80px" id="bulkstock_'+i.id+'" value="'+i.stock+'">'
+    +'</div>'
+  ).join('') : '<div style="color:var(--faint);font-size:13px">No items</div>';
+  
+  // Ranges
   el('adminRangesList').innerHTML = state.ranges.length ? state.ranges.map(r=>
     '<div class="list-mini-item"><span><b>'+esc(r.label)+'</b><br><span class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</span></span>'
     +'<div class="row-inline">'
@@ -1470,24 +1880,89 @@ function renderAdmin(){
     +'<button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">✕</button>'
     +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No ranges</div>';
 
+  // Couriers
   el('adminCouriersList').innerHTML = state.couriers.length ? state.couriers.map(c=>
-    '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+'</span><button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">✕</button></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
+    '<div class="list-mini-item"><span><b>'+esc(c.name)+'</b>'+(c.phone?' <span class="mini-sub">'+esc(c.phone)+'</span>':'')+' <span class="mini-sub">· Charge: '+fmtRs(c.charge||0)+'</span></span>'
+    +'<div class="row-inline">'
+    +'<button class="mini-btn" onclick="editCourier(\''+c.id+'\')">✏️</button>'
+    +'<button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">✕</button>'
+    +'</div></div>').join('') : '<div style="color:var(--faint);font-size:13px">No couriers</div>';
 
+  // Users
   if (state.roles){
     el('adminUsersList').innerHTML = state.roles.map(u=>
       '<div class="list-mini-item"><span><b>'+esc(u.username)+'</b> <span class="mini-sub">('+esc(u.role)+') '+esc(u.full_name||'')+'</span></span>'
       +'<div class="row-inline">'
+      +'<button class="mini-btn" onclick="editUserRole(\''+esc(u.username)+'\')">✏️</button>'
       +'<button class="mini-btn danger" onclick="deleteUserRole(\''+esc(u.username)+'\')">✕</button>'
       +'</div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No user roles</div>';
   }
 
+  // Customers
   el('custList').innerHTML = state.customers.slice(0,100).map(c=>
     '<div class="list-mini-item"><div style="flex:1"><b>'+esc(c.name||'-')+'</b><div class="mini-sub">'+esc(c.phone)+' • '+esc(c.city||'')+'</div></div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No customers</div>';
 
+  // Logs
   if (state.logs){
     el('logList').innerHTML = state.logs.slice(0,50).map(l=>
       '<div class="list-mini-item" style="align-items:flex-start"><div style="flex:1"><div style="font-size:12px"><b>'+esc(l.action)+'</b> <span class="mini-sub">'+esc(l.username)+'</span></div><div class="mini-sub">'+esc(l.details)+'</div></div><div class="mini-sub" style="white-space:nowrap">'+fmtDateTime(l.timestamp)+'</div></div>').join('') || '<div style="color:var(--faint);font-size:13px">No logs</div>';
   }
+}
+
+function renderSettingsForm(){
+  if (!state.user || state.user.role !== 'admin') return;
+  const ord = state.settings.order_number || {};
+  el('set_ord_prefix').value = ord.prefix || '';
+  el('set_ord_next').value = ord.next || 1000;
+  el('set_ord_preview').textContent = 'Next order will be: ' + previewNextOrderNumber();
+  
+  const cur = state.settings.courier || {};
+  el('set_courier_name').value = cur.default_name || '';
+  el('set_courier_charge').value = cur.default_charge || 0;
+  
+  const msgs = state.settings.messages || {};
+  el('set_msg_confirm').value = msgs.confirm || '';
+  el('set_msg_dispatch').value = msgs.dispatch || '';
+  el('set_msg_delivered').value = msgs.delivered || '';
+}
+
+el('set_ord_prefix').addEventListener('input', () => {
+  const prefix = el('set_ord_prefix').value;
+  const next = parseInt(el('set_ord_next').value,10) || 1000;
+  el('set_ord_preview').textContent = 'Next order will be: ' + prefix + next;
+});
+el('set_ord_next').addEventListener('input', () => {
+  const prefix = el('set_ord_prefix').value;
+  const next = parseInt(el('set_ord_next').value,10) || 1000;
+  el('set_ord_preview').textContent = 'Next order will be: ' + prefix + next;
+});
+
+async function saveOrderNumberSettings(){
+  const prefix = el('set_ord_prefix').value.trim();
+  const next = parseInt(el('set_ord_next').value,10) || 1000;
+  try {
+    await saveSettings('order_number', { prefix, next });
+    toast('✅ Order number settings saved');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function saveCourierSettings(){
+  const default_name = el('set_courier_name').value;
+  const default_charge = parseFloat(el('set_courier_charge').value) || 0;
+  try {
+    await saveSettings('courier', { default_name, default_charge });
+    toast('✅ Courier settings saved');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function saveMessagesSettings(){
+  const confirm = el('set_msg_confirm').value.trim();
+  const dispatch = el('set_msg_dispatch').value.trim();
+  const delivered = el('set_msg_delivered').value.trim();
+  try {
+    await saveSettings('messages', { confirm, dispatch, delivered });
+    toast('✅ Message templates saved');
+  } catch(e){ toast(e.message,'error'); }
 }
 
 async function addItem(){
@@ -1516,6 +1991,24 @@ async function updateStock(id){
     renderAll(); renderAdmin();
     toast('✅ Stock updated');
   } catch(e){ toast(e.message,'error'); }
+}
+
+async function saveAllStock(){
+  setLoading(true, 'Saving stock...');
+  try {
+    for (const item of state.items){
+      const input = el('bulkstock_' + item.id);
+      if (!input) continue;
+      const newStock = Number(input.value) || 0;
+      if (newStock !== item.stock){
+        await sb.from('items').update({ stock: newStock }).eq('id', item.id);
+        item.stock = newStock;
+      }
+    }
+    renderAll(); renderAdmin();
+    toast('✅ All stock updated');
+  } catch(e){ toast(e.message,'error'); }
+  finally { setLoading(false); }
 }
 
 function editItem(id){
@@ -1583,16 +2076,38 @@ function editRange(id){
 async function deleteRange(id){ if(!confirm('Delete range?')) return; try{ await sb.from('waybill_ranges').delete().eq('id', id); await fetchCoreData(); populateAllSelects(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
 
 async function addCourier(){
-  const name=el('newCourierName').value.trim(), phone=el('newCourierPhone').value.trim();
+  const name=el('newCourierName').value.trim();
+  const phone=el('newCourierPhone').value.trim();
+  const charge=Number(el('newCourierCharge').value)||0;
   if (!name){ toast('Courier name required','error'); return; }
   try {
-    const { error } = await sb.from('couriers').insert({ name, phone });
+    const { error } = await sb.from('couriers').insert({ name, phone, charge });
     if (error) throw error;
-    ['newCourierName','newCourierPhone'].forEach(i=>el(i).value='');
+    ['newCourierName','newCourierPhone','newCourierCharge'].forEach(i=>el(i).value='');
     await fetchCoreData(); populateAllSelects(); renderAdmin();
     toast('✅ Courier added');
   } catch(e){ toast(e.message,'error'); }
 }
+
+function editCourier(id){
+  const c = state.couriers.find(x=>String(x.id)===String(id)); if(!c) return;
+  openModal('✏️ Edit Courier',
+    '<div class="form-group"><label class="form-label">Name</label><input id="mc_name" class="form-input" value="'+esc(c.name||'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">Phone</label><input id="mc_phone" class="form-input" value="'+esc(c.phone||'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">Default Charge (Rs.)</label><input id="mc_charge" class="form-input" type="number" value="'+(num(c.charge)||0)+'"></div>',
+    async function(){
+      const name = el('mc_name').value.trim();
+      const phone = el('mc_phone').value.trim();
+      const charge = Number(el('mc_charge').value)||0;
+      if (!name){ toast('Name required','error'); return; }
+      const { error } = await sb.from('couriers').update({ name, phone, charge }).eq('id', id);
+      if (error) throw error;
+      await fetchCoreData(); populateAllSelects(); renderAdmin();
+      closeModal(); toast('✅ Courier updated');
+    }
+  );
+}
+
 async function deleteCourier(id){ if(!confirm('Delete courier?')) return; try{ await sb.from('couriers').delete().eq('id', id); await fetchCoreData(); renderAdmin(); toast('🗑 Deleted'); }catch(e){ toast(e.message,'error'); } }
 
 async function addUserRole(){
@@ -1605,13 +2120,116 @@ async function addUserRole(){
     if (error) throw error;
     ['newUserEmail','newUserFull'].forEach(i=>el(i).value='');
     await loadAdminData(); renderAdmin();
-    toast('✅ Role added. Password: Supabase Dashboard → Auth → Users');
+    toast('✅ Role added');
   } catch(e){ toast(e.message,'error'); }
 }
+
+function editUserRole(username){
+  const u = state.roles.find(x => x.username === username); if (!u) return;
+  const isMainAdmin = username === 'admin@msglowing.lk';
+  openModal('✏️ Edit User',
+    '<div class="form-group"><label class="form-label">Email</label><input class="form-input" value="'+esc(u.username)+'" readonly></div>'
+    +'<div class="form-group"><label class="form-label">Full Name</label><input id="mu_name" class="form-input" value="'+esc(u.full_name||'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">Role</label><select id="mu_role" class="form-select" '+(isMainAdmin?'disabled':'')+'>'
+    +'<option value="user"'+(u.role==='user'?' selected':'')+'>User</option>'
+    +'<option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option></select></div>'
+    +'<p style="font-size:11px;color:var(--muted);margin-top:8px">Password reset: Supabase Dashboard → Auth → Users</p>',
+    async function(){
+      const full_name = el('mu_name').value.trim();
+      const role = isMainAdmin ? 'admin' : el('mu_role').value;
+      const { error } = await sb.from('user_roles').update({ full_name, role }).eq('username', username);
+      if (error) throw error;
+      await loadAdminData(); renderAdmin();
+      closeModal(); toast('✅ User updated');
+    }
+  );
+}
+
 async function deleteUserRole(username){
   if (!confirm('Delete role for ' + username + '?')) return;
   try { await sb.from('user_roles').delete().eq('username', username); await loadAdminData(); renderAdmin(); toast('🗑 Deleted'); }
   catch(e){ toast(e.message,'error'); }
+}
+
+// ===== BACKUP =====
+async function downloadBackup(){
+  setLoading(true, 'Preparing backup...');
+  try {
+    const [orders, items, ranges, couriers, customers, settings, roles, logs] = await Promise.all([
+      sb.from('orders').select('*').order('created_at', {ascending:false}),
+      sb.from('items').select('*'),
+      sb.from('waybill_ranges').select('*'),
+      sb.from('couriers').select('*'),
+      sb.from('customers').select('*'),
+      sb.from('settings').select('*'),
+      sb.from('user_roles').select('*'),
+      sb.from('activity_logs').select('*').limit(500)
+    ]);
+    const backup = {
+      generated_at: new Date().toISOString(),
+      app: 'MS Glowing Orders',
+      version: '1.0',
+      tables: {
+        orders: orders.data || [],
+        items: items.data || [],
+        waybill_ranges: ranges.data || [],
+        couriers: couriers.data || [],
+        customers: customers.data || [],
+        settings: settings.data || [],
+        user_roles: roles.data || [],
+        activity_logs: logs.data || []
+      }
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ms-glowing-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('✅ Backup downloaded (' + (orders.data?.length||0) + ' orders)');
+  } catch(e){ toast('❌ ' + e.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function restoreBackup(event){
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  
+  if (!confirm('⚠️ WARNING!\n\nThis will DELETE all current data and REPLACE with backup.\n\nType OK to confirm.')) return;
+  
+  setLoading(true, 'Restoring...');
+  try {
+    const text = await file.text();
+    const backup = JSON.parse(text);
+    if (!backup.tables) throw new Error('Invalid backup file');
+    const T = backup.tables;
+    
+    // Clear all
+    await sb.from('activity_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await sb.from('orders').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await sb.from('items').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await sb.from('waybill_ranges').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await sb.from('couriers').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await sb.from('customers').delete().neq('phone', '__none__');
+    await sb.from('settings').delete().neq('key', '__none__');
+    await sb.from('user_roles').delete().neq('username', '__none__');
+    
+    // Insert
+    if (T.orders?.length) await sb.from('orders').insert(T.orders);
+    if (T.items?.length) await sb.from('items').insert(T.items);
+    if (T.waybill_ranges?.length) await sb.from('waybill_ranges').insert(T.waybill_ranges);
+    if (T.couriers?.length) await sb.from('couriers').insert(T.couriers);
+    if (T.customers?.length) await sb.from('customers').insert(T.customers);
+    if (T.settings?.length) await sb.from('settings').insert(T.settings);
+    if (T.user_roles?.length) await sb.from('user_roles').insert(T.user_roles);
+    if (T.activity_logs?.length) await sb.from('activity_logs').insert(T.activity_logs);
+    
+    toast('✅ Restored! Reloading...');
+    setTimeout(() => location.reload(), 1500);
+  } catch(e){ toast('❌ ' + e.message, 'error'); }
+  finally { setLoading(false); }
 }
 
 // ===== EXPORT =====
@@ -1648,17 +2266,11 @@ function renderExportPreview(){
 async function bulkCompleteExported(){
   const list = filterForExport().filter(o => o.status === 'ready');
   if (!list.length) { toast('No ready orders in filter', 'error'); return; }
-  if (!confirm('Mark ' + list.length + ' Ready orders as COMPLETED?\n\n✅ Stock will be deducted')) return;
+  if (!confirm('Mark ' + list.length + ' Ready orders as COMPLETED?')) return;
   const ids = list.map(o => o.id);
   setLoading(true, 'Completing ' + ids.length + ' orders...');
   try {
-    for (const o of list){
-      if (o.item_id && !o.stock_deducted){
-        const item = state.items.find(i=>String(i.id)===String(o.item_id));
-        if (item) await sb.from('items').update({ stock: num(item.stock) - num(o.quantity) }).eq('id', o.item_id);
-      }
-    }
-    const { error } = await sb.from('orders').update({ status:'completed', completed_at:new Date().toISOString(), stock_deducted:true, updated_at:new Date().toISOString() }).in('id', ids);
+    const { error } = await sb.from('orders').update({ status:'completed', completed_at:new Date().toISOString(), updated_at:new Date().toISOString() }).in('id', ids);
     if (error) throw error;
     await fetchCoreData(); renderAll(); renderExportPreview();
     toast('✅ ' + ids.length + ' orders completed');
@@ -1711,7 +2323,7 @@ function showScreen(name){
 // ===== BOOT =====
 (async function boot(){
   if (SUPABASE_URL.indexOf('PASTE_YOUR')!==-1){
-    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p style="margin-top:10px">Paste your Supabase URL and anon key in the CONFIG section.</p></div>';
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif"><h2>⚠️ Setup Required</h2><p>Paste your Supabase URL and anon key in the CONFIG section.</p></div>';
     return;
   }
   if (localStorage.getItem(LS.dark)==='1') document.documentElement.setAttribute('data-theme','dark');
@@ -1722,15 +2334,9 @@ function showScreen(name){
 
   try {
     const hasSession = await checkSession();
-    if (hasSession){
-      await initApp();
-    } else {
-      showLogin();
-    }
-  } catch(e){
-    console.error('Boot error:', e);
-    showLogin();
-  }
+    if (hasSession){ await initApp(); }
+    else { showLogin(); }
+  } catch(e){ console.error('Boot error:', e); showLogin(); }
 
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT'){ state.user = null; showLogin(); }
