@@ -202,10 +202,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <div><div class="m-label">Total Profit</div><div class="m-val" id="mProfit" style="color:var(--success)">Rs 0</div></div>
     </div>
   </div>
+  <div class="card">
+    <div class="card-title">📊 Quick Stats</div>
+    <div class="money-grid">
+      <div><div class="m-label">Total Orders</div><div class="m-val" id="mTotalOrders">0</div></div>
+      <div><div class="m-label">Returned</div><div class="m-val" id="mReturned" style="color:var(--danger)">0</div></div>
+    </div>
+  </div>
 </div>
 
 <div id="screen-orders" class="screen">
-  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search..." oninput="onSearch()"></div>
+  <div class="search-box"><span class="search-icon">🔍</span><input id="searchInput" placeholder="Search name, phone, order #, waybill..." oninput="onSearch()"></div>
   <div class="chips" id="statusChips">
     <button class="chip active" data-f="all" onclick="setFilter('all',this)">All</button>
     <button class="chip" data-f="customer_order" onclick="setFilter('customer_order',this)">🆕 New</button>
@@ -213,6 +220,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <button class="chip" data-f="ready" onclick="setFilter('ready',this)">Ready</button>
     <button class="chip" data-f="dispatched" onclick="setFilter('dispatched',this)">Dispatched</button>
     <button class="chip" data-f="completed" onclick="setFilter('completed',this)">Completed</button>
+    <button class="chip" data-f="returned" onclick="setFilter('returned',this)">Returned</button>
   </div>
   <div class="bulk-bar" id="bulkReadyBar" hidden>
     <span class="bulk-info" id="bulkReadyInfo">0 selected</span>
@@ -226,6 +234,42 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div>
 
 <div id="screen-detail" class="screen"><div id="detailContent"></div></div>
+
+<div id="screen-add-order" class="screen">
+  <div class="card">
+    <div class="card-title">➕ Add New Order</div>
+    <div class="form-group"><label class="form-label">Receiver Name <span class="req">*</span></label><input id="ao_name" class="form-input"></div>
+    <div class="form-group"><label class="form-label">Phone <span class="req">*</span></label><input id="ao_phone" class="form-input" placeholder="07XXXXXXXX"></div>
+    <div class="form-group"><label class="form-label">Delivery Address</label><textarea id="ao_address" class="form-textarea"></textarea></div>
+    <div class="row-inline" style="margin-bottom:12px">
+      <div style="flex:1"><label class="form-label">District</label><select id="ao_district" class="form-select"><option value="">-- Select --</option></select></div>
+      <div style="flex:1"><label class="form-label">City</label><input id="ao_city" class="form-input"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Postal Code</label><input id="ao_postal" class="form-input"></div>
+    <div class="form-group">
+      <label class="form-label">Select Item (optional)</label>
+      <select id="ao_item" class="form-select" onchange="onAddOrderItemChange()"><option value="">-- Manual description --</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Item Description <span class="req">*</span></label><textarea id="ao_desc" class="form-textarea"></textarea></div>
+    <div class="row-inline" style="margin-bottom:12px">
+      <div style="flex:1"><label class="form-label">Quantity</label><input id="ao_qty" class="form-input" type="number" value="1" oninput="recalcAddOrderCod()"></div>
+      <div style="flex:1"><label class="form-label">Actual Value</label><input id="ao_actual" class="form-input" type="number" value="0" oninput="recalcAddOrderCod()"></div>
+    </div>
+    <div class="row-inline" style="margin-bottom:12px">
+      <div style="flex:1"><label class="form-label">Cost Price (per unit)</label><input id="ao_cost" class="form-input" type="number" value="0"></div>
+      <div style="flex:1"><label class="form-label">Courier</label><select id="ao_courier" class="form-select" onchange="recalcAddOrderCod()"></select></div>
+    </div>
+    <div class="row-inline" style="margin-bottom:12px">
+      <div style="flex:1"><label class="form-label">Courier Charge</label><input id="ao_courier_charge" class="form-input" type="number" value="0" oninput="recalcAddOrderCod()"></div>
+      <div style="flex:1"><label class="form-label">COD (auto)</label><input id="ao_cod" class="form-input" type="number" value="0"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea id="ao_notes" class="form-textarea"></textarea></div>
+    <div class="action-group">
+      <button class="btn btn-primary" onclick="saveNewOrder()">💾 Create Order</button>
+      <button class="btn btn-outline" onclick="showScreen('orders')">← Back</button>
+    </div>
+  </div>
+</div>
 
 <div id="screen-export" class="screen">
   <div class="card">
@@ -312,12 +356,41 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <button class="btn btn-primary" onclick="saveCourierSettings()">💾 Save</button>
   </div>
   <div class="card">
+    <div class="card-title">🚚 Manage Couriers</div>
+    <div id="couriersList"></div>
+    <div class="row-inline" style="margin-top:10px">
+      <input id="newCourierName" class="form-input" placeholder="Courier name" style="flex:2">
+      <input id="newCourierPhone" class="form-input" placeholder="Phone" style="flex:1.5">
+      <input id="newCourierCharge" class="form-input" type="number" placeholder="Charge" style="flex:1">
+      <button class="btn btn-primary" style="width:auto" onclick="addCourier()">➕ Add</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🔢 Waybill Ranges</div>
+    <div id="waybillRangesList"></div>
+    <div class="row-inline" style="margin-top:10px">
+      <input id="newWbLabel" class="form-input" placeholder="Label" style="flex:1.5">
+      <input id="newWbStart" class="form-input" placeholder="Start code" style="flex:1">
+      <input id="newWbEnd" class="form-input" placeholder="End code" style="flex:1">
+      <button class="btn btn-primary" style="width:auto" onclick="addWaybillRange()">➕ Add</button>
+    </div>
+  </div>
+  <div class="card">
     <div class="card-title">💬 WhatsApp Message Templates</div>
     <div class="form-hint" style="margin-bottom:10px">Placeholders: {name}, {order_number}, {description}, {qty}, {cod}, {waybill}, {courier}, {shop}</div>
     <div class="form-group"><label class="form-label">Confirm Message</label><textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea></div>
     <div class="form-group"><label class="form-label">Dispatch Message</label><textarea id="set_msg_dispatch" class="form-textarea" rows="3"></textarea></div>
     <div class="form-group"><label class="form-label">Delivered Message</label><textarea id="set_msg_delivered" class="form-textarea" rows="3"></textarea></div>
     <button class="btn btn-primary" onclick="saveMessagesSettings()">💾 Save</button>
+  </div>
+  <div class="card">
+    <div class="card-title">👥 Customers</div>
+    <div class="search-box"><span class="search-icon">🔍</span><input id="custSearch" placeholder="Search customers..." oninput="renderCustomers()"></div>
+    <div id="customersList"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📜 Activity Logs</div>
+    <div id="activityLogsList" style="max-height:300px;overflow-y:auto"></div>
   </div>
   <div class="card">
     <div class="card-title">🛡 Backup & Restore</div>
@@ -331,6 +404,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <div class="nav">
     <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Dashboard</button>
     <button data-screen="orders" onclick="showScreen('orders')"><span class="nav-icon">📋</span>Orders<span class="nav-badge" id="navOrdersBadge" hidden>0</span></button>
+    <button data-screen="add-order" onclick="showScreen('add-order')"><span class="nav-icon">➕</span>Add</button>
     <button data-screen="export" onclick="showScreen('export')"><span class="nav-icon">📊</span>Export</button>
     <button data-screen="products" onclick="showScreen('products')"><span class="nav-icon">👜</span>Products</button>
     <button data-screen="settings" onclick="showScreen('settings')"><span class="nav-icon">⚙️</span>Settings</button>
@@ -338,7 +412,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <div class="credit-bar">Develop by Prabhath Sudarsha - 071 3422529</div>
 </div>
 
-<button class="fab" id="fab" hidden onclick="showScreen('products')">+</button>
+<button class="fab" id="fab" hidden onclick="showScreen('add-order')">+</button>
 <div class="toast" id="toast"></div>
 <div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingText">Loading...</div></div>
 
@@ -357,14 +431,14 @@ const SHOP = 'MS Glowing';
 const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
 
 const state = {
-  user:null, orders:[], items:[], couriers:[],
+  user:null, orders:[], items:[], couriers:[], customers:[], waybillRanges:[], activityLogs:[],
   settings:{
     order_number:{ next:1000, prefix:'' },
     courier:{ default_name:'', default_charge:0 },
     messages:{ confirm:'', dispatch:'', delivered:'' }
   },
   filter:'all', search:'', editingProductId:null, loading:false,
-  selectedPending:new Set(), currentScreen:'login'
+  selectedPending:new Set(), currentScreen:'login', editingOrderId:null
 };
 
 const el = id => document.getElementById(id);
@@ -419,6 +493,7 @@ async function initApp(){
   el('screen-login').classList.remove('active');
   el('mainHeader').hidden = false;
   el('bottomBar').hidden = false;
+  el('fab').hidden = false;
   el('headerSubtitle').textContent = state.user.email;
   setLoading(true, 'Loading...');
   try {
@@ -426,6 +501,12 @@ async function initApp(){
     await loadData();
     renderAll();
     renderSettingsForm();
+    renderCouriers();
+    renderWaybillRanges();
+    renderCustomers();
+    renderActivityLogs();
+    populateDistrictSelects();
+    populateAddOrderItems();
     showScreen('dashboard');
   } catch(e){ toast(e.message, 'error'); }
   finally { setLoading(false); }
@@ -446,19 +527,25 @@ async function saveSettings(key, value){
 }
 
 async function loadData(){
-  const [orders, items, couriers] = await Promise.all([
+  const [orders, items, couriers, customers, waybillRanges, activityLogs] = await Promise.all([
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(500),
     sb.from('items').select('*').order('created_at',{ascending:false}),
-    sb.from('couriers').select('*').order('name')
+    sb.from('couriers').select('*').order('name'),
+    sb.from('customers').select('*').order('updated_at',{ascending:false}).limit(200),
+    sb.from('waybill_ranges').select('*').order('created_at',{ascending:false}),
+    sb.from('activity_logs').select('*').order('timestamp',{ascending:false}).limit(100)
   ]);
   state.orders = orders.data || [];
   state.items = items.data || [];
   state.couriers = couriers.data || [];
+  state.customers = customers.data || [];
+  state.waybillRanges = waybillRanges.data || [];
+  state.activityLogs = activityLogs.data || [];
 }
 
 async function refreshData(){
   setLoading(true, 'Refreshing...');
-  try { await loadSettings(); await loadData(); renderAll(); renderSettingsForm(); toast('✅ Refreshed'); }
+  try { await loadSettings(); await loadData(); renderAll(); renderSettingsForm(); renderCouriers(); renderWaybillRanges(); renderCustomers(); renderActivityLogs(); populateAddOrderItems(); toast('✅ Refreshed'); }
   catch(e){ toast(e.message, 'error'); }
   finally { setLoading(false); }
 }
@@ -471,6 +558,16 @@ async function adjustStock(itemId, delta){
   item.stock = num(item.stock) + delta;
 }
 
+async function logActivity(action, details){
+  try {
+    await sb.from('activity_logs').insert({
+      username: state.user?.email || 'unknown',
+      action,
+      details: typeof details === 'string' ? details : JSON.stringify(details)
+    });
+  } catch(e){ /* non-fatal */ }
+}
+
 function renderAll(){ renderDashboard(); renderOrders(); renderProducts(); renderExportPreview(); }
 
 function renderDashboard(){
@@ -479,9 +576,11 @@ function renderDashboard(){
   el('statReady').textContent = o.filter(x=>x.status==='ready').length;
   el('statDispatched').textContent = o.filter(x=>x.status==='dispatched').length;
   el('statCompleted').textContent = o.filter(x=>x.status==='completed').length;
+  el('mTotalOrders').textContent = o.length;
+  el('mReturned').textContent = o.filter(x=>x.status==='returned').length;
   const completed = o.filter(x=>x.status==='completed');
   const totalCod = completed.reduce((s,x)=>s+num(x.cod),0);
-  const totalProfit = completed.reduce((s,x)=>s+(num(x.actual_value) - num(x.cost_price)*num(x.quantity)),0);
+  const totalProfit = completed.reduce((s,x)=>s+(num(x.cod) - num(x.courier_charge) - num(x.cost_price)*num(x.quantity)),0);
   el('mCod').textContent = fmtRs(totalCod);
   el('mProfit').textContent = fmtRs(totalProfit);
   const customerOrders = o.filter(x=>x.status==='customer_order');
@@ -540,23 +639,91 @@ async function bulkMarkReady(){
   if (!confirm('Mark ' + ids.length + ' orders as READY?')) return;
   setLoading(true, 'Updating...');
   try {
-    const { error } = await sb.from('orders').update({ status:'ready', ready_at:new Date().toISOString(), updated_at:new Date().toISOString() }).in('id', ids).eq('status','pending');
+    const now = new Date().toISOString();
+    const { error } = await sb.from('orders').update({ status:'ready', ready_at:now, updated_at:now }).in('id', ids).eq('status','pending');
     if (error) throw error;
+    await logActivity('bulk_ready', { count: ids.length, ids });
     state.selectedPending.clear();
-    await loadData(); renderAll(); toast('✅ Marked Ready');
+    await loadData(); renderAll(); renderActivityLogs(); toast('✅ Marked Ready');
   } catch(e){ toast(e.message, 'error'); }
   finally { setLoading(false); }
 }
 
+// ========== ORDER DETAIL WITH EDIT ==========
 function openDetail(id){
   const o = state.orders.find(x=>x.id===id); if(!o) return;
+  state.editingOrderId = null;
+  renderDetail(o, false);
+  showScreen('detail');
+}
+
+function renderDetail(o, editMode){
   const isCustomer = o.status==='customer_order';
-  const profit = num(o.actual_value) - (num(o.cost_price) * num(o.quantity));
+  const profit = num(o.cod) - num(o.courier_charge) - (num(o.cost_price) * num(o.quantity));
   const msgs = state.settings.messages || {};
   const msgData = { name:o.receiver_name, order_number:o.order_number, description:o.description, qty:o.quantity||1, cod:num(o.cod), waybill:o.waybill_id, courier:o.courier };
   const confirmMsg = fillTemplate(msgs.confirm || 'Hi {name}, We received your order {order_number}: {description} x{qty}. COD: Rs.{cod}. Thank you! - {shop}', msgData);
   const dispatchMsg = fillTemplate(msgs.dispatch || 'Hi {name}, Your order {order_number} has been dispatched via {courier}. Waybill: {waybill}. COD: Rs.{cod}. - {shop}', msgData);
   const deliveredMsg = fillTemplate(msgs.delivered || 'Hi {name}, Your order {order_number} has been delivered. Thank you! - {shop}', msgData);
+
+  const districtOpts = DISTRICTS.map(d=>'<option value="'+esc(d)+'"'+(o.district===d?' selected':'')+'>'+esc(d)+'</option>').join('');
+  const courierOpts = '<option value="">-- None --</option>' + state.couriers.map(c=>'<option value="'+esc(c.name)+'"'+(o.courier===c.name?' selected':'')+'>'+esc(c.name)+' ('+fmtRs(c.charge)+')</option>').join('');
+  const waybillOpts = '<option value="">-- Select --</option>' + state.waybillRanges.map(w=>'<option value="'+esc(w.label)+'">'+esc(w.label)+' ('+esc(w.start_code)+' → '+esc(w.end_code)+')</option>').join('');
+
+  const infoBlock = editMode ? `
+    <div class="card">
+      <div class="card-title">✏️ Edit Customer / Order</div>
+      <div class="form-group"><label class="form-label">Receiver Name *</label><input id="e_name" class="form-input" value="${esc(o.receiver_name||'')}"></div>
+      <div class="form-group"><label class="form-label">Phone *</label><input id="e_phone" class="form-input" value="${esc(o.receiver_phone||'')}"></div>
+      <div class="form-group"><label class="form-label">Delivery Address</label><textarea id="e_address" class="form-textarea">${esc(o.delivery_address||'')}</textarea></div>
+      <div class="row-inline" style="margin-bottom:12px">
+        <div style="flex:1"><label class="form-label">District</label><select id="e_district" class="form-select"><option value="">-- Select --</option>${districtOpts}</select></div>
+        <div style="flex:1"><label class="form-label">City</label><input id="e_city" class="form-input" value="${esc(o.city||'')}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Postal Code</label><input id="e_postal" class="form-input" value="${esc(o.postal_code||'')}"></div>
+      <div class="form-group"><label class="form-label">Item Description *</label><textarea id="e_desc" class="form-textarea">${esc(o.description||'')}</textarea></div>
+      <div class="row-inline" style="margin-bottom:12px">
+        <div style="flex:1"><label class="form-label">Quantity</label><input id="e_qty" class="form-input" type="number" value="${o.quantity||1}"></div>
+        <div style="flex:1"><label class="form-label">COD (Rs)</label><input id="e_cod" class="form-input" type="number" value="${num(o.cod)}"></div>
+      </div>
+      <div class="row-inline" style="margin-bottom:12px">
+        <div style="flex:1"><label class="form-label">Actual Value</label><input id="e_actual" class="form-input" type="number" value="${num(o.actual_value)}"></div>
+        <div style="flex:1"><label class="form-label">Cost Price</label><input id="e_cost" class="form-input" type="number" value="${num(o.cost_price)}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Waybill ID</label>
+        <div class="row-inline">
+          <input id="e_waybill" class="form-input" value="${esc(o.waybill_id||'')}" style="flex:1">
+          <select id="e_waybill_range" class="form-select" style="flex:1" onchange="assignWaybillFromRange()">${waybillOpts}</select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Courier</label><select id="e_courier" class="form-select">${courierOpts}</select></div>
+      <div class="form-group"><label class="form-label">Courier Charge (Rs)</label><input id="e_courier_charge" class="form-input" type="number" value="${num(o.courier_charge)}"></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea id="e_notes" class="form-textarea">${esc(o.notes||'')}</textarea></div>
+      <div class="action-group">
+        <button class="btn btn-success" onclick="saveOrderEdit('${o.id}')">💾 Save Changes</button>
+        <button class="btn btn-outline" onclick="openDetail('${o.id}')">Cancel</button>
+      </div>
+    </div>` : `
+    <div class="card">
+      <div class="detail-header"><div class="detail-avatar">${o.receiver_name ? o.receiver_name[0].toUpperCase() : '?'}</div><div style="flex:1"><div class="detail-name">${esc(o.receiver_name)}</div><div class="detail-order-num">${esc(o.order_number)}</div></div><span class="badge badge-${o.status}">${o.status.replace('_',' ')}</span></div>
+      <div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value">${esc(o.receiver_phone||'-')}</div></div>
+      <div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">${esc(o.delivery_address||'-')}</div></div>
+      <div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">${esc(o.district||'-')} / ${esc(o.city||'-')}</div></div>
+      <div class="detail-row"><div class="detail-label">Postal Code</div><div class="detail-value">${esc(o.postal_code||'-')}</div></div>
+      <div class="detail-row"><div class="detail-label">Item</div><div class="detail-value">${esc(o.description)}</div></div>
+      <div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>${o.quantity||1}</b></div></div>
+      <div class="detail-row"><div class="detail-label">Waybill</div><div class="detail-value">${esc(o.waybill_id||'-')}</div></div>
+      <div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">${esc(o.courier||'-')} ${o.courier_charge ? '('+fmtRs(o.courier_charge)+')' : ''}</div></div>
+      <div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">${fmtRs(o.cod)}</div></div>
+      <div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">${fmtRs(o.actual_value)}</div></div>
+      <div class="detail-row"><div class="detail-label">Profit</div><div class="detail-value" style="color:var(--success);font-weight:700">${fmtRs(profit)}</div></div>
+      ${o.notes ? '<div class="detail-row"><div class="detail-label">Notes</div><div class="detail-value" style="color:var(--warning)">'+esc(o.notes)+'</div></div>' : ''}
+      <div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">${fmtDateTime(o.created_at)}</div></div>
+      ${o.ready_at ? '<div class="detail-row"><div class="detail-label">Ready</div><div class="detail-value">'+fmtDateTime(o.ready_at)+'</div></div>' : ''}
+      ${o.dispatched_at ? '<div class="detail-row"><div class="detail-label">Dispatched</div><div class="detail-value">'+fmtDateTime(o.dispatched_at)+'</div></div>' : ''}
+      ${o.completed_at ? '<div class="detail-row"><div class="detail-label">Completed</div><div class="detail-value">'+fmtDateTime(o.completed_at)+'</div></div>' : ''}
+      <div class="action-group"><button class="btn btn-primary" onclick="startEditOrder('${o.id}')">✏️ Edit Customer / Order</button></div>
+    </div>`;
 
   const btns = [];
   if (isCustomer){
@@ -568,32 +735,97 @@ function openDetail(id){
     if (o.status==='dispatched') btns.push('<button class="btn btn-purple" onclick="updateStatus(\''+o.id+'\',\'completed\')">📦 Mark Completed</button>');
     if (['pending','ready','dispatched','completed'].indexOf(o.status) !== -1)
       btns.push('<button class="btn btn-outline" onclick="updateStatus(\''+o.id+'\',\'returned\')">↩ Mark Returned</button>');
+    if (o.status !== 'cancelled')
+      btns.push('<button class="btn btn-outline" style="color:var(--danger);border-color:var(--danger)" onclick="updateStatus(\''+o.id+'\',\'cancelled\')">🚫 Cancel Order</button>');
   }
 
   el('detailContent').innerHTML =
     (isCustomer ? '<div style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:600">🆕 New Customer Order — Review and Approve</div>' : '')
-    +'<div class="card">'
-    +'<div class="detail-header"><div class="detail-avatar">'+(o.receiver_name ? o.receiver_name[0].toUpperCase() : '?')+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+'</div></div><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span></div>'
-    +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value">'+esc(o.receiver_phone||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">'+esc(o.delivery_address||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">District / City</div><div class="detail-value">'+esc(o.district||'-')+' / '+esc(o.city||'-')+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Item</div><div class="detail-value">'+esc(o.description)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Quantity</div><div class="detail-value"><b>'+(o.quantity||1)+'</b></div></div>'
-    +'<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700">'+fmtRs(o.cod)+'</div></div>'
-    +'<div class="detail-row"><div class="detail-label">Profit</div><div class="detail-value" style="color:var(--success);font-weight:700">'+fmtRs(profit)+'</div></div>'
-    +(o.notes ? '<div class="detail-row"><div class="detail-label">Customer Note</div><div class="detail-value" style="color:var(--warning)">'+esc(o.notes)+'</div></div>' : '')
-    +'<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">'+fmtDateTime(o.created_at)+'</div></div>'
-    +'</div>'
-    +(o.receiver_phone ? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
+    + infoBlock
+    + (o.receiver_phone && !editMode ? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
       +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, confirmMsg)+'">✅ Send Confirm</a>'
       +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, dispatchMsg)+'">🚚 Send Dispatched</a>'
       +'<a class="btn btn-wa" target="_blank" href="'+waLink(o.receiver_phone, deliveredMsg)+'">📦 Send Delivered</a>'
       +'</div></div>' : '')
-    +'<div class="card"><div class="card-title">Actions</div><div class="action-group">'
-    + btns.join('')
-    +'<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
-    +'</div></div>';
-  showScreen('detail');
+    + (editMode ? '' : '<div class="card"><div class="card-title">Actions</div><div class="action-group">' + btns.join('') + '<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button></div></div>');
+}
+
+function startEditOrder(id){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  state.editingOrderId = id;
+  renderDetail(o, true);
+}
+
+function assignWaybillFromRange(){
+  const sel = el('e_waybill_range');
+  if (!sel || !sel.value) return;
+  const range = state.waybillRanges.find(w => w.label === sel.value);
+  if (!range) return;
+  // Find next number: look at existing orders using this range prefix, pick max+1
+  const prefix = range.start_code.replace(/\d+$/, '');
+  let maxNum = parseInt(range.start_code.replace(/\D/g, ''), 10) || 0;
+  state.orders.forEach(o => {
+    if (o.waybill_id && o.waybill_id.startsWith(prefix)){
+      const n = parseInt(o.waybill_id.replace(/\D/g, ''), 10);
+      if (!isNaN(n) && n > maxNum) maxNum = n;
+    }
+  });
+  const next = maxNum + 1;
+  const endNum = parseInt(range.end_code.replace(/\D/g, ''), 10) || 0;
+  if (next > endNum){ toast('⚠️ Range exhausted', 'error'); return; }
+  el('e_waybill').value = prefix + String(next).padStart(String(range.start_code.replace(/\D/g,'')).length, '0');
+  toast('✅ Waybill assigned');
+}
+
+async function saveOrderEdit(id){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  const payload = {
+    receiver_name: el('e_name').value.trim(),
+    receiver_phone: el('e_phone').value.trim(),
+    delivery_address: el('e_address').value.trim() || null,
+    district: el('e_district').value || null,
+    city: el('e_city').value.trim() || null,
+    postal_code: el('e_postal').value.trim() || null,
+    description: el('e_desc').value.trim(),
+    quantity: parseInt(el('e_qty').value,10) || 1,
+    cod: parseFloat(el('e_cod').value) || 0,
+    actual_value: parseFloat(el('e_actual').value) || 0,
+    cost_price: parseFloat(el('e_cost').value) || 0,
+    waybill_id: el('e_waybill').value.trim() || null,
+    courier: el('e_courier').value || null,
+    courier_charge: parseFloat(el('e_courier_charge').value) || 0,
+    notes: el('e_notes').value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  if (!payload.receiver_name || !payload.receiver_phone || !payload.description){
+    toast('Name, phone & description required', 'error'); return;
+  }
+  setLoading(true, 'Saving...');
+  try {
+    const oldQty = num(o.quantity), newQty = payload.quantity;
+    if (o.stock_deducted && o.item_id && oldQty !== newQty){
+      await adjustStock(o.item_id, oldQty - newQty);
+    }
+    const { error } = await sb.from('orders').update(payload).eq('id', id);
+    if (error) throw error;
+    // Upsert customer
+    await sb.from('customers').upsert({
+      phone: payload.receiver_phone,
+      name: payload.receiver_name,
+      address: payload.delivery_address,
+      district: payload.district,
+      city: payload.city,
+      updated_at: new Date().toISOString()
+    }, { onConflict:'phone' });
+    await logActivity('order_edit', { order: id, order_number: o.order_number, fields: Object.keys(payload) });
+    await loadData();
+    renderAll();
+    renderCustomers();
+    renderActivityLogs();
+    openDetail(id);
+    toast('✅ Saved');
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
 }
 
 async function approveCustomerOrder(id){
@@ -608,6 +840,7 @@ async function approveCustomerOrder(id){
     data.cod = num(o.actual_value) + num(data.courier_charge !== undefined ? data.courier_charge : o.courier_charge);
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
+    await logActivity('order_approve', { order: id, order_number: o.order_number });
     await loadData(); renderAll(); openDetail(id);
     toast('✅ Approved');
   } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
@@ -617,9 +850,11 @@ async function rejectCustomerOrder(id){
   if (!confirm('Reject and delete?')) return;
   setLoading(true, 'Deleting...');
   try {
+    const o = state.orders.find(x=>x.id===id);
     const { error } = await sb.from('orders').delete().eq('id', id);
     if (error) throw error;
-    await loadData(); renderAll(); showScreen('dashboard'); toast('🗑 Rejected');
+    await logActivity('order_reject', { order: id, order_number: o?.order_number });
+    await loadData(); renderAll(); renderActivityLogs(); showScreen('dashboard'); toast('🗑 Rejected');
   } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
@@ -630,12 +865,113 @@ async function updateStatus(id, status){
     if ((status === 'returned' || status === 'cancelled') && o.stock_deducted && o.item_id){
       await adjustStock(o.item_id, +num(o.quantity));
     }
-    const data = { status, updated_at: new Date().toISOString() };
+    const now = new Date().toISOString();
+    const data = { status, updated_at: now };
+    if (status === 'ready') data.ready_at = now;
+    if (status === 'dispatched') data.dispatched_at = now;
+    if (status === 'completed'){ data.completed_at = now; data.cod_received = true; data.cod_received_at = now; }
     if (status === 'returned' || status === 'cancelled') data.stock_deducted = false;
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
-    await loadData(); renderAll(); openDetail(id); toast('✅ Status: ' + status);
+    await logActivity('status_change', { order: id, order_number: o.order_number, from: o.status, to: status });
+    await loadData(); renderAll(); renderActivityLogs(); openDetail(id); toast('✅ Status: ' + status);
   } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
+}
+
+// ========== ADD NEW ORDER ==========
+function populateDistrictSelects(){
+  const sel = el('ao_district');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Select --</option>' + DISTRICTS.map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join('');
+}
+function populateAddOrderItems(){
+  const sel = el('ao_item');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Manual description --</option>' + state.items.map(i=>'<option value="'+i.id+'">'+esc(i.name)+' ('+fmtRs(i.offer_price||i.price)+') Stock:'+i.stock+'</option>').join('');
+  const csel = el('ao_courier');
+  if (csel){
+    csel.innerHTML = '<option value="">-- None --</option>' + state.couriers.map(c=>'<option value="'+esc(c.name)+'" data-charge="'+num(c.charge)+'">'+esc(c.name)+' ('+fmtRs(c.charge)+')</option>').join('');
+  }
+}
+function onAddOrderItemChange(){
+  const id = el('ao_item').value;
+  if (!id) return;
+  const item = state.items.find(i=>String(i.id)===String(id));
+  if (!item) return;
+  el('ao_desc').value = item.name;
+  el('ao_actual').value = num(item.offer_price||item.price);
+  el('ao_cost').value = num(item.cost);
+  recalcAddOrderCod();
+}
+function recalcAddOrderCod(){
+  const qty = parseInt(el('ao_qty').value,10) || 1;
+  const actual = parseFloat(el('ao_actual').value) || 0;
+  const charge = parseFloat(el('ao_courier_charge').value) || 0;
+  el('ao_cod').value = (actual * qty) + charge;
+}
+async function saveNewOrder(){
+  const name = el('ao_name').value.trim();
+  const phone = el('ao_phone').value.trim();
+  const desc = el('ao_desc').value.trim();
+  if (!name || !phone || !desc){ toast('Name, phone & description required', 'error'); return; }
+  const itemId = el('ao_item').value || null;
+  const qty = parseInt(el('ao_qty').value,10) || 1;
+  const actual = parseFloat(el('ao_actual').value) || 0;
+  const cost = parseFloat(el('ao_cost').value) || 0;
+  const charge = parseFloat(el('ao_courier_charge').value) || 0;
+  const cod = parseFloat(el('ao_cod').value) || (actual*qty + charge);
+  const now = new Date().toISOString();
+  // Generate order number
+  const cfg = state.settings.order_number || { next:1000, prefix:'' };
+  const orderNumber = (cfg.prefix||'') + (cfg.next||1000);
+  setLoading(true, 'Creating...');
+  try {
+    const payload = {
+      order_number: orderNumber,
+      receiver_name: name,
+      receiver_phone: phone,
+      delivery_address: el('ao_address').value.trim() || null,
+      district: el('ao_district').value || null,
+      city: el('ao_city').value.trim() || null,
+      postal_code: el('ao_postal').value.trim() || null,
+      description: desc,
+      quantity: qty,
+      actual_value: actual,
+      cost_price: cost,
+      cod,
+      courier: el('ao_courier').value || null,
+      courier_charge: charge,
+      item_id: itemId,
+      notes: el('ao_notes').value.trim() || null,
+      status: 'pending',
+      source: 'admin',
+      created_by: state.user?.email || null,
+      stock_deducted: false,
+      created_at: now,
+      updated_at: now
+    };
+    const { error } = await sb.from('orders').insert(payload);
+    if (error) throw error;
+    // increment next order number
+    await saveSettings('order_number', { prefix: cfg.prefix||'', next: (cfg.next||1000) + 1 });
+    // upsert customer
+    await sb.from('customers').upsert({
+      phone, name,
+      address: payload.delivery_address,
+      district: payload.district,
+      city: payload.city,
+      updated_at: now
+    }, { onConflict:'phone' });
+    await logActivity('order_create', { order_number: orderNumber, receiver: name });
+    // clear form
+    ['ao_name','ao_phone','ao_address','ao_city','ao_postal','ao_desc','ao_notes'].forEach(id=>el(id).value='');
+    el('ao_qty').value = 1; el('ao_actual').value = 0; el('ao_cost').value = 0; el('ao_courier_charge').value = 0; el('ao_cod').value = 0;
+    el('ao_item').value = ''; el('ao_district').value = '';
+    await loadData(); renderAll(); renderCustomers(); renderActivityLogs();
+    toast('✅ Order created: ' + orderNumber);
+    showScreen('orders');
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
 }
 
 // ===== PRODUCTS =====
@@ -683,14 +1019,16 @@ async function saveProduct(){
     if (state.editingProductId){
       const { error } = await sb.from('items').update(payload).eq('id', state.editingProductId);
       if (error) throw error;
+      await logActivity('product_edit', { id: state.editingProductId, name });
       toast('✅ Updated');
     } else {
       const { error } = await sb.from('items').insert(payload);
       if (error) throw error;
+      await logActivity('product_add', { name });
       toast('✅ Added');
     }
     cancelProductEdit();
-    await loadData(); renderProducts();
+    await loadData(); renderProducts(); populateAddOrderItems();
   } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
@@ -732,7 +1070,12 @@ function cancelProductEdit(){
 async function deleteProduct(id){
   if (!confirm('Delete product?')) return;
   setLoading(true, 'Deleting...');
-  try { const { error } = await sb.from('items').delete().eq('id', id); if (error) throw error; await loadData(); renderProducts(); toast('🗑 Deleted'); }
+  try {
+    const p = state.items.find(x=>String(x.id)===String(id));
+    const { error } = await sb.from('items').delete().eq('id', id); if (error) throw error;
+    await logActivity('product_delete', { id, name: p?.name });
+    await loadData(); renderProducts(); populateAddOrderItems(); toast('🗑 Deleted');
+  }
   catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
@@ -819,12 +1162,14 @@ async function bulkCompleteExported(){
   const ids = list.map(o => o.id);
   setLoading(true, 'Completing...');
   try {
+    const now = new Date().toISOString();
     for (const o of list){
       if (o.item_id && !o.stock_deducted) await adjustStock(o.item_id, -num(o.quantity));
     }
-    const { error } = await sb.from('orders').update({ status:'completed', completed_at:new Date().toISOString(), stock_deducted:true, updated_at:new Date().toISOString() }).in('id', ids);
+    const { error } = await sb.from('orders').update({ status:'completed', completed_at:now, cod_received:true, cod_received_at:now, stock_deducted:true, updated_at:now }).in('id', ids);
     if (error) throw error;
-    await loadData(); renderAll(); toast('✅ Completed ' + ids.length);
+    await logActivity('bulk_complete', { count: ids.length, ids });
+    await loadData(); renderAll(); renderActivityLogs(); toast('✅ Completed ' + ids.length);
   } catch(e){ toast(e.message, 'error'); } finally { setLoading(false); }
 }
 
@@ -850,15 +1195,124 @@ async function saveOrderNumberSettings(){ try { await saveSettings('order_number
 async function saveCourierSettings(){ try { await saveSettings('courier', { default_name: el('set_courier_name').value, default_charge: parseFloat(el('set_courier_charge').value)||0 }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); } }
 async function saveMessagesSettings(){ try { await saveSettings('messages', { confirm: el('set_msg_confirm').value.trim(), dispatch: el('set_msg_dispatch').value.trim(), delivered: el('set_msg_delivered').value.trim() }); toast('✅ Saved'); } catch(e){ toast(e.message, 'error'); } }
 
+// ===== COURIER MANAGEMENT =====
+function renderCouriers(){
+  const box = el('couriersList'); if(!box) return;
+  box.innerHTML = state.couriers.length ? state.couriers.map(c =>
+    '<div class="list-mini-item"><div><b>'+esc(c.name)+'</b><div class="mini-sub">'+esc(c.phone||'-')+' • '+fmtRs(c.charge)+'</div></div>'
+    +'<div class="row-inline">'
+    +'<button class="mini-btn" onclick="editCourier(\''+c.id+'\')">✏️</button>'
+    +'<button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">✕</button>'
+    +'</div></div>'
+  ).join('') : '<div style="font-size:12px;color:var(--faint);padding:8px">No couriers</div>';
+}
+async function addCourier(){
+  const name = el('newCourierName').value.trim();
+  if (!name){ toast('Name required','error'); return; }
+  try {
+    const { error } = await sb.from('couriers').insert({ name, phone: el('newCourierPhone').value.trim()||null, charge: parseFloat(el('newCourierCharge').value)||0 });
+    if (error) throw error;
+    el('newCourierName').value=''; el('newCourierPhone').value=''; el('newCourierCharge').value='';
+    await loadData(); renderCouriers(); renderSettingsForm(); populateAddOrderItems(); toast('✅ Added');
+  } catch(e){ toast(e.message,'error'); }
+}
+async function editCourier(id){
+  const c = state.couriers.find(x=>x.id===id); if(!c) return;
+  const name = prompt('Courier name:', c.name); if (name===null) return;
+  const phone = prompt('Phone:', c.phone||''); if (phone===null) return;
+  const charge = prompt('Charge:', c.charge||0); if (charge===null) return;
+  try {
+    const { error } = await sb.from('couriers').update({ name: name.trim()||c.name, phone: phone.trim()||null, charge: parseFloat(charge)||0 }).eq('id', id);
+    if (error) throw error;
+    await loadData(); renderCouriers(); renderSettingsForm(); populateAddOrderItems(); toast('✅ Updated');
+  } catch(e){ toast(e.message,'error'); }
+}
+async function deleteCourier(id){
+  if (!confirm('Delete courier?')) return;
+  try { const { error } = await sb.from('couriers').delete().eq('id', id); if (error) throw error;
+    await loadData(); renderCouriers(); renderSettingsForm(); populateAddOrderItems(); toast('🗑 Deleted');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+// ===== WAYBILL RANGES =====
+function renderWaybillRanges(){
+  const box = el('waybillRangesList'); if(!box) return;
+  box.innerHTML = state.waybillRanges.length ? state.waybillRanges.map(w =>
+    '<div class="list-mini-item"><div><b>'+esc(w.label)+'</b><div class="mini-sub">'+esc(w.start_code)+' → '+esc(w.end_code)+'</div></div>'
+    +'<button class="mini-btn danger" onclick="deleteWaybillRange(\''+w.id+'\')">✕</button></div>'
+  ).join('') : '<div style="font-size:12px;color:var(--faint);padding:8px">No waybill ranges</div>';
+}
+async function addWaybillRange(){
+  const label = el('newWbLabel').value.trim();
+  const start = el('newWbStart').value.trim();
+  const end = el('newWbEnd').value.trim();
+  if (!label || !start || !end){ toast('All fields required','error'); return; }
+  try {
+    const { error } = await sb.from('waybill_ranges').insert({ label, start_code: start, end_code: end });
+    if (error) throw error;
+    el('newWbLabel').value=''; el('newWbStart').value=''; el('newWbEnd').value='';
+    await loadData(); renderWaybillRanges(); toast('✅ Added');
+  } catch(e){ toast(e.message,'error'); }
+}
+async function deleteWaybillRange(id){
+  if (!confirm('Delete range?')) return;
+  try { const { error } = await sb.from('waybill_ranges').delete().eq('id', id); if (error) throw error;
+    await loadData(); renderWaybillRanges(); toast('🗑 Deleted');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+// ===== CUSTOMERS =====
+function renderCustomers(){
+  const box = el('customersList'); if(!box) return;
+  const q = (el('custSearch')?.value||'').toLowerCase();
+  let list = state.customers.slice();
+  if (q) list = list.filter(c => [c.name,c.phone,c.address,c.district,c.city].some(v=>String(v||'').toLowerCase().includes(q)));
+  if (!list.length){ box.innerHTML = '<div style="font-size:12px;color:var(--faint);padding:8px">No customers</div>'; return; }
+  box.innerHTML = list.slice(0,50).map(c =>
+    '<div class="list-mini-item"><div style="flex:1;min-width:0"><b>'+esc(c.name||'-')+'</b> <span class="mini-sub">'+esc(c.phone)+'</span>'
+    +'<div class="mini-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.address||'-')+(c.city?', '+esc(c.city):'')+(c.district?' • '+esc(c.district):'')+'</div></div>'
+    +'<div class="row-inline">'
+    +'<a class="mini-btn primary" target="_blank" href="'+waLink(c.phone,'Hi '+esc(c.name||'')+', ')+'">💬</a>'
+    +'<button class="mini-btn" onclick="editCustomer(\''+esc(c.phone)+'\')">✏️</button>'
+    +'</div></div>'
+  ).join('');
+}
+async function editCustomer(phone){
+  const c = state.customers.find(x=>x.phone===phone); if(!c) return;
+  const name = prompt('Name:', c.name||''); if (name===null) return;
+  const address = prompt('Address:', c.address||''); if (address===null) return;
+  const district = prompt('District:', c.district||''); if (district===null) return;
+  const city = prompt('City:', c.city||''); if (city===null) return;
+  try {
+    const { error } = await sb.from('customers').update({ name: name.trim()||null, address: address.trim()||null, district: district.trim()||null, city: city.trim()||null, updated_at: new Date().toISOString() }).eq('phone', phone);
+    if (error) throw error;
+    await loadData(); renderCustomers(); toast('✅ Updated');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+// ===== ACTIVITY LOGS =====
+function renderActivityLogs(){
+  const box = el('activityLogsList'); if(!box) return;
+  if (!state.activityLogs.length){ box.innerHTML = '<div style="font-size:12px;color:var(--faint);padding:8px">No activity logs</div>'; return; }
+  box.innerHTML = state.activityLogs.slice(0,30).map(l =>
+    '<div class="list-mini-item"><div style="flex:1;min-width:0"><b style="font-size:12px">'+esc(l.action)+'</b> <span class="mini-sub">'+fmtDateTime(l.timestamp)+'</span>'
+    +'<div class="mini-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(l.details||'')+'</div></div></div>'
+  ).join('');
+}
+
+// ===== BACKUP =====
 async function downloadBackup(){
   setLoading(true, 'Preparing...');
   try {
-    const [orders, items, settings] = await Promise.all([
+    const [orders, items, settings, customers, couriers, waybillRanges] = await Promise.all([
       sb.from('orders').select('*').order('created_at',{ascending:false}),
       sb.from('items').select('*'),
-      sb.from('settings').select('*')
+      sb.from('settings').select('*'),
+      sb.from('customers').select('*'),
+      sb.from('couriers').select('*'),
+      sb.from('waybill_ranges').select('*')
     ]);
-    const backup = { generated_at: new Date().toISOString(), app:'MS Glowing', tables:{ orders:orders.data||[], items:items.data||[], settings:settings.data||[] }};
+    const backup = { generated_at: new Date().toISOString(), app:'MS Glowing', tables:{ orders:orders.data||[], items:items.data||[], settings:settings.data||[], customers:customers.data||[], couriers:couriers.data||[], waybill_ranges:waybillRanges.data||[] }};
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob); const a = document.createElement('a');
     a.href = url; a.download = 'ms-glowing-backup-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
@@ -874,8 +1328,14 @@ async function restoreBackup(event){
     if (!backup.tables) throw new Error('Invalid');
     await sb.from('orders').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     await sb.from('items').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await sb.from('customers').delete().neq('phone', '___none___');
+    await sb.from('couriers').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await sb.from('waybill_ranges').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     if (backup.tables.items?.length) await sb.from('items').insert(backup.tables.items);
     if (backup.tables.orders?.length) await sb.from('orders').insert(backup.tables.orders);
+    if (backup.tables.customers?.length) await sb.from('customers').insert(backup.tables.customers);
+    if (backup.tables.couriers?.length) await sb.from('couriers').insert(backup.tables.couriers);
+    if (backup.tables.waybill_ranges?.length) await sb.from('waybill_ranges').insert(backup.tables.waybill_ranges);
     toast('✅ Restored!'); setTimeout(() => location.reload(), 1200);
   } catch(e){ toast('❌ ' + e.message, 'error'); } finally { setLoading(false); }
 }
@@ -884,11 +1344,14 @@ function showScreen(name){
   state.currentScreen = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const s = el('screen-' + name); if (s) s.classList.add('active');
-  el('headerTitle').textContent = ({dashboard:'Dashboard', orders:'Orders', detail:'Order', export:'Export', products:'Products', settings:'Settings'})[name] || 'Admin';
+  const titles = {dashboard:'Dashboard', orders:'Orders', detail:'Order', 'add-order':'Add Order', export:'Export', products:'Products', settings:'Settings'};
+  el('headerTitle').textContent = titles[name] || 'Admin';
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === name || (name === 'detail' && b.dataset.screen === 'orders')));
   window.scrollTo({top:0, behavior:'smooth'});
   if (name === 'products') renderProducts();
   if (name === 'export') renderExportPreview();
+  if (name === 'settings'){ renderCouriers(); renderWaybillRanges(); renderCustomers(); renderActivityLogs(); }
+  if (name === 'add-order'){ populateDistrictSelects(); populateAddOrderItems(); }
 }
 
 (async function boot(){
