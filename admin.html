@@ -1538,37 +1538,64 @@ async function rejectGroup(id){
 function copyText(t){ if (navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
 
 async function approveGroup(id){
-  const o = state.orders.find(x=>x.id===id); if (!o) return;
-  const sibs = getSiblings(o).filter(s=>s.status==='customer_order');
-  if (!sibs.length){ toast('Nothing to approve','error'); return; }
-  if (!confirm('Approve ALL '+sibs.length+' items? Stock will be deducted.')) return;
-  setLoading(true,'Approving...');
+  const o = state.orders.find(x => x.id === id); 
+  if (!o) return;
+  const sibs = getSiblings(o).filter(s => s.status === 'customer_order');
+  if (!sibs.length){ toast('Nothing to approve', 'error'); return; }
+  if (!confirm('Approve ALL ' + sibs.length + ' items? Auto waybill will be assigned.')) return;
+  
+  setLoading(true, 'Approving...');
   try {
-    const cfg = state.settings.courier||{};
-    for (let i=0;i<sibs.length;i++){
+    const cfg = state.settings.courier || {};
+    
+    // ✅ AUTO WAYBILL (එකම waybill එක ඔක්කොම items වලට)
+    let autoWaybill = o.waybill_id || null;
+    if (!autoWaybill && state.ranges.length > 0){
+      try {
+        autoWaybill = await getNextWaybill();
+      } catch(e){ console.warn('Waybill auto-assign failed:', e.message); }
+    }
+    
+    for (let i = 0; i < sibs.length; i++){
       const s = sibs[i];
-      let actualVal = num(s.actual_value), costVal = num(s.cost_price);
-      if ((!actualVal||!costVal) && s.item_id){
-        const it = state.items.find(x=>String(x.id)===String(s.item_id));
-        if (it){ if (!actualVal) actualVal = num(it.offer_price&&it.offer_price>0&&it.offer_price<it.price?it.offer_price:it.price)*num(s.quantity); if (!costVal) costVal = num(it.cost); }
+      let actualVal = num(s.actual_value);
+      let costVal = num(s.cost_price);
+      if ((!actualVal || !costVal) && s.item_id){
+        const it = state.items.find(x => String(x.id) === String(s.item_id));
+        if (it){
+          if (!actualVal) actualVal = num(it.offer_price && it.offer_price>0 && it.offer_price<it.price ? it.offer_price : it.price) * num(s.quantity);
+          if (!costVal) costVal = num(it.cost);
+        }
       }
-      const charge = i===0 ? num(s.courier_charge||cfg.default_charge||0) : 0;
-      const data = { status:'pending', stock_deducted:true, actual_value:actualVal, cost_price:costVal, courier:s.courier||cfg.default_name||null, courier_charge:charge, cod:actualVal+charge, updated_at:new Date().toISOString() };
-      if (s.item_id && s.quantity>0) await adjustStock(s.item_id, -num(s.quantity));
+      const charge = i === 0 ? num(s.courier_charge || cfg.default_charge || 0) : 0;
+      const data = {
+        status: 'pending',
+        stock_deducted: true,
+        actual_value: actualVal,
+        cost_price: costVal,
+        courier: s.courier || cfg.default_name || null,
+        courier_charge: charge,
+        cod: actualVal + charge,
+        updated_at: new Date().toISOString()
+      };
+      if (autoWaybill) data.waybill_id = autoWaybill; // ✅ auto waybill
+      
+      if (s.item_id && s.quantity > 0) await adjustStock(s.item_id, -num(s.quantity));
       const { error } = await sb.from('orders').update(data).eq('id', s.id);
       if (error) throw error;
     }
+    
     await upsertCustomer(sibs[0]);
-    await logActivity('group_approve','Order '+baseOrderNum(o)+' ('+sibs.length+')');
+    await logActivity('group_approve', 'Order ' + baseOrderNum(o) + ' | WB: ' + (autoWaybill || '-'));
     await fetchCoreData(); renderAll(); openDetail(id);
-    toast('✅ All approved');
-  } catch(e){ toast(e.message,'error'); }
-  finally{ setLoading(false); }
+    toast('✅ Approved' + (autoWaybill ? ' · WB: ' + autoWaybill : ''));
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
 }
 async function approveCustomerOrder(id){
   const o = state.orders.find(x => x.id === id); 
   if (!o) return;
-  if (!confirm('Approve this customer order as Pending?')) return;
+  if (!confirm('Approve this customer order as Pending?\n\nAuto waybill will be assigned.')) return;
   
   setLoading(true, 'Approving...');
   try {
@@ -1583,30 +1610,44 @@ async function approveCustomerOrder(id){
       data.courier = cfg.default_name;
       data.courier_charge = cfg.default_charge || 0;
     }
+
+    // ✅ AUTO WAYBILL ASSIGN (if range exists & waybill not already set)
+    if (!o.waybill_id && state.ranges.length > 0){
+      try {
+        const wb = await getNextWaybill(); // range[0] හෝ select කරලා තියෙන range එක
+        if (wb){
+          data.waybill_id = wb;
+          toast('📦 Auto Waybill: ' + wb);
+        }
+      } catch(e){ 
+        console.warn('Waybill auto-assign failed:', e.message); 
+      }
+    }
     
-    // Actual value = COD - courier_charge (if not set)
     let actualVal = num(o.actual_value);
-    if (!actualVal){
-      actualVal = num(o.cod) - num(data.courier_charge !== undefined ? data.courier_charge : o.courier_charge);
+    let costVal = num(o.cost_price);
+    if ((!actualVal || !costVal) && o.item_id){
+      const it = state.items.find(i => String(i.id) === String(o.item_id));
+      if (it){
+        if (!actualVal) actualVal = num(it.offer_price && it.offer_price>0 && it.offer_price<it.price ? it.offer_price : it.price) * num(o.quantity);
+        if (!costVal) costVal = num(it.cost);
+      }
     }
     data.actual_value = actualVal;
-    
+    data.cost_price = costVal;
     const charge = data.courier_charge !== undefined ? data.courier_charge : num(o.courier_charge);
     data.cod = actualVal + charge;
     
-    // Deduct stock — only if single item_id
-    if (o.item_id && o.quantity > 0) {
-      await adjustStock(o.item_id, -num(o.quantity));
-    }
+    if (o.item_id && o.quantity > 0) await adjustStock(o.item_id, -num(o.quantity));
     
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
     
     await upsertCustomer(o);
-    await logActivity('order_approve', 'Order ' + o.order_number);
+    await logActivity('order_approve', 'Order ' + o.order_number + (data.waybill_id ? ' | WB: ' + data.waybill_id : ''));
     
     await fetchCoreData(); renderAll(); openDetail(id);
-    toast('✅ Approved');
+    toast('✅ Approved' + (data.waybill_id ? ' · WB: ' + data.waybill_id : ''));
   } catch(e){ toast(e.message, 'error'); }
   finally { setLoading(false); }
 }
