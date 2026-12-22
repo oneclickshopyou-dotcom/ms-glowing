@@ -21,7 +21,6 @@
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-
 .hdr{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .hdr-inner{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:19px;letter-spacing:-.3px}
@@ -33,9 +32,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans
 .cart-btn{position:relative;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
 .cart-btn:hover{border-color:var(--gold);background:var(--gold-light)}
 .cart-count{background:var(--gold);color:var(--ink);font-size:11px;font-weight:800;padding:1px 7px;border-radius:10px}
-.admin-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;background:var(--ink);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;font-size:13px;transition:all .2s}
-.admin-btn:hover{background:var(--gold);color:var(--ink)}
-
+.admin-btn{display:none !important}
 .hero{background:linear-gradient(135deg,#141414 0%,#262626 100%);color:#fff;padding:76px 20px 90px;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;top:-40%;right:-15%;width:70%;height:140%;background:radial-gradient(circle,rgba(197,155,39,.18) 0%,transparent 70%);border-radius:50%}
 .hero-inner{max-width:1280px;margin:0 auto;position:relative;display:grid;grid-template-columns:1fr;gap:32px;align-items:center}
@@ -54,18 +51,15 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans
 .hero-card .ic{font-size:28px;margin-bottom:6px}
 .hero-card b{display:block;font-size:13px;color:#fff}
 .hero-card small{font-size:11px;color:#94a3b8}
-
 .section{max-width:1280px;margin:0 auto;padding:60px 20px}
 .section-head{text-align:center;margin-bottom:36px}
 .section-head h2{font-size:32px;font-weight:800;letter-spacing:-.8px;margin-bottom:8px}
 .section-head p{color:var(--muted);font-size:15px}
-
 .cat-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 18px;scrollbar-width:none}
 .cat-chips::-webkit-scrollbar{display:none}
 .cat-chip{flex-shrink:0;padding:10px 18px;border-radius:24px;background:var(--card);border:1.5px solid var(--border);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap}
 .cat-chip:hover{border-color:var(--gold);color:var(--ink)}
 .cat-chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
-
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(4,1fr);gap:22px}}
@@ -87,7 +81,6 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans
 .product-btn{width:100%;padding:10px;border:none;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit}
 .product-btn:hover{background:var(--gold);color:var(--ink)}
 .product-btn:disabled{opacity:.5;cursor:not-allowed}
-
 .about{background:linear-gradient(180deg,var(--paper) 0%,var(--gold-light) 100%)}
 .about-content{max-width:820px;margin:0 auto;text-align:center}
 .features{display:grid;grid-template-columns:1fr;gap:16px;margin-top:30px}
@@ -101,12 +94,10 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans
 .contact-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
 .contact-icon.wa{background:#dcfce7;color:#16a34a}
 .contact-icon.fb{background:#dbeafe;color:#2563eb}
-
 footer{background:var(--ink);color:#cbd5e1;padding:40px 20px 28px;text-align:center;margin-top:30px}
 footer .logo{justify-content:center;margin-bottom:10px;color:#fff}
 footer p{font-size:13px;color:#94a3b8}
 footer .credit{margin-top:16px;font-size:12px;color:#64748b}
-
 .modal-bg{position:fixed;inset:0;background:rgba(20,20,20,.62);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
 .modal-bg.show{display:flex}
 .modal{background:var(--card);border-radius:var(--radius);width:100%;max-width:880px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);position:relative;animation:modalIn .25s cubic-bezier(.4,0,.2,1)}
@@ -138,7 +129,6 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
 .modal-btn.wa{background:var(--wa);color:#fff}
 .modal-btn.wa:hover{background:#1fb855}
 .modal-btn:disabled{opacity:.5;cursor:not-allowed}
-
 .cart-modal .modal{max-width:520px}
 .cart-body{padding:24px}
 .cart-body h2{font-size:20px;font-weight:800;margin-bottom:16px}
@@ -157,28 +147,21 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
 .form-inp:focus,.form-txt:focus,.form-sel:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-light)}
 .form-txt{resize:vertical;min-height:64px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-
 .success-body{text-align:center;padding:36px 24px}
 .success-icon{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 10px 30px rgba(22,163,74,.35)}
 .success-ref{display:inline-block;padding:10px 18px;background:var(--paper);border-radius:10px;font-family:monospace;font-weight:700;font-size:14px;color:var(--gold-dark);border:1px dashed var(--gold);margin:12px 0 18px}
 .success-items{text-align:left;max-width:360px;margin:0 auto 18px;padding:12px;background:var(--paper);border-radius:10px;font-size:13px}
 .success-items .si{display:flex;justify-content:space-between;padding:4px 0}
-
 .wa-float{position:fixed;bottom:22px;right:20px;width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(37,211,102,.45);z-index:950;text-decoration:none;transition:all .25s;animation:waPulse 2s infinite}
 .wa-float:hover{transform:scale(1.08);background:#1fb855}
 .wa-float svg{width:32px;height:32px;fill:#fff}
 @keyframes waPulse{0%,100%{box-shadow:0 8px 24px rgba(37,211,102,.45)}50%{box-shadow:0 8px 36px rgba(37,211,102,.75)}}
-
-.loader{display:flex;align-items:center;justify-content:center;padding:80px 20px;gap:12px;color:var(--muted)}
-.spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 .empty{text-align:center;padding:60px 20px;color:var(--muted)}
 .empty-icon{font-size:56px;margin-bottom:12px;opacity:.5}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:24px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transition:all .3s;z-index:2000;pointer-events:none;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.success{background:var(--success)}
 .toast.error{background:var(--danger)}
-
 @media(max-width:640px){
   .hero h1{font-size:32px}
   .hero{padding:50px 18px 60px}
@@ -202,7 +185,6 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
       <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
-      <a href="admin.html" class="admin-btn">🔐 Admin</a>
     </nav>
   </div>
 </header>
@@ -379,7 +361,6 @@ function renderProducts(){
   const empty = el('emptyProducts');
   if (!filteredItems.length){ grid.innerHTML = ''; empty.hidden = false; return; }
   empty.hidden = true;
-
   grid.innerHTML = filteredItems.map(item => {
     const hasOffer = item.offer_price && item.offer_price > 0 && item.offer_price < item.price;
     const priceNow = getProductPrice(item);
@@ -419,7 +400,6 @@ function openProduct(id){
   const priceNow = getProductPrice(item);
   const outOfStock = (item.stock || 0) <= 0;
   const imgs = getProductImages(item);
-
   let mainImg = imgs.length ? '<img id="mainProductImg" src="'+esc(imgs[0])+'" alt="">' : '<div class="product-placeholder" style="font-size:80px">👜</div>';
   let thumbs = '';
   if (imgs.length > 1){
@@ -427,7 +407,6 @@ function openProduct(id){
       '<div class="thumb'+(idx===0?' active':'')+'" onclick="switchProductImg('+idx+', this)"><img src="'+esc(u)+'"></div>'
     ).join('') + '</div>';
   }
-
   el('productModalContent').innerHTML = `
     <div class="modal-img" id="modalImgWrap">${mainImg}${thumbs}</div>
     <div class="modal-body">
@@ -550,9 +529,7 @@ function removeCartItem(i){
   renderCart();
 }
 
-// ========== MULTI-ITEM CHECKOUT ==========
-// ========== MULTI-ITEM → SINGLE ROW ==========
-// ========== MULTI-ITEM → SINGLE ROW (WITH DUPLICATE CHECK) ==========
+// ========== MULTI-ITEM → SINGLE ROW WITH DUPLICATE CHECK ==========
 async function submitOrder(){
   if (!cart.length){ toast('Cart is empty','error'); return; }
   const name = el('co_name').value.trim();
@@ -572,7 +549,7 @@ async function submitOrder(){
     const btn = document.querySelector('#cartBody .modal-btn.primary');
     if (btn){ btn.disabled = true; btn.textContent = 'Placing order...'; }
 
-    // ✅ Generate order number WITH duplicate check
+    // Generate order number with duplicate check
     let baseNum = null;
     let prefix = '';
     let nextNum = 1000;
@@ -584,7 +561,6 @@ async function submitOrder(){
       }
     } catch(e){ console.log('Settings fetch:', e); }
 
-    // Loop to find unique order number
     let attempts = 0;
     while (attempts < 20){
       attempts++;
@@ -603,7 +579,6 @@ async function submitOrder(){
     if (!baseNum){
       baseNum = 'C' + Date.now().toString().slice(-8);
     } else {
-      // Update settings with next number
       await sb.from('settings').upsert({
         key: 'order_number',
         value: { prefix: prefix, next: nextNum + 1 },
@@ -612,15 +587,12 @@ async function submitOrder(){
     }
 
     const now = new Date().toISOString();
-
-    // Combine items into ONE description
     const combinedDescription = cartSnapshot.map(c =>
       (c.qty > 1 ? c.qty + 'x ' : '') + c.name
     ).join(', ');
     const totalQty = cartSnapshot.reduce((s, c) => s + num(c.qty), 0);
     const totalCod = cartSnapshot.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
 
-    // ONE SINGLE ROW
     const row = {
       order_number: baseNum,
       order_group: baseNum,
@@ -666,6 +638,7 @@ async function submitOrder(){
     if (btn){ btn.disabled = false; btn.textContent = '📤 Place Order'; }
   }
 }
+
 function showSuccessScreen(){
   el('successRef').textContent = lastOrderRef + (lastOrderItems.length > 1 ? ' · ' + lastOrderItems.length + ' items' : '');
   el('successItems').innerHTML = lastOrderItems.map(c =>
