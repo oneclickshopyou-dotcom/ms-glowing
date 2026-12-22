@@ -571,35 +571,59 @@ async function submitOrder(){
     const btn = document.querySelector('#cartBody .modal-btn.primary');
     if (btn){ btn.disabled = true; btn.textContent = 'Placing order...'; }
 
-    // Generate order number
-    let baseNum;
-    try {
-      const { data: cfg } = await sb.from('settings').select('*').eq('key','order_number').maybeSingle();
-      const ord = (cfg && cfg.value) || { next: 1000, prefix: '' };
-      baseNum = (ord.prefix || '') + String(ord.next || 1000);
+    // ✅ Generate order number — check for duplicates!
+    let baseNum = null;
+    let attempts = 0;
+    const cfg = await sb.from('settings').select('*').eq('key','order_number').maybeSingle();
+    let prefix = '';
+    let nextNum = 1000;
+    if (cfg.data && cfg.data.value){
+      prefix = cfg.data.value.prefix || '';
+      nextNum = num(cfg.data.value.next) || 1000;
+    }
+    
+    // Try up to 20 attempts to find a unique number
+    while (attempts < 20){
+      attempts++;
+      const candidate = prefix + String(nextNum);
+      // Check if exists
+      const { data: existing } = await sb
+        .from('orders')
+        .select('order_number')
+        .eq('order_number', candidate)
+        .maybeSingle();
+      
+      if (!existing){
+        baseNum = candidate;
+        break;
+      }
+      // Duplicate — increment
+      nextNum++;
+    }
+    
+    if (!baseNum){
+      // Fallback: timestamp-based
+      baseNum = 'C' + Date.now().toString().slice(-8);
+    } else {
+      // Update settings with next number
       await sb.from('settings').upsert({
         key: 'order_number',
-        value: { prefix: ord.prefix || '', next: (ord.next || 1000) + 1 },
+        value: { prefix: prefix, next: nextNum + 1 },
         updated_at: new Date().toISOString()
       }, { onConflict: 'key' });
-    } catch(e){
-      baseNum = 'C' + Date.now().toString().slice(-8);
     }
 
     const now = new Date().toISOString();
 
-    // ✅ Combine ALL cart items into ONE description
+    // Combine ALL cart items into ONE description
     const combinedDescription = cartSnapshot.map(c =>
       (c.qty > 1 ? c.qty + 'x ' : '') + c.name
     ).join(', ');
 
-    // ✅ Total quantity (sum of all qty)
     const totalQty = cartSnapshot.reduce((s, c) => s + num(c.qty), 0);
-
-    // ✅ Total COD (sum of price × qty)
     const totalCod = cartSnapshot.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
 
-    // ✅ ONE SINGLE ROW for the whole order
+    // ONE SINGLE ROW
     const row = {
       order_number: baseNum,
       order_group: baseNum,
