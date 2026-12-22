@@ -750,9 +750,20 @@ async function initApp(){
     const btn = el('atab-'+t); if (btn) btn.style.display = admin ? '' : 'none';
   });
   // Ask for notification permission
-  if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission();
+// ✅ Request notification permission (with feedback)
+if ('Notification' in window) {
+  if (Notification.permission === 'granted') {
+    console.log('✅ Notification permission already granted');
+  } else if (Notification.permission === 'denied') {
+    console.log('❌ Notification permission denied — user needs to enable in browser settings');
+  } else if (Notification.permission === 'default') {
+    Notification.requestPermission().then(perm => {
+      console.log('Notification permission:', perm);
+      if (perm === 'granted') toast('🔔 Notifications enabled');
+      else toast('⚠️ Enable notifications for alerts', 'error');
+    });
   }
+}
   setLoading(true,'Loading...');
   try {
     await loadSettings(); await fetchCoreData();
