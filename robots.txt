@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://msglowing.com/sitemap.xml
