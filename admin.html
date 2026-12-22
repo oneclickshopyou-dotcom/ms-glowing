@@ -381,6 +381,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <div class="row-inline" style="margin-bottom:12px">
         <div style="flex:1"><label class="form-label">Price <span class="req">*</span></label><input id="it_price" class="form-input" type="number"></div>
         <div style="flex:1"><label class="form-label">Offer Price</label><input id="it_offer" class="form-input" type="number"></div>
+        <div class="row-inline" style="margin-bottom:12px">
+  <div style="flex:1"><label class="form-label">Customer Price <span class="req">*</span></label><input id="it_customer_price" class="form-input" type="number" placeholder="Price shown on website"></div>
+  <div style="flex:1"><label class="form-label">Offer Price</label><input id="it_offer" class="form-input" type="number" placeholder="Discounted price"></div>
+</div>
+<div class="row-inline" style="margin-bottom:12px">
+  <div style="flex:1"><label class="form-label">Cost Price <span class="form-label" style="font-size:10px;color:var(--warning)">(Admin only)</span></label><input id="it_cost" class="form-input" type="number" placeholder="Your cost"></div>
+  <div style="flex:1"><label class="form-label">Stock</label><input id="it_stock" class="form-input" type="number"></div>
+  <div style="flex:1"><label class="form-label">Low Stock</label><input id="it_low" class="form-input" type="number" value="3"></div>
+</div>
       </div>
       <div class="row-inline" style="margin-bottom:12px">
         <div style="flex:1"><label class="form-label">Cost</label><input id="it_cost" class="form-input" type="number"></div>
@@ -1713,20 +1722,34 @@ async function handleImageUpload(input, previewId){
 async function saveItem(){
   const name = el('it_name').value.trim();
   if (!name){ toast('Name required','error'); return; }
-  const price = num(el('it_price').value);
-  if (!price){ toast('Price required','error'); return; }
+  
+  const customerPrice = num(el('it_customer_price').value);
+  const offerPrice = num(el('it_offer').value) || null;
+  const costPrice = num(el('it_cost').value) || 0;
+  
+  if (!customerPrice){ toast('Customer Price required','error'); return; }
+  
   const img1 = el('it_image_preview').dataset.url || null;
   const img2 = el('it_image_2_preview').dataset.url || null;
   const img3 = el('it_image_3_preview').dataset.url || null;
+  
   const payload = {
-    name, category: el('it_category').value.trim()||null,
-    description: el('it_description').value.trim()||null,
-    price, offer_price: num(el('it_offer').value)||null,
-    cost: num(el('it_cost').value)||0, stock: num(el('it_stock').value)||0,
-    low_stock: num(el('it_low').value)||0,
-    image_url: img1, image_url_2: img2, image_url_3: img3, active: true
+    name,
+    category: el('it_category').value.trim() || null,
+    description: el('it_description').value.trim() || null,
+    price: customerPrice,        // ✅ Customer ට පෙන්නන price
+    offer_price: offerPrice,     // ✅ Discount price
+    cost: costPrice,             // ✅ Admin only (cost)
+    stock: num(el('it_stock').value) || 0,
+    low_stock: num(el('it_low').value) || 0,
+    customer_price: customerPrice,  // ✅ Customer price (new column)
+    image_url: img1,
+    image_url_2: img2,
+    image_url_3: img3,
+    active: true
   };
-  setLoading(true, state.editingItemId?'Updating...':'Adding...');
+  
+  setLoading(true, state.editingItemId ? 'Updating...' : 'Adding...');
   try {
     if (state.editingItemId){
       const { error } = await sb.from('items').update(payload).eq('id', state.editingItemId);
@@ -1753,7 +1776,7 @@ function editItem(id){
   el('it_name').value = it.name||'';
   el('it_category').value = it.category||'';
   el('it_description').value = it.description||'';
-  el('it_price').value = num(it.price);
+  el('it_customer_price').value = num(it.customer_price) || num(it.price);
   el('it_offer').value = num(it.offer_price)||'';
   el('it_cost').value = num(it.cost);
   el('it_stock').value = num(it.stock);
@@ -1772,7 +1795,7 @@ function cancelItemEdit(){
   el('itemFormTitle').textContent = '➕ Add New Item';
   el('itemSaveBtn').textContent = '💾 Save Item';
   el('itemCancelBtn').hidden = true;
-  ['it_name','it_category','it_description','it_price','it_offer','it_cost','it_stock'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  ['it_name','it_category','it_description','it_customer_price','it_offer','it_cost','it_stock'].forEach(id=>{ if(el(id)) el(id).value=''; });
   el('it_low').value = 3;
   ['it_image_preview','it_image_2_preview','it_image_3_preview'].forEach((pid,i)=>{
     const p = el(pid); p.innerHTML = '📷 Photo '+(i+1); p.dataset.url = '';
@@ -1784,12 +1807,33 @@ function renderAdminItems(){
   const box = el('adminItemsList'); if (!box) return;
   if (!state.items.length){ box.innerHTML = '<div style="color:var(--faint);font-size:13px;padding:8px">No items</div>'; return; }
   box.innerHTML = state.items.map(i=>{
+    const hasOffer = i.offer_price && i.offer_price > 0 && i.offer_price < i.price;
+    const customerPrice = num(i.customer_price) || num(i.price);
+    const costPrice = num(i.cost);
+    const profit = hasOffer ? (num(i.offer_price) - costPrice) : (customerPrice - costPrice);
+    const profitMargin = customerPrice > 0 ? Math.round((profit / customerPrice) * 100) : 0;
+    
     const imgHtml = i.image_url ? '<img src="'+esc(i.image_url)+'" style="width:50px;height:50px;object-fit:cover;border-radius:8px">' : '<div style="width:50px;height:50px;background:var(--soft);border-radius:8px;display:flex;align-items:center;justify-content:center">👜</div>';
     const imgCount = [i.image_url,i.image_url_2,i.image_url_3].filter(Boolean).length;
+    
     return '<div class="list-mini-item" style="align-items:flex-start">'+imgHtml
-      +'<div style="flex:1;min-width:0;margin-left:10px"><b>'+esc(i.name)+'</b>'+(imgCount>1?' <span class="badge badge-group">📷'+imgCount+'</span>':'')
-      +'<div class="mini-sub">'+(i.category?esc(i.category)+' • ':'')+fmtRs(i.price)+' • Stock:'+i.stock+'</div></div>'
-      +'<div class="row-inline"><button class="mini-btn" onclick="editItem(\''+i.id+'\')">✏️</button><button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button></div></div>';
+      +'<div style="flex:1;min-width:0;margin-left:10px">'
+      +'<b>'+esc(i.name)+'</b>'
+      +(imgCount>1?' <span class="badge badge-group">📷'+imgCount+'</span>':'')
+      +'<div class="mini-sub">'
+      +'Customer: '+fmtRs(customerPrice)
+      +(hasOffer?' <span style="color:var(--danger);font-weight:700">→ '+fmtRs(i.offer_price)+'</span>':'')
+      +'</div>'
+      +'<div class="mini-sub">'
+      +'<span style="color:var(--warning)">Cost: '+fmtRs(costPrice)+'</span>'
+      +' • <span style="color:var(--success);font-weight:700">Profit: '+fmtRs(profit)+' ('+profitMargin+'%)</span>'
+      +'</div>'
+      +'<div class="mini-sub">Stock: '+i.stock+'</div>'
+      +'</div>'
+      +'<div class="row-inline">'
+      +'<button class="mini-btn" onclick="editItem(\''+i.id+'\')">✏️</button>'
+      +'<button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button>'
+      +'</div></div>';
   }).join('');
 }
 
