@@ -172,7 +172,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   .toast{bottom:40px}
   .bulk-bar{top:90px}
 }
-</style>
+
+  
+</head>
+  </style>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/service-worker.js')
@@ -180,8 +183,6 @@ if ('serviceWorker' in navigator) {
     .catch(err => console.log('SW error:', err));
 }
 </script>
-  
-</head>
 <body>
 
 <div class="header" id="mainHeader" hidden>
