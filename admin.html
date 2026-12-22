@@ -1149,55 +1149,118 @@ function openDetail(id){
 }
 function copyText(t){ if (navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
 async function approveGroup(id){
-  const o = state.orders.find(x=>x.id===id); if (!o) return;
-  const sibs = getSiblings(o).filter(s=>s.status==='customer_order');
-  if (!sibs.length){ toast('Nothing to approve','error'); return; }
-  if (!confirm('Approve ALL '+sibs.length+' items?')) return;
-  setLoading(true,'Approving...');
+  const o = state.orders.find(x => x.id === id); 
+  if (!o) return;
+  const sibs = getSiblings(o).filter(s => s.status === 'customer_order');
+  if (!sibs.length){ toast('Nothing to approve', 'error'); return; }
+  if (!confirm('Approve ALL ' + sibs.length + ' items? Auto waybill will be assigned.')) return;
+  
+  setLoading(true, 'Approving...');
   try {
-    const cfg = state.settings.courier||{};
-    for (let i=0;i<sibs.length;i++){
+    const cfg = state.settings.courier || {};
+    
+    // ✅ AUTO WAYBILL (එකම waybill එක ඔක්කොම items වලට)
+    let autoWaybill = o.waybill_id || null;
+    if (!autoWaybill && state.ranges.length > 0){
+      try {
+        autoWaybill = await getNextWaybill();
+      } catch(e){ console.warn('Waybill auto-assign failed:', e.message); }
+    }
+    
+    for (let i = 0; i < sibs.length; i++){
       const s = sibs[i];
-      let actualVal = num(s.actual_value), costVal = num(s.cost_price);
-      if ((!actualVal||!costVal) && s.item_id){
-        const it = state.items.find(x=>String(x.id)===String(s.item_id));
-        if (it){ if (!actualVal) actualVal = num(it.offer_price&&it.offer_price>0&&it.offer_price<it.price?it.offer_price:it.price)*num(s.quantity); if (!costVal) costVal = num(it.cost); }
+      let actualVal = num(s.actual_value);
+      let costVal = num(s.cost_price);
+      if ((!actualVal || !costVal) && s.item_id){
+        const it = state.items.find(x => String(x.id) === String(s.item_id));
+        if (it){
+          if (!actualVal) actualVal = num(it.offer_price && it.offer_price>0 && it.offer_price<it.price ? it.offer_price : it.price) * num(s.quantity);
+          if (!costVal) costVal = num(it.cost);
+        }
       }
-      const charge = i===0 ? num(s.courier_charge||cfg.default_charge||0) : 0;
-      const data = { status:'pending', stock_deducted:true, actual_value:actualVal, cost_price:costVal, courier:s.courier||cfg.default_name||null, courier_charge:charge, cod:actualVal+charge, updated_at:new Date().toISOString() };
-      if (s.item_id && s.quantity>0) await adjustStock(s.item_id, -num(s.quantity));
+      const charge = i === 0 ? num(s.courier_charge || cfg.default_charge || 0) : 0;
+      const data = {
+        status: 'pending',
+        stock_deducted: true,
+        actual_value: actualVal,
+        cost_price: costVal,
+        courier: s.courier || cfg.default_name || null,
+        courier_charge: charge,
+        cod: actualVal + charge,
+        updated_at: new Date().toISOString()
+      };
+      if (autoWaybill) data.waybill_id = autoWaybill; // ✅ auto waybill
+      
+      if (s.item_id && s.quantity > 0) await adjustStock(s.item_id, -num(s.quantity));
       const { error } = await sb.from('orders').update(data).eq('id', s.id);
       if (error) throw error;
     }
+    
     await upsertCustomer(sibs[0]);
-    await logActivity('group_approve','Order '+baseOrderNum(o)+' ('+sibs.length+')');
+    await logActivity('group_approve', 'Order ' + baseOrderNum(o) + ' | WB: ' + (autoWaybill || '-'));
     await fetchCoreData(); renderAll(); openDetail(id);
-    toast('✅ All approved');
-  } catch(e){ toast(e.message,'error'); }
-  finally{ setLoading(false); }
+    toast('✅ Approved' + (autoWaybill ? ' · WB: ' + autoWaybill : ''));
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
 }
 async function approveCustomerOrder(id){
-  const o = state.orders.find(x=>x.id===id); if (!o) return;
-  if (!confirm('Approve this order?')) return;
-  setLoading(true,'Approving...');
+  const o = state.orders.find(x => x.id === id); 
+  if (!o) return;
+  if (!confirm('Approve this customer order as Pending?\n\nAuto waybill will be assigned.')) return;
+  
+  setLoading(true, 'Approving...');
   try {
-    const data = { status:'pending', stock_deducted:true, updated_at:new Date().toISOString() };
-    const cfg = state.settings.courier||{};
-    if (!o.courier && cfg.default_name){ data.courier = cfg.default_name; data.courier_charge = cfg.default_charge||0; }
-    let actualVal = num(o.actual_value), costVal = num(o.cost_price);
-    if ((!actualVal||!costVal) && o.item_id){ const it = state.items.find(i=>String(i.id)===String(o.item_id)); if (it){ if (!actualVal) actualVal = num(it.offer_price&&it.offer_price>0&&it.offer_price<it.price?it.offer_price:it.price)*num(o.quantity); if (!costVal) costVal = num(it.cost); } }
-    data.actual_value = actualVal; data.cost_price = costVal;
-    const charge = data.courier_charge!==undefined?data.courier_charge:num(o.courier_charge);
+    const data = {
+      status: 'pending',
+      stock_deducted: true,
+      updated_at: new Date().toISOString()
+    };
+    
+    const cfg = state.settings.courier || {};
+    if (!o.courier && cfg.default_name){
+      data.courier = cfg.default_name;
+      data.courier_charge = cfg.default_charge || 0;
+    }
+
+    // ✅ AUTO WAYBILL ASSIGN (if range exists & waybill not already set)
+    if (!o.waybill_id && state.ranges.length > 0){
+      try {
+        const wb = await getNextWaybill(); // range[0] හෝ select කරලා තියෙන range එක
+        if (wb){
+          data.waybill_id = wb;
+          toast('📦 Auto Waybill: ' + wb);
+        }
+      } catch(e){ 
+        console.warn('Waybill auto-assign failed:', e.message); 
+      }
+    }
+    
+    let actualVal = num(o.actual_value);
+    let costVal = num(o.cost_price);
+    if ((!actualVal || !costVal) && o.item_id){
+      const it = state.items.find(i => String(i.id) === String(o.item_id));
+      if (it){
+        if (!actualVal) actualVal = num(it.offer_price && it.offer_price>0 && it.offer_price<it.price ? it.offer_price : it.price) * num(o.quantity);
+        if (!costVal) costVal = num(it.cost);
+      }
+    }
+    data.actual_value = actualVal;
+    data.cost_price = costVal;
+    const charge = data.courier_charge !== undefined ? data.courier_charge : num(o.courier_charge);
     data.cod = actualVal + charge;
-    if (o.item_id && o.quantity>0) await adjustStock(o.item_id, -num(o.quantity));
+    
+    if (o.item_id && o.quantity > 0) await adjustStock(o.item_id, -num(o.quantity));
+    
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
+    
     await upsertCustomer(o);
-    await logActivity('order_approve','Order '+o.order_number);
+    await logActivity('order_approve', 'Order ' + o.order_number + (data.waybill_id ? ' | WB: ' + data.waybill_id : ''));
+    
     await fetchCoreData(); renderAll(); openDetail(id);
-    toast('✅ Approved');
-  } catch(e){ toast(e.message,'error'); }
-  finally{ setLoading(false); }
+    toast('✅ Approved' + (data.waybill_id ? ' · WB: ' + data.waybill_id : ''));
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
 }
 async function rejectCustomerOrder(id){ if (!confirm('Reject & delete?')) return; setLoading(true,'Deleting...'); try { const o = state.orders.find(x=>x.id===id); const { error } = await sb.from('orders').delete().eq('id',id); if (error) throw error; await logActivity('order_reject','Order '+(o?.order_number||id)); await fetchCoreData(); renderAll(); showScreen('dashboard'); toast('🗑 Deleted'); } catch(e){ toast(e.message,'error'); } finally{ setLoading(false); } }
 async function markCodReceived(id, received){ setLoading(true,'Updating...'); try { const { data, error } = await sb.from('orders').update({ cod_received:received, cod_received_at:received?new Date().toISOString():null, updated_at:new Date().toISOString() }).eq('id', id).select().single(); if (error) throw error; const idx = state.orders.findIndex(x=>x.id===id); if (idx!==-1) state.orders[idx]=data; renderAll(); openDetail(id); toast(received?'✅ COD received':'↩ Pending'); } catch(e){ toast(e.message,'error'); } finally{ setLoading(false); } }
