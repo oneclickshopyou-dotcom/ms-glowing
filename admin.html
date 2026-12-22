@@ -902,7 +902,7 @@ async function saveOrder(){
   setLoading(true, state.editingId ? 'Updating...' : 'Saving...');
   try {
     if (state.editingId){
-      // EDIT MODE — single row update
+      // EDIT MODE
       const o = state.orders.find(x => x.id === state.editingId);
       const c = state.formCart[0];
       if (!o || !c){ toast('Nothing to update','error'); return; }
@@ -938,7 +938,7 @@ async function saveOrder(){
       await fetchCoreData(); renderAll();
       openDetail(state.editingId);
     } else {
-      // CREATE MODE — ALL cart items → ONE SINGLE ROW
+      // CREATE MODE — ONE SINGLE ROW
       const combinedDescription = state.formCart.map(c =>
         (num(c.qty) > 1 ? num(c.qty) + 'x ' : '') + c.description
       ).join(', ');
@@ -946,8 +946,6 @@ async function saveOrder(){
       const totalQty = state.formCart.reduce((s, c) => s + num(c.qty), 0);
       const totalActual = state.formCart.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
       const totalCost = state.formCart.reduce((s, c) => s + num(c.cost_price) * num(c.qty), 0);
-      
-      // Primary item_id: first item with item_id
       const primaryItemId = state.formCart.find(c => c.item_id)?.item_id || null;
       
       const row = {
@@ -979,15 +977,15 @@ async function saveOrder(){
       const { error } = await sb.from('orders').insert(row);
       if (error) throw error;
       
-      // Increment order number
+      // ✅ ORDER NUMBER INCREMENT — මේක අනිවාර්යයෙන් තියෙන්න ඕන
       const cfg = state.settings.order_number || { next: 1000, prefix: '' };
       const usedNum = parseInt(String(baseOrderNum).replace(/\D/g, ''), 10);
       const nextNum = (!isNaN(usedNum) && usedNum >= num(cfg.next)) ? usedNum + 1 : num(cfg.next) + 1;
       await saveSettings('order_number', { prefix: cfg.prefix || '', next: nextNum });
       
       await upsertCustomer(row);
-      await logActivity('order_create', 'Order ' + baseOrderNum + ' (' + state.formCart.length + ' items) for ' + name);
-      toast('✅ Saved: ' + baseOrderNum + ' · ' + combinedDescription);
+      await logActivity('order_create', 'Order ' + baseOrderNum + ' (' + state.formCart.length + ' items)');
+      toast('✅ Saved: ' + baseOrderNum + ' · Next: ' + (cfg.prefix||'') + nextNum);
       clearForm();
       await fetchCoreData(); renderAll();
       showScreen('orders');
