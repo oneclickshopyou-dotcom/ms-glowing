@@ -881,106 +881,122 @@ async function saveOrder(){
     const desc = el('f_description').value.trim();
     const price = num(el('f_price').value);
     if (desc && price){
-      const itemId = el('f_itemSelect').value||null;
-      const item = itemId?state.items.find(i=>String(i.id)===String(itemId)):null;
-      state.formCart.push({ 
-        item_id: itemId, 
-        description: desc, 
-        qty: Math.max(1, parseInt(el('f_quantity').value,10)||1), 
-        price: price, 
-        cost_price: item?num(item.cost):0 
+      const itemId = el('f_itemSelect').value || null;
+      const item = itemId ? state.items.find(i => String(i.id) === String(itemId)) : null;
+      state.formCart.push({
+        item_id: itemId,
+        description: desc,
+        qty: Math.max(1, parseInt(el('f_quantity').value, 10) || 1),
+        price: price,
+        cost_price: item ? num(item.cost) : 0
       });
-    } else { 
-      toast('⚠️ Add at least one item','error'); 
-      return; 
+    } else {
+      toast('⚠️ Add at least one item','error'); return;
     }
   }
 
   const baseOrderNum = el('f_orderNumber').value.trim() || previewNextOrderNumber();
-  const charge = parseFloat(el('f_courierCharge').value)||0;
+  const charge = parseFloat(el('f_courierCharge').value) || 0;
   const now = new Date().toISOString();
 
-  setLoading(true, state.editingId?'Updating...':'Saving...');
+  setLoading(true, state.editingId ? 'Updating...' : 'Saving...');
   try {
     if (state.editingId){
-      const o = state.orders.find(x=>x.id===state.editingId);
+      // EDIT MODE — single row update
+      const o = state.orders.find(x => x.id === state.editingId);
       const c = state.formCart[0];
-      if (!o||!c){ toast('Nothing to update','error'); return; }
+      if (!o || !c){ toast('Nothing to update','error'); return; }
       const oldQty = num(o.quantity), newQty = num(c.qty);
-      if (o.stock_deducted && o.item_id && oldQty!==newQty) await adjustStock(o.item_id, oldQty-newQty);
+      if (o.stock_deducted && o.item_id && oldQty !== newQty){
+        await adjustStock(o.item_id, oldQty - newQty);
+      }
       const data = {
         order_number: baseOrderNum,
-        order_group: o.order_group || baseOrderNum.replace(/-\d+$/,''),
-        waybill_id: el('f_waybillId').value.trim()||null,
-        receiver_name: name, 
+        order_group: o.order_group || baseOrderNum,
+        waybill_id: el('f_waybillId').value.trim() || null,
+        receiver_name: name,
         receiver_phone: phone,
-        delivery_address: el('f_deliveryAddress').value.trim()||null,
-        district: getDistrictValue()||null,
-        city: el('f_city').value.trim()||null,
-        postal_code: el('f_postalCode').value.trim()||null,
-        description: c.description, 
+        delivery_address: el('f_deliveryAddress').value.trim() || null,
+        district: getDistrictValue() || null,
+        city: el('f_city').value.trim() || null,
+        postal_code: el('f_postalCode').value.trim() || null,
+        description: c.description,
         quantity: newQty,
-        courier: el('f_courier').value.trim()||null, 
+        courier: el('f_courier').value.trim() || null,
         courier_charge: charge,
-        actual_value: num(c.price)*newQty, 
-        cod: num(c.price)*newQty+charge,
-        item_id: c.item_id, 
-        cost_price: num(c.cost_price), 
+        actual_value: num(c.price) * newQty,
+        cod: num(c.price) * newQty + charge,
+        item_id: c.item_id,
+        cost_price: num(c.cost_price),
         updated_at: now
       };
       const { error } = await sb.from('orders').update(data).eq('id', state.editingId);
       if (error) throw error;
       await upsertCustomer(data);
-      await logActivity('order_edit','Order '+baseOrderNum);
+      await logActivity('order_edit', 'Order ' + baseOrderNum);
       toast('✅ Updated');
-      await fetchCoreData(); renderAll(); openDetail(state.editingId);
+      await fetchCoreData(); renderAll();
+      openDetail(state.editingId);
     } else {
-      const multi = state.formCart.length > 1;
-      const orderGroup = baseOrderNum;
-      const rows = state.formCart.map((c, idx) => {
-        const suffix = multi ? '-'+(idx+1) : '';
-        const qty = Math.max(1, num(c.qty));
-        const actual = num(c.price) * qty;
-        return {
-          order_number: baseOrderNum + suffix, 
-          order_group: orderGroup,
-          waybill_id: el('f_waybillId').value.trim()||null,
-          receiver_name: name, 
-          receiver_phone: phone,
-          delivery_address: el('f_deliveryAddress').value.trim()||null,
-          district: getDistrictValue()||null,
-          city: el('f_city').value.trim()||null,
-          postal_code: el('f_postalCode').value.trim()||null,
-          description: c.description, 
-          quantity: qty,
-          courier: el('f_courier').value.trim()||null,
-          courier_charge: idx===0?charge:0,
-          actual_value: actual, 
-          cod: actual + (idx===0?charge:0),
-          item_id: c.item_id, 
-          cost_price: num(c.cost_price),
-          status:'pending', 
-          source:'admin', 
-          created_by: state.user?.email||null,
-          stock_deducted:false, 
-          created_at:now, 
-          updated_at:now
-        };
-      });
-      const { error } = await sb.from('orders').insert(rows);
+      // CREATE MODE — ALL cart items → ONE SINGLE ROW
+      const combinedDescription = state.formCart.map(c =>
+        (num(c.qty) > 1 ? num(c.qty) + 'x ' : '') + c.description
+      ).join(', ');
+      
+      const totalQty = state.formCart.reduce((s, c) => s + num(c.qty), 0);
+      const totalActual = state.formCart.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
+      const totalCost = state.formCart.reduce((s, c) => s + num(c.cost_price) * num(c.qty), 0);
+      
+      // Primary item_id: first item with item_id
+      const primaryItemId = state.formCart.find(c => c.item_id)?.item_id || null;
+      
+      const row = {
+        order_number: baseOrderNum,
+        order_group: baseOrderNum,
+        waybill_id: el('f_waybillId').value.trim() || null,
+        receiver_name: name,
+        receiver_phone: phone,
+        delivery_address: el('f_deliveryAddress').value.trim() || null,
+        district: getDistrictValue() || null,
+        city: el('f_city').value.trim() || null,
+        postal_code: el('f_postalCode').value.trim() || null,
+        description: combinedDescription,
+        quantity: totalQty,
+        courier: el('f_courier').value.trim() || null,
+        courier_charge: charge,
+        actual_value: totalActual,
+        cod: totalActual + charge,
+        item_id: primaryItemId,
+        cost_price: totalCost,
+        status: 'pending',
+        source: 'admin',
+        created_by: state.user?.email || null,
+        stock_deducted: false,
+        created_at: now,
+        updated_at: now
+      };
+      
+      const { error } = await sb.from('orders').insert(row);
       if (error) throw error;
-      const cfg = state.settings.order_number||{next:1000,prefix:''};
-      const usedNum = parseInt(String(baseOrderNum).replace(/\D/g,''),10);
-      const nextNum = (!isNaN(usedNum) && usedNum >= num(cfg.next)) ? usedNum+1 : num(cfg.next)+1;
-      await saveSettings('order_number', { prefix:cfg.prefix||'', next:nextNum });
-      await upsertCustomer(rows[0]);
-      await logActivity('order_create','Order '+baseOrderNum+' ('+rows.length+' items)');
-      toast('✅ Saved: '+baseOrderNum+(multi?' · '+rows.length+' items':''));
+      
+      // Increment order number
+      const cfg = state.settings.order_number || { next: 1000, prefix: '' };
+      const usedNum = parseInt(String(baseOrderNum).replace(/\D/g, ''), 10);
+      const nextNum = (!isNaN(usedNum) && usedNum >= num(cfg.next)) ? usedNum + 1 : num(cfg.next) + 1;
+      await saveSettings('order_number', { prefix: cfg.prefix || '', next: nextNum });
+      
+      await upsertCustomer(row);
+      await logActivity('order_create', 'Order ' + baseOrderNum + ' (' + state.formCart.length + ' items) for ' + name);
+      toast('✅ Saved: ' + baseOrderNum + ' · ' + combinedDescription);
       clearForm();
-      await fetchCoreData(); renderAll(); showScreen('orders');
+      await fetchCoreData(); renderAll();
+      showScreen('orders');
     }
-  } catch(e){ toast('❌ '+e.message,'error'); }
-  finally{ setLoading(false); }
+  } catch(e){
+    toast('❌ ' + e.message, 'error');
+  } finally {
+    setLoading(false);
+  }
 }
 
 // ===== WAYBILL =====
@@ -1281,139 +1297,104 @@ function openDetail(id){
   if (!o) return;
   
   const isCustomerOrder = o.status === 'customer_order';
-  const sibs = getSiblings(o);
-  const isMulti = sibs.length > 1;
   const base = baseOrderNum(o);
-  const groupTotal = sibs.reduce((s, x) => s + num(x.cod), 0);
-  const groupQty = sibs.reduce((s, x) => s + num(x.quantity), 0);
-  
-  // ===== MSG TEMPLATES =====
+  const sibs = getSiblings(o);
+  const isMulti = sibs.length > 1;   // legacy multi-row orders වලට විතරයි
+
   const msgs = state.settings.messages || {};
-  const msgData = { 
-    name: o.receiver_name, 
-    order_number: base,   // ✅ Use base number (MS-1000), not MS-1000-1
-    description: sibs.map(x => x.description).join(', '), 
-    qty: groupQty, 
-    cod: groupTotal, 
-    waybill: o.waybill_id || '-', 
-    courier: o.courier || '-' 
+  const msgData = {
+    name: o.receiver_name,
+    order_number: o.order_number,
+    description: o.description,
+    qty: o.quantity || 1,
+    cod: num(o.cod),
+    waybill: o.waybill_id,
+    courier: o.courier
   };
   const confirmMsg = fillTemplate(msgs.confirm || 'Hi {name}, order {order_number}. COD Rs.{cod}. - {shop}', msgData);
   const dispatchMsg = fillTemplate(msgs.dispatch || 'Hi {name}, order {order_number} dispatched. Waybill {waybill}. COD Rs.{cod}. - {shop}', msgData);
   const deliveredMsg = fillTemplate(msgs.delivered || 'Hi {name}, order {order_number} delivered. - {shop}', msgData);
 
-  // ===== STATUS =====
+  const profit = num(o.cod) - num(o.courier_charge) - num(o.cost_price);
+
   const statusOptions = ['customer_order','pending','ready','dispatched','completed','returned','cancelled'];
-  const statusSelect = isCustomerOrder ? '' : 
-    '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status (ALL items)</label>' +
-    '<select class="form-select" onchange="if(this.value&&this.value!==\'' + o.status + '\') updateGroupStatus(\'' + base + '\', this.value)">' +
-    statusOptions.map(s => '<option value="' + s + '"' + (s === o.status ? ' selected' : '') + '>' + s.replace('_', ' ') + '</option>').join('') + 
+  const statusSelect = isCustomerOrder ? '' :
+    '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label>' +
+    '<select class="form-select" onchange="if(this.value&&this.value!==\'' + o.status + '\') updateStatus(\'' + o.id + '\', this.value)">' +
+    statusOptions.map(s => '<option value="' + s + '"' + (s === o.status ? ' selected' : '') + '>' + s.replace('_', ' ') + '</option>').join('') +
     '</select></div>';
 
-  // ===== BUTTONS =====
   const btns = [];
   if (isCustomerOrder){
-    btns.push('<button class="btn btn-success" onclick="approveGroup(\'' + o.id + '\')">✅ Approve ALL ' + sibs.length + ' Items</button>');
-    btns.push('<button class="btn btn-outline" onclick="startEdit(\'' + o.id + '\')">✏️ Edit Items</button>');
-    btns.push('<button class="btn btn-danger" onclick="rejectGroup(\'' + o.id + '\')">❌ Reject ALL & Delete</button>');
+    btns.push('<button class="btn btn-success" onclick="approveCustomerOrder(\'' + o.id + '\')">✅ Approve as Pending</button>');
+    btns.push('<button class="btn btn-outline" onclick="startEdit(\'' + o.id + '\')">✏️ Edit</button>');
+    btns.push('<button class="btn btn-danger" onclick="rejectCustomerOrder(\'' + o.id + '\')">❌ Reject & Delete</button>');
   } else {
-    if (o.status === 'pending') btns.push('<button class="btn btn-success" onclick="updateGroupStatus(\'' + base + '\', \'ready\')">✅ Mark ALL Ready</button>');
-    if (o.status === 'ready') btns.push('<button class="btn btn-success" onclick="updateGroupStatus(\'' + base + '\', \'dispatched\')">🚚 Mark ALL Dispatched</button>');
+    if (o.status === 'pending') btns.push('<button class="btn btn-success" onclick="updateStatus(\'' + o.id + '\', \'ready\')">✅ Mark Ready</button>');
+    if (o.status === 'ready') btns.push('<button class="btn btn-success" onclick="updateStatus(\'' + o.id + '\', \'dispatched\')">🚚 Mark Dispatched</button>');
     if (o.status === 'dispatched') {
-      btns.push('<button class="btn btn-purple" onclick="updateGroupStatus(\'' + base + '\', \'completed\')">📦 Mark ALL Completed</button>');
-      btns.push('<button class="btn btn-outline" onclick="updateGroupStatus(\'' + base + '\', \'returned\')">↩ Mark ALL Returned</button>');
+      btns.push('<button class="btn btn-purple" onclick="updateStatus(\'' + o.id + '\', \'completed\')">📦 Mark Completed</button>');
+      btns.push('<button class="btn btn-outline" onclick="updateStatus(\'' + o.id + '\', \'returned\')">↩ Mark Returned</button>');
     }
-    if (o.status === 'completed') btns.push('<button class="btn btn-outline" onclick="updateGroupStatus(\'' + base + '\', \'returned\')">↩ Mark ALL Returned</button>');
-    if (o.status === 'returned' || o.status === 'cancelled') btns.push('<button class="btn btn-outline" onclick="updateGroupStatus(\'' + base + '\', \'pending\')">🔄 Re-open ALL</button>');
+    if (o.status === 'completed') btns.push('<button class="btn btn-outline" onclick="updateStatus(\'' + o.id + '\', \'returned\')">↩ Mark Returned</button>');
+    if (o.status === 'returned' || o.status === 'cancelled') btns.push('<button class="btn btn-outline" onclick="updateStatus(\'' + o.id + '\', \'pending\')">🔄 Re-open</button>');
   }
 
-  // ===== WAYBILL INPUT =====
-  const waybillSection = isCustomerOrder ? '' : `
-    <div class="card">
-      <div class="card-title">📦 Waybill & Courier (ALL items)</div>
-      <div class="form-group">
-        <label class="form-label">Waybill ID</label>
-        <div class="wb-group">
-          <input id="group_waybill" class="form-input" value="${esc(o.waybill_id || '')}" placeholder="Waybill">
-          <button type="button" class="wb-scan" onclick="startScan('group_waybill')">📷</button>
-          <select id="group_range" class="form-select wb-range" onchange="nextGroupWaybill()"></select>
-          <button type="button" class="mini-btn primary wb-next" onclick="nextGroupWaybill()">Next</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Courier</label>
-        <input id="group_courier" class="form-input" list="courierList" value="${esc(o.courier || '')}">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Courier Charge (on first item)</label>
-        <input id="group_charge" class="form-input" type="number" value="${num(o.courier_charge)}">
-      </div>
-      <button class="btn btn-primary" onclick="saveGroupWaybill('${base}')">💾 Save Waybill & Courier (ALL items)</button>
-    </div>
-  `;
-
-  // ===== ITEMS TABLE =====
-  const itemsCard = `
-    <div class="card">
-      <div class="card-title">🛍 Items (${sibs.length}) — Total ${fmtRs(groupTotal)}</div>
-      ${sibs.map((s, idx) => `
-        <div class="list-mini-item" style="align-items:flex-start">
-          <div style="flex:1;min-width:0">
-            <div style="font-weight:700">${idx + 1}. ${esc(s.description)}</div>
-            <div class="mini-sub">
-              ${esc(s.order_number)} • Qty: <b>${s.quantity}</b> • COD: <b>${fmtRs(s.cod)}</b>
-              • <span class="badge badge-${s.status}">${s.status.replace('_', ' ')}</span>
-            </div>
-          </div>
-          <div class="row-inline">
-            <button class="mini-btn" onclick="startEdit('${s.id}')" title="Edit this item">✏️</button>
-            <button class="mini-btn danger" onclick="deleteOrder('${s.id}')" title="Delete this item">✕</button>
-          </div>
-        </div>
-      `).join('')}
-    </div>
-  `;
-
-  // ===== COD RECEIVED =====
   const codReceivedSection = o.status === 'completed' ? (
     o.cod_received
-      ? '<div class="detail-row"><div class="detail-label">COD Received</div><div class="detail-value"><span class="badge badge-cod-rec">RECEIVED ✓</span></div></div>'
-      : '<div class="detail-row"><div class="detail-label">COD Received</div><div class="detail-value" style="color:var(--warning)">⏳ Pending</div></div>'
+      ? '<div class="detail-row"><div class="detail-label">COD Received</div><div class="detail-value"><span class="badge badge-cod-rec">RECEIVED ✓</span> ' + (o.cod_received_at ? fmtDateTime(o.cod_received_at) : '') + '</div></div>'
+      : '<div class="detail-row"><div class="detail-label">COD Received</div><div class="detail-value" style="color:var(--warning);font-weight:700">⏳ Pending</div></div>'
   ) : '';
+
   const codBtn = o.status === 'completed' ? (
     o.cod_received
-      ? '<button class="btn btn-outline" onclick="markGroupCodReceived(\'' + base + '\', false)">↩ Mark ALL NOT Received</button>'
-      : '<button class="btn btn-success" onclick="markGroupCodReceived(\'' + base + '\', true)">💰 Mark ALL COD Received</button>'
+      ? '<button class="btn btn-outline" onclick="markCodReceived(\'' + o.id + '\', false)">↩ Mark COD NOT Received</button>'
+      : '<button class="btn btn-success" onclick="markCodReceived(\'' + o.id + '\', true)">💰 Mark COD Received</button>'
   ) : '';
 
   const customerBanner = isCustomerOrder ? '<div class="customer-banner">🆕 New Customer Order — Review & Approve</div>' : '';
-  const multiBadge = isMulti ? '<span class="badge badge-group" style="margin-left:8px">' + sibs.length + ' items</span>' : '';
 
-  // ===== RENDER =====
+  // Legacy multi-row orders (කලින් හදපු ඒවා) වලට "All Items" card එක පෙන්නන්න
+  const siblingsCard = isMulti ? `
+    <div class="card">
+      <div class="card-title">🛍 All Items (${sibs.length}) — Total ${fmtRs(sibs.reduce((s,x)=>s+num(x.cod),0))}</div>
+      ${sibs.map(s => `
+        <div class="list-mini-item" style="${s.id === o.id ? 'background:var(--primary-light);border-radius:8px;padding:8px' : ''}">
+          <div style="flex:1;min-width:0">
+            <b>${esc(s.description)}</b>
+            <div class="mini-sub">${esc(s.order_number)} • x${s.quantity} • ${fmtRs(s.cod)}</div>
+          </div>
+          ${s.id === o.id ? '<span style="font-size:10px;color:var(--primary);font-weight:700">THIS ONE</span>' : '<button class="mini-btn" onclick="openDetail(\'' + s.id + '\')">View →</button>'}
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
   el('detailContent').innerHTML =
     customerBanner
     + '<div class="card">'
     + '<div class="detail-header">'
       + '<div class="detail-avatar">' + esc(initials(o.receiver_name)) + '</div>'
-      + '<div style="flex:1">'
-        + '<div class="detail-name">' + esc(o.receiver_name) + multiBadge + '</div>'
-        + '<div class="detail-order-num">' + esc(base) + (isMulti ? ' · ' + sibs.length + ' items · ' + groupQty + ' bags' : '') + '</div>'
-      + '</div>'
+      + '<div style="flex:1"><div class="detail-name">' + esc(o.receiver_name) + '</div>'
+      + '<div class="detail-order-num">' + esc(o.order_number) + '</div></div>'
       + '<span class="badge badge-' + o.status + '">' + o.status.replace('_', ' ') + '</span>'
     + '</div>'
+    + '<div class="detail-row"><div class="detail-label">Waybill</div><div class="detail-value">' + esc(o.waybill_id || '-') + '</div></div>'
+    + '<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">' + esc(o.courier || '-') + (o.courier_charge ? ' (' + fmtRs(o.courier_charge) + ')' : '') + '</div></div>'
     + '<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText(\'' + esc(o.receiver_phone) + '\')">' + esc(o.receiver_phone) + ' 📋</div></div>'
     + '<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">' + esc(o.delivery_address || '-') + '</div></div>'
     + '<div class="detail-row"><div class="detail-label">District/City</div><div class="detail-value">' + esc(o.district || '-') + ' / ' + esc(o.city || '-') + '</div></div>'
-    + (o.postal_code ? '<div class="detail-row"><div class="detail-label">Postal</div><div class="detail-value">' + esc(o.postal_code) + '</div></div>' : '')
-    + '<div class="detail-row"><div class="detail-label">Waybill</div><div class="detail-value"><b>' + esc(o.waybill_id || '-') + '</b></div></div>'
-    + '<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">' + esc(o.courier || '-') + (o.courier_charge ? ' (' + fmtRs(o.courier_charge) + ')' : '') + '</div></div>'
-    + '<div class="detail-row"><div class="detail-label">Total COD</div><div class="detail-value" style="color:var(--primary);font-weight:700;font-size:16px">' + fmtRs(groupTotal) + '</div></div>'
-    + (o.notes ? '<div class="detail-row"><div class="detail-label">Note</div><div class="detail-value" style="color:var(--warning)">' + esc(o.notes) + '</div></div>' : '')
+    + (o.postal_code ? '<div class="detail-row"><div class="detail-label">Postal Code</div><div class="detail-value">' + esc(o.postal_code) + '</div></div>' : '')
+    + '<div class="detail-row"><div class="detail-label">Items</div><div class="detail-value" style="font-weight:700">' + esc(o.description) + '</div></div>'
+    + '<div class="detail-row"><div class="detail-label">Total Bags</div><div class="detail-value"><b>' + (o.quantity || 1) + '</b></div></div>'
+    + '<div class="detail-row"><div class="detail-label">COD</div><div class="detail-value" style="color:var(--primary);font-weight:700;font-size:16px">' + fmtRs(o.cod) + '</div></div>'
+    + '<div class="detail-row"><div class="detail-label">Actual Value</div><div class="detail-value">' + fmtRs(o.actual_value) + '</div></div>'
+    + '<div class="detail-row"><div class="detail-label">Profit</div><div class="detail-value" style="color:var(--success);font-weight:700">' + fmtRs(profit) + '</div></div>'
+    + (o.notes ? '<div class="detail-row"><div class="detail-label">Customer Note</div><div class="detail-value" style="color:var(--warning)">' + esc(o.notes) + '</div></div>' : '')
     + codReceivedSection
     + '<div class="detail-row"><div class="detail-label">Created</div><div class="detail-value">' + fmtDateTime(o.created_at) + '</div></div>'
     + '</div>'
-    + itemsCard
-    + waybillSection
+    + siblingsCard
     + (o.receiver_phone ? '<div class="card"><div class="card-title">💬 WhatsApp Customer</div><div class="action-group">'
       + '<a class="btn btn-wa" target="_blank" href="' + waLink(o.receiver_phone, confirmMsg) + '">✅ Send Confirm</a>'
       + '<a class="btn btn-wa" target="_blank" href="' + waLink(o.receiver_phone, dispatchMsg) + '">🚚 Send Dispatched + Waybill</a>'
@@ -1421,19 +1402,10 @@ function openDetail(id){
       + '</div></div>' : '')
     + '<div class="card"><div class="card-title">Actions</div><div class="action-group">'
     + btns.join('') + codBtn + statusSelect
+    + (isCustomerOrder ? '' : '<div class="btn-row"><button class="btn btn-outline" onclick="startEdit(\'' + o.id + '\')">✏️ Edit</button><button class="btn btn-danger" onclick="deleteOrder(\'' + o.id + '\')">🗑 Delete</button></div>')
     + '<button class="btn btn-outline" onclick="showScreen(\'orders\')">← Back</button>'
     + '</div></div>';
-  
   showScreen('detail');
-  
-  // Populate range select for waybill
-  const rangeSel = el('group_range');
-  if (rangeSel){
-    rangeSel.innerHTML = state.ranges.length 
-      ? state.ranges.map(r => '<option value="' + esc(r.id) + '">' + esc(r.label) + ' (' + esc(r.start_code) + '-' + esc(r.end_code) + ')</option>').join('')
-      : '<option value="">No range</option>';
-    rangeSel.hidden = !state.ranges.length;
-  }
 }
   // ===== GROUP WAYBILL =====
 async function saveGroupWaybill(base){
@@ -1596,27 +1568,49 @@ async function approveGroup(id){
   finally{ setLoading(false); }
 }
 async function approveCustomerOrder(id){
-  const o = state.orders.find(x=>x.id===id); if (!o) return;
-  if (!confirm('Approve this order?')) return;
-  setLoading(true,'Approving...');
+  const o = state.orders.find(x => x.id === id); 
+  if (!o) return;
+  if (!confirm('Approve this customer order as Pending?')) return;
+  
+  setLoading(true, 'Approving...');
   try {
-    const data = { status:'pending', stock_deducted:true, updated_at:new Date().toISOString() };
-    const cfg = state.settings.courier||{};
-    if (!o.courier && cfg.default_name){ data.courier = cfg.default_name; data.courier_charge = cfg.default_charge||0; }
-    let actualVal = num(o.actual_value), costVal = num(o.cost_price);
-    if ((!actualVal||!costVal) && o.item_id){ const it = state.items.find(i=>String(i.id)===String(o.item_id)); if (it){ if (!actualVal) actualVal = num(it.offer_price&&it.offer_price>0&&it.offer_price<it.price?it.offer_price:it.price)*num(o.quantity); if (!costVal) costVal = num(it.cost); } }
-    data.actual_value = actualVal; data.cost_price = costVal;
-    const charge = data.courier_charge!==undefined?data.courier_charge:num(o.courier_charge);
+    const data = {
+      status: 'pending',
+      stock_deducted: true,
+      updated_at: new Date().toISOString()
+    };
+    
+    const cfg = state.settings.courier || {};
+    if (!o.courier && cfg.default_name){
+      data.courier = cfg.default_name;
+      data.courier_charge = cfg.default_charge || 0;
+    }
+    
+    // Actual value = COD - courier_charge (if not set)
+    let actualVal = num(o.actual_value);
+    if (!actualVal){
+      actualVal = num(o.cod) - num(data.courier_charge !== undefined ? data.courier_charge : o.courier_charge);
+    }
+    data.actual_value = actualVal;
+    
+    const charge = data.courier_charge !== undefined ? data.courier_charge : num(o.courier_charge);
     data.cod = actualVal + charge;
-    if (o.item_id && o.quantity>0) await adjustStock(o.item_id, -num(o.quantity));
+    
+    // Deduct stock — only if single item_id
+    if (o.item_id && o.quantity > 0) {
+      await adjustStock(o.item_id, -num(o.quantity));
+    }
+    
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
+    
     await upsertCustomer(o);
-    await logActivity('order_approve','Order '+o.order_number);
+    await logActivity('order_approve', 'Order ' + o.order_number);
+    
     await fetchCoreData(); renderAll(); openDetail(id);
     toast('✅ Approved');
-  } catch(e){ toast(e.message,'error'); }
-  finally{ setLoading(false); }
+  } catch(e){ toast(e.message, 'error'); }
+  finally { setLoading(false); }
 }
 async function rejectCustomerOrder(id){ if (!confirm('Reject & delete?')) return; setLoading(true,'Deleting...'); try { const o = state.orders.find(x=>x.id===id); const { error } = await sb.from('orders').delete().eq('id',id); if (error) throw error; await logActivity('order_reject','Order '+(o?.order_number||id)); await fetchCoreData(); renderAll(); showScreen('dashboard'); toast('🗑 Deleted'); } catch(e){ toast(e.message,'error'); } finally{ setLoading(false); } }
 async function markCodReceived(id, received){ setLoading(true,'Updating...'); try { const { data, error } = await sb.from('orders').update({ cod_received:received, cod_received_at:received?new Date().toISOString():null, updated_at:new Date().toISOString() }).eq('id', id).select().single(); if (error) throw error; const idx = state.orders.findIndex(x=>x.id===id); if (idx!==-1) state.orders[idx]=data; renderAll(); openDetail(id); toast(received?'✅ COD received':'↩ Pending'); } catch(e){ toast(e.message,'error'); } finally{ setLoading(false); } }
