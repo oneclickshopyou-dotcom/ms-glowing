@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-  
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -172,17 +171,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   .toast{bottom:40px}
   .bulk-bar{top:90px}
 }
-
-  
+</style>
 </head>
-  </style>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/service-worker.js')
-    .then(reg => console.log('SW registered'))
-    .catch(err => console.log('SW error:', err));
-}
-</script>
 <body>
 
 <div class="header" id="mainHeader" hidden>
@@ -548,12 +538,15 @@ if ('serviceWorker' in navigator) {
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ========== SUPABASE CONFIG ==========
 const SUPABASE_URL = 'https://ytihobstbiztqrxhpmhe.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_pGOd1W4iSCR8Vk7fPT3BFw_oMoz8jwO';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const LS = { dark:'bs_dark' };
 const SHOP = 'MS Glowing';
 const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
+
 const state = {
   user:null,
   orders:[], items:[], ranges:[], couriers:[], customers:[], logs:[], roles:[],
@@ -562,6 +555,7 @@ const state = {
   currentScreen:'login', editingItemId:null, formCart:[], stockEdits:{}
 };
 let qrScanner = null, modalOnSave = null, scanTarget = null;
+
 const el = id => document.getElementById(id);
 const num = n => Number(n)||0;
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -573,6 +567,7 @@ const normPhone = p => String(p||'').replace(/\D/g,'').slice(-9);
 function waNumber(p){ let d=String(p||'').replace(/\D/g,''); if(d.startsWith('0')) d='94'+d.slice(1); else if(!d.startsWith('94')) d='94'+d; return d; }
 function waLink(phone, text){ return 'https://wa.me/'+waNumber(phone)+'?text='+encodeURIComponent(text||''); }
 function formatPhoneForCourier(p){ let d=String(p||'').replace(/\D/g,''); if (d.length===10 && d.startsWith('0')) d=d.slice(1); return d; }
+
 function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',2400); }
 function setLoading(show, text){ state.loading=!!show; el('loading').classList.toggle('show', !!show); if(text) el('loadingText').textContent=text; }
 function toggleTheme(){ const dark = document.documentElement.getAttribute('data-theme')==='dark'; if (dark){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem(LS.dark,'0'); } else { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem(LS.dark,'1'); } updateThemeBtn(); }
@@ -580,6 +575,8 @@ function updateThemeBtn(){ if(el('themeBtn')) el('themeBtn').textContent = docum
 function openModal(title, bodyHtml, onSave, saveText){ el('modalTitle').textContent=title; el('modalBody').innerHTML=bodyHtml; modalOnSave=onSave||null; el('modalSaveBtn').textContent=saveText||'Save'; el('modalOverlay').hidden=false; }
 function closeModal(){ el('modalOverlay').hidden=true; modalOnSave=null; }
 async function modalSaveClick(){ if(typeof modalOnSave!=='function'){ closeModal(); return; } const btn=el('modalSaveBtn'); btn.disabled=true; try{ await modalOnSave(); } catch(e){ toast(e.message||'Error','error'); } finally{ btn.disabled=false; } }
+
+// ===== SUPABASE HELPERS =====
 async function fetchCoreData(){
   const [orders, items, ranges, couriers, customers] = await Promise.all([
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(500),
@@ -631,6 +628,8 @@ async function adjustStock(itemId, delta){
   await sb.from('items').update({ stock: newStock }).eq('id', itemId);
   item.stock = newStock;
 }
+
+// ===== AUTH =====
 async function checkSession(){
   const { data: { session } } = await sb.auth.getSession();
   if (session && session.user){
@@ -668,6 +667,7 @@ async function doLogin(){
   finally{ setLoading(false); }
 }
 async function logout(){ if (!confirm('Logout?')) return; await sb.auth.signOut(); state.user=null; location.reload(); }
+
 async function changeMyPassword(){
   const p1 = el('myNewPass').value.trim();
   const p2 = el('myNewPass2').value.trim();
@@ -683,6 +683,7 @@ async function changeMyPassword(){
   } catch(e){ toast('❌ '+e.message,'error'); }
   finally{ setLoading(false); }
 }
+
 function showScreen(name){
   state.currentScreen = name;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -694,32 +695,9 @@ function showScreen(name){
   if (name==='export') renderExportPreview();
   if (name==='admin'){ const active = document.querySelector('#screen-admin .chip.active'); switchAdminTab(active?active.id.replace('atab-',''):'items'); }
 }
-async function initApp(){
-  // ✅ Ask for notification permission
-if ('Notification' in window && Notification.permission === 'default') {
-  Notification.requestPermission();
-}
-  el('screen-login').classList.remove('active');
-  el('mainHeader').hidden = false;
-  el('bottomBar').hidden = false;
-  el('fab').hidden = false;
-  const admin = state.user.role === 'admin';
-  el('headerSubtitle').textContent = state.user.name + ' (' + state.user.role + ')';
-  el('navAdminBtn').innerHTML = '<span class="nav-icon">'+(admin?'⚙️':'📦')+'</span>'+(admin?'Admin':'Stock');
-  ['ranges','couriers','users','customers','logs','settings','stock'].forEach(t=>{
-    const btn = el('atab-'+t); if (btn) btn.style.display = admin ? '' : 'none';
-  });
-  setLoading(true,'Loading...');
-  try {
-    await loadSettings(); await fetchCoreData();
-    if (admin) await loadAdminData();
-    populateAllSelects(); renderAll(); renderSettingsForm();
-    showScreen('dashboard');
-  } catch(e){ toast('Load error: '+e.message,'error'); }
 
-    // ===== REALTIME =====
+// ===== REALTIME =====
 let realtimeChannel = null;
-
 function setupRealtime(){
   if (realtimeChannel) return;
   realtimeChannel = sb
@@ -729,8 +707,6 @@ function setupRealtime(){
     })
     .subscribe((status) => { console.log('Realtime:', status); });
 }
-
-// ===== REALTIME (add after setupRealtime) =====
 function handleOrderChange(payload){
   const ev = payload.eventType;
   if (ev === 'INSERT'){
@@ -739,21 +715,11 @@ function handleOrderChange(payload){
     const title = isCustomer ? '🆕 New Customer Order' : '🔔 New Order';
     const body = payload.new.receiver_name + ' - ' + payload.new.description + ' - Rs.' + payload.new.cod;
     toast(title + ': ' + payload.new.receiver_name);
-    
-    // ✅ Browser Notification
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
-        new Notification(title, {
-          body: body,
-          icon: 'icon.svg',
-          badge: 'icon.svg',
-          tag: 'order-' + payload.new.id,
-          requireInteraction: true
-        });
+        new Notification(title, { body: body, icon: 'icon.svg', tag: 'order-' + payload.new.id, requireInteraction: true });
       } catch(e){ console.log('Notif error:', e); }
     }
-    
-    // ✅ Sound + Vibration
     try {
       const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
       audio.volume = 0.5;
@@ -770,8 +736,34 @@ function handleOrderChange(payload){
   renderAll();
   if (state.currentScreen === 'export') renderExportPreview();
 }
+
+// ===== APP INIT =====
+async function initApp(){
+  el('screen-login').classList.remove('active');
+  el('mainHeader').hidden = false;
+  el('bottomBar').hidden = false;
+  el('fab').hidden = false;
+  const admin = state.user.role === 'admin';
+  el('headerSubtitle').textContent = state.user.name + ' (' + state.user.role + ')';
+  el('navAdminBtn').innerHTML = '<span class="nav-icon">'+(admin?'⚙️':'📦')+'</span>'+(admin?'Admin':'Stock');
+  ['ranges','couriers','users','customers','logs','settings','stock'].forEach(t=>{
+    const btn = el('atab-'+t); if (btn) btn.style.display = admin ? '' : 'none';
+  });
+  // Ask for notification permission
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+  setLoading(true,'Loading...');
+  try {
+    await loadSettings(); await fetchCoreData();
+    if (admin) await loadAdminData();
+    populateAllSelects(); renderAll(); renderSettingsForm();
+    showScreen('dashboard');
+    setupRealtime();
+  } catch(e){ toast('Load error: '+e.message,'error'); }
   finally{ setLoading(false); }
 }
+
 async function refreshData(){
   setLoading(true,'Refreshing...');
   try {
@@ -784,8 +776,10 @@ async function refreshData(){
   } catch(e){ toast(e.message,'error'); }
   finally{ setLoading(false); }
 }
+
 function previewNextOrderNumber(){ const cfg = state.settings.order_number||{next:1000,prefix:''}; return (cfg.prefix||'')+String(cfg.next); }
 function fillTemplate(t, data){ return (t||'').replace(/{name}/g,data.name||'').replace(/{order_number}/g,data.order_number||'').replace(/{description}/g,data.description||'').replace(/{qty}/g,data.qty||'1').replace(/{cod}/g,data.cod||'0').replace(/{waybill}/g,data.waybill||'-').replace(/{courier}/g,data.courier||'-').replace(/{shop}/g,SHOP); }
+
 function populateDistricts(){
   const sel = el('f_district');
   if (sel) sel.innerHTML = '<option value="">-- Select District --</option>' + DISTRICTS.map(d=>'<option value="'+d+'">'+d+'</option>').join('') + '<option value="__other__">➕ Other</option>';
@@ -821,6 +815,7 @@ function setDistrictValue(val){
   const match = DISTRICTS.find(d=>d.toLowerCase()===val.toLowerCase());
   if (match){ sel.value=match; o.hidden=true; o.value=''; } else { sel.value='__other__'; o.hidden=false; o.value=val; }
 }
+
 function renderFormCart(){
   const box = el('formCartList'), badge = el('cartCountBadge');
   if (!box) return;
@@ -917,6 +912,7 @@ function startEdit(id){
   showScreen('form');
 }
 function cancelForm(){ if (state.editingId) openDetail(state.editingId); else showScreen('dashboard'); }
+
 async function saveOrder(){
   const name = el('f_receiverName').value.trim();
   const phone = el('f_receiverPhone').value.trim();
@@ -984,29 +980,12 @@ async function saveOrder(){
         status: 'pending', source: 'admin', created_by: state.user?.email||null,
         stock_deducted: false, created_at: now, updated_at: now
       };
-const { data: insertedOrder, error } = await sb.rpc('create_order_with_waybill', {
-  p_receiver_name: name,
-  p_receiver_phone: phone,
-  p_delivery_address: row.delivery_address,
-  p_district: row.district,
-  p_city: row.city,
-  p_postal_code: row.postal_code,
-  p_description: row.description,
-  p_quantity: row.quantity,
-  p_actual_value: row.actual_value,
-  p_cod: row.cod,
-  p_courier: row.courier,
-  p_courier_charge: row.courier_charge,
-  p_item_id: row.item_id,
-  p_cost_price: row.cost_price,
-  p_notes: row.notes,
-  p_status: row.status,
-  p_source: row.source,
-  p_waybill_id: row.waybill_id,
-  p_extra_charge: row.extra_charge || 0
-});
-if (error) throw error;
-
+      const { error } = await sb.from('orders').insert(row);
+      if (error) throw error;
+      const cfg = state.settings.order_number||{next:1000,prefix:''};
+      const usedNum = parseInt(String(baseOrderNum).replace(/\D/g,''),10);
+      const nextNum = (!isNaN(usedNum) && usedNum >= num(cfg.next)) ? usedNum+1 : num(cfg.next)+1;
+      await saveSettings('order_number', { prefix:cfg.prefix||'', next:nextNum });
       await upsertCustomer(row);
       await logActivity('order_create','Order '+baseOrderNum+' ('+combinedDescription+')');
       toast('✅ Saved: '+baseOrderNum);
@@ -1016,18 +995,33 @@ if (error) throw error;
   } catch(e){ toast('❌ '+e.message,'error'); }
   finally{ setLoading(false); }
 }
+
+// ===== WAYBILL =====
 async function getNextWaybill(rangeId){
-  const { data, error } = await sb.rpc('get_next_waybill', {
-    p_range_id: rangeId || null
+  let r = rangeId?state.ranges.find(x=>String(x.id)===String(rangeId)):state.ranges[0];
+  if (!r) throw new Error('No waybill range');
+  const m1 = r.start_code.match(/^(.*?)(\d+)$/), m2 = r.end_code.match(/^(.*?)(\d+)$/);
+  if (!m1||!m2) throw new Error('Invalid range');
+  const prefix=m1[1], startNum=parseInt(m1[2],10), endNum=parseInt(m2[2],10), pad=m1[2].length;
+  let maxUsed = null;
+  state.orders.forEach(o=>{
+    if (!o.waybill_id) return;
+    const info = o.waybill_id.match(/^(.*?)(\d+)$/); if (!info) return;
+    if (info[1].toLowerCase()!==prefix.toLowerCase()) return;
+    const n = parseInt(info[2],10);
+    if (n>=startNum && n<=endNum && (maxUsed===null||n>maxUsed)) maxUsed = n;
   });
-  if (error) throw error;
-  if (!data) throw new Error('No waybill available');
-  return data;
+  const next = maxUsed===null?startNum:maxUsed+1;
+  if (next>endNum) throw new Error('Range exhausted');
+  return prefix + String(next).padStart(pad,'0');
 }
 async function autoFillWaybill(){ if (!state.ranges.length) return; try { const wb = await getNextWaybill(el('f_rangeSelect').value); if (wb) el('f_waybillId').value = wb; } catch(e){} }
 async function nextWaybill(){ if (!state.ranges.length){ toast('Add waybill range first','error'); return; } try { const wb = await getNextWaybill(el('f_rangeSelect').value); el('f_waybillId').value = wb; toast('Waybill: '+wb); } catch(e){ toast(e.message,'error'); } }
+
+// ===== SCAN =====
 function startScan(targetId){ scanTarget=targetId; el('scanModal').hidden=false; if (typeof Html5Qrcode==='undefined'){ toast('Scanner not loaded','error'); stopScan(); return; } try { qrScanner = new Html5Qrcode("qrReader"); qrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:140}},(text)=>{ if (scanTarget){ const t=el(scanTarget); if (t){ t.value=text; if (scanTarget==='homeSearch') homeSearchRun(); if (scanTarget==='searchInput') onSearch(); } } stopScan(); toast('📷 '+text); },()=>{}).catch(err=>{ toast('Camera error','error'); stopScan(); }); } catch(e){ toast('Error','error'); stopScan(); } }
 function stopScan(){ if (qrScanner){ try { qrScanner.stop().then(()=>{ qrScanner.clear(); qrScanner=null; }).catch(()=>{ qrScanner=null; }); } catch(e){ qrScanner=null; } } el('scanModal').hidden=true; scanTarget=null; }
+
 function homeSearchRun(){
   const q = el('homeSearch').value.trim().toLowerCase();
   const box = el('homeSearchResults');
@@ -1047,6 +1041,8 @@ function homeSearchRun(){
       <div style="text-align:right"><span class="badge badge-${o.status}">${o.status.replace('_',' ')}</span><div style="font-size:11px;font-weight:700;color:var(--primary)">${fmtRs(o.cod)}</div></div>
     </div>`).join('');
 }
+
+// ===== WHATSAPP PARSER =====
 function parseWhatsAppOrder(raw){
   const text = String(raw||'').replace(/\r/g,'');
   const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
@@ -1098,9 +1094,13 @@ function openWhatsAppParser(){
     '<div class="form-group"><textarea id="waPaste" class="form-textarea" rows="7" placeholder="Name: Nimal&#10;Phone: 0771234567&#10;Address: No 10&#10;Item: Handbag x2"></textarea></div>',
     function(){ const text = el('waPaste').value; if (!text.trim()){ toast('Paste first','error'); return; } applyParsedOrder(parseWhatsAppOrder(text)); closeModal(); }, '🔎 Parse');
 }
+
+// ===== ORDER GROUPS =====
 function baseOrderNum(o){ if (!o) return ''; if (o.order_group) return o.order_group; return String(o.order_number||'').replace(/-\d+$/,''); }
 function getSiblings(o){ const base = baseOrderNum(o); return state.orders.filter(x=>baseOrderNum(x)===base); }
+
 function renderAll(){ renderDashboard(); renderOrders(); }
+
 function renderDashboard(){
   const o = state.orders;
   const customerOrders = o.filter(x=>x.status==='customer_order');
@@ -1135,6 +1135,7 @@ function renderDashboard(){
   el('mCod').textContent = fmtRs(totalCod);
   el('mProfit').textContent = fmtRs(totalProfit);
 }
+
 function viewAllCustomerOrders(){ showScreen('orders'); setFilter('customer_order', document.querySelector('#statusChips .chip[data-f="customer_order"]')); }
 function onSearch(){ state.search = el('searchInput').value; renderOrders(); }
 function setFilter(f, btn){ state.filter = f; document.querySelectorAll('#statusChips .chip').forEach(b=>b.classList.remove('active')); if (btn) btn.classList.add('active'); renderOrders(); }
@@ -1170,6 +1171,7 @@ async function bulkMarkReady(){
   } catch(e){ toast(e.message,'error'); }
   finally{ setLoading(false); }
 }
+
 function orderCard(o){
   const isPending = o.status==='pending';
   const isCustomer = o.status==='customer_order';
@@ -1195,6 +1197,7 @@ function renderOrders(){
   box.innerHTML = list.slice(0,200).map(orderCard).join('');
   updateBulkBar();
 }
+
 function openDetail(id){
   const o = state.orders.find(x=>x.id===id); if (!o) return;
   const isCustomerOrder = o.status === 'customer_order';
@@ -1267,24 +1270,21 @@ function openDetail(id){
   showScreen('detail');
 }
 function copyText(t){ if (navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('📋 Copied')); }
+
+// ===== APPROVE =====
 async function approveGroup(id){
   const o = state.orders.find(x => x.id === id); 
   if (!o) return;
   const sibs = getSiblings(o).filter(s => s.status === 'customer_order');
   if (!sibs.length){ toast('Nothing to approve', 'error'); return; }
   if (!confirm('Approve ALL ' + sibs.length + ' items? Auto waybill will be assigned.')) return;
-  
   setLoading(true, 'Approving...');
   try {
     const cfg = state.settings.courier || {};
-    
     let autoWaybill = o.waybill_id || null;
     if (!autoWaybill && state.ranges.length > 0){
-      try {
-        autoWaybill = await getNextWaybill();
-      } catch(e){ console.warn('Waybill auto-assign failed:', e.message); }
+      try { autoWaybill = await getNextWaybill(); } catch(e){ console.warn('Waybill auto-assign failed:', e.message); }
     }
-    
     for (let i = 0; i < sibs.length; i++){
       const s = sibs[i];
       let actualVal = num(s.actual_value);
@@ -1297,23 +1297,12 @@ async function approveGroup(id){
         }
       }
       const charge = i === 0 ? num(s.courier_charge || cfg.default_charge || 0) : 0;
-      const data = {
-        status: 'pending',
-        stock_deducted: true,
-        actual_value: actualVal,
-        cost_price: costVal,
-        courier: s.courier || cfg.default_name || null,
-        courier_charge: charge,
-        cod: actualVal + charge,
-        updated_at: new Date().toISOString()
-      };
+      const data = { status: 'pending', stock_deducted: true, actual_value: actualVal, cost_price: costVal, courier: s.courier || cfg.default_name || null, courier_charge: charge, cod: actualVal + charge, updated_at: new Date().toISOString() };
       if (autoWaybill) data.waybill_id = autoWaybill;
-      
       if (s.item_id && s.quantity > 0) await adjustStock(s.item_id, -num(s.quantity));
       const { error } = await sb.from('orders').update(data).eq('id', s.id);
       if (error) throw error;
     }
-    
     await upsertCustomer(sibs[0]);
     await logActivity('group_approve', 'Order ' + baseOrderNum(o) + ' | WB: ' + (autoWaybill || '-'));
     await fetchCoreData(); renderAll(); openDetail(id);
@@ -1325,33 +1314,15 @@ async function approveCustomerOrder(id){
   const o = state.orders.find(x => x.id === id); 
   if (!o) return;
   if (!confirm('Approve this customer order as Pending?\n\nAuto waybill will be assigned.')) return;
-  
   setLoading(true, 'Approving...');
   try {
-    const data = {
-      status: 'pending',
-      stock_deducted: true,
-      updated_at: new Date().toISOString()
-    };
-    
+    const data = { status: 'pending', stock_deducted: true, updated_at: new Date().toISOString() };
     const cfg = state.settings.courier || {};
-    if (!o.courier && cfg.default_name){
-      data.courier = cfg.default_name;
-      data.courier_charge = cfg.default_charge || 0;
-    }
-
+    if (!o.courier && cfg.default_name){ data.courier = cfg.default_name; data.courier_charge = cfg.default_charge || 0; }
     if (!o.waybill_id && state.ranges.length > 0){
-      try {
-        const wb = await getNextWaybill();
-        if (wb){
-          data.waybill_id = wb;
-          toast('📦 Auto Waybill: ' + wb);
-        }
-      } catch(e){ 
-        console.warn('Waybill auto-assign failed:', e.message); 
-      }
+      try { const wb = await getNextWaybill(); if (wb){ data.waybill_id = wb; toast('📦 Auto Waybill: ' + wb); } }
+      catch(e){ console.warn('Waybill auto-assign failed:', e.message); }
     }
-    
     let actualVal = num(o.actual_value);
     let costVal = num(o.cost_price);
     if ((!actualVal || !costVal) && o.item_id){
@@ -1367,15 +1338,11 @@ async function approveCustomerOrder(id){
     const extraCharge = num(state.settings.extra_charge?.default || 0);
     data.extra_charge = extraCharge;
     data.cod = actualVal + charge + extraCharge;
-    
     if (o.item_id && o.quantity > 0) await adjustStock(o.item_id, -num(o.quantity));
-    
     const { error } = await sb.from('orders').update(data).eq('id', id);
     if (error) throw error;
-    
     await upsertCustomer(o);
     await logActivity('order_approve', 'Order ' + o.order_number + (data.waybill_id ? ' | WB: ' + data.waybill_id : ''));
-    
     await fetchCoreData(); renderAll(); openDetail(id);
     toast('✅ Approved' + (data.waybill_id ? ' · WB: ' + data.waybill_id : ''));
   } catch(e){ toast(e.message, 'error'); }
@@ -1407,6 +1374,8 @@ async function deleteOrder(id){
   setLoading(true,'Deleting...');
   try { const o = state.orders.find(x=>x.id===id); if (o && o.stock_deducted && o.item_id) await adjustStock(o.item_id, +num(o.quantity)); const { error } = await sb.from('orders').delete().eq('id',id); if (error) throw error; await logActivity('order_delete','Order '+(o?.order_number||id)); await fetchCoreData(); renderAll(); showScreen('orders'); toast('🗑 Deleted'); } catch(e){ toast(e.message,'error'); } finally{ setLoading(false); }
 }
+
+// ===== ADMIN TABS =====
 function switchAdminTab(tab){
   ['items','stock','ranges','couriers','users','customers','logs','settings'].forEach(t=>{
     const panel = el('admin-'+t); if (panel) panel.hidden = (t!==tab);
@@ -1421,6 +1390,8 @@ function switchAdminTab(tab){
   if (tab==='logs') renderLogsList();
   if (tab==='settings') renderSettingsForm();
 }
+
+// ===== ITEMS =====
 async function handleImageUpload(input, previewId){
   const file = input.files[0]; if (!file) return;
   if (file.size > 3*1024*1024){ toast('Max 3MB','error'); input.value=''; return; }
@@ -1527,6 +1498,7 @@ function renderAdminItems(){
       +'<div class="row-inline"><button class="mini-btn" onclick="editItem(\''+i.id+'\')">✏️</button><button class="mini-btn danger" onclick="deleteItem(\''+i.id+'\')">✕</button></div></div>';
   }).join('');
 }
+
 function renderStockList(){
   const box = el('stockList'); if (!box) return;
   state.stockEdits = {};
@@ -1539,12 +1511,15 @@ async function saveAllStock(){
   setLoading(true,'Saving...');
   try { for (const id of ids) await sb.from('items').update({ stock: state.stockEdits[id] }).eq('id', id); await fetchCoreData(); populateAllSelects(); renderStockList(); renderDashboard(); toast('✅ Saved'); } catch(e){ toast(e.message,'error'); } finally{ setLoading(false); }
 }
+
 function renderRangesList(){ const box = el('adminRangesList'); if (!box) return; box.innerHTML = state.ranges.length ? state.ranges.map(r=>'<div class="list-mini-item"><div><b>'+esc(r.label)+'</b><div class="mini-sub">'+esc(r.start_code)+' → '+esc(r.end_code)+'</div></div><button class="mini-btn danger" onclick="deleteRange(\''+r.id+'\')">✕</button></div>').join('') : '<div style="color:var(--faint)">No ranges</div>'; }
 async function addRange(){ const l = el('newRangeLabel').value.trim(), s = el('newRangeStart').value.trim(), e = el('newRangeEnd').value.trim(); if (!l||!s||!e){ toast('All fields required','error'); return; } try { const { error } = await sb.from('waybill_ranges').insert({ label:l, start_code:s, end_code:e }); if (error) throw error; ['newRangeLabel','newRangeStart','newRangeEnd'].forEach(id=>el(id).value=''); await fetchCoreData(); populateAllSelects(); renderRangesList(); toast('✅ Added'); } catch(e){ toast(e.message,'error'); } }
 async function deleteRange(id){ if (!confirm('Delete?')) return; try { const { error } = await sb.from('waybill_ranges').delete().eq('id',id); if (error) throw error; await fetchCoreData(); populateAllSelects(); renderRangesList(); toast('🗑 Deleted'); } catch(e){ toast(e.message,'error'); } }
+
 function renderCouriersList(){ const box = el('adminCouriersList'); if (!box) return; box.innerHTML = state.couriers.length ? state.couriers.map(c=>'<div class="list-mini-item"><div><b>'+esc(c.name)+'</b><div class="mini-sub">'+esc(c.phone||'-')+' • '+fmtRs(c.charge||0)+'</div></div><button class="mini-btn danger" onclick="deleteCourier(\''+c.id+'\')">✕</button></div>').join('') : '<div style="color:var(--faint)">No couriers</div>'; }
 async function addCourier(){ const n = el('newCourierName').value.trim(); if (!n){ toast('Name required','error'); return; } try { const { error } = await sb.from('couriers').insert({ name:n, phone:el('newCourierPhone').value.trim()||null, charge:parseFloat(el('newCourierCharge').value)||0 }); if (error) throw error; ['newCourierName','newCourierPhone','newCourierCharge'].forEach(id=>el(id).value=''); await fetchCoreData(); populateAllSelects(); renderCouriersList(); toast('✅ Added'); } catch(e){ toast(e.message,'error'); } }
 async function deleteCourier(id){ if (!confirm('Delete?')) return; try { const { error } = await sb.from('couriers').delete().eq('id',id); if (error) throw error; await fetchCoreData(); populateAllSelects(); renderCouriersList(); toast('🗑 Deleted'); } catch(e){ toast(e.message,'error'); } }
+
 function renderUsersList(){
   const box = el('adminUsersList'); if (!box) return;
   box.innerHTML = state.roles.length ? state.roles.map(r=>
@@ -1589,6 +1564,7 @@ async function deleteUserRole(username){
   if (!confirm('Remove role for '+username+'?')) return;
   try { const { error } = await sb.from('user_roles').delete().eq('username', username); if (error) throw error; await logActivity('user_delete', username); await loadAdminData(); renderUsersList(); toast('🗑 Removed'); } catch(e){ toast(e.message,'error'); }
 }
+
 function renderCustomersList(){
   const box = el('custList'); if (!box) return;
   if (!state.customers.length){ box.innerHTML = '<div style="color:var(--faint)">No customers</div>'; return; }
@@ -1596,11 +1572,13 @@ function renderCustomersList(){
     '<div class="list-mini-item"><div style="flex:1;min-width:0"><b>'+esc(c.name||'-')+'</b> <span class="mini-sub">'+esc(c.phone)+'</span><div class="mini-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.address||'-')+(c.city?', '+esc(c.city):'')+'</div></div><a class="mini-btn primary" target="_blank" href="'+waLink(c.phone,'Hi '+esc(c.name||'')+', ')+'">💬</a></div>'
   ).join('');
 }
+
 function renderLogsList(){
   const box = el('logList'); if (!box) return;
   if (!state.logs.length){ box.innerHTML = '<div style="color:var(--faint)">No logs</div>'; return; }
   box.innerHTML = state.logs.slice(0,50).map(l=>'<div class="list-mini-item"><div style="flex:1;min-width:0"><b style="font-size:12px">'+esc(l.action)+'</b> <span class="mini-sub">'+fmtDateTime(l.timestamp)+'</span><div class="mini-sub">'+esc(l.username||'')+' — '+esc(l.details||'')+'</div></div></div>').join('');
 }
+
 function renderSettingsForm(){
   const ord = state.settings.order_number||{};
   if (el('set_ord_prefix')) el('set_ord_prefix').value = ord.prefix||'';
@@ -1619,6 +1597,7 @@ async function saveOrderNumberSettings(){ try { await saveSettings('order_number
 async function saveCourierSettings(){ try { await saveSettings('courier', { default_name: el('set_courier_name').value, default_charge: parseFloat(el('set_courier_charge').value)||0 }); toast('✅ Saved'); } catch(e){ toast(e.message,'error'); } }
 async function saveExtraChargeSettings(){ try { await saveSettings('extra_charge', { default: parseFloat(el('set_extra_charge').value)||0 }); renderSettingsForm(); toast('✅ Saved'); } catch(e){ toast(e.message,'error'); } }
 async function saveMessagesSettings(){ try { await saveSettings('messages', { confirm: el('set_msg_confirm').value.trim(), dispatch: el('set_msg_dispatch').value.trim(), delivered: el('set_msg_delivered').value.trim() }); toast('✅ Saved'); } catch(e){ toast(e.message,'error'); } }
+
 function filterForExport(){
   let list = state.orders.slice();
   const status = el('expStatus').value;
@@ -1673,6 +1652,7 @@ async function bulkCompleteExported(){
   } catch(e){ toast(e.message,'error'); }
   finally{ setLoading(false); }
 }
+
 async function downloadBackup(){
   setLoading(true,'Preparing...');
   try {
@@ -1713,6 +1693,8 @@ async function restoreBackup(event){
   } catch(e){ toast('❌ '+e.message,'error'); }
   finally{ setLoading(false); }
 }
+
+// ===== BOOT =====
 (async function boot(){
   if (localStorage.getItem(LS.dark)==='1') document.documentElement.setAttribute('data-theme','dark');
   updateThemeBtn();
