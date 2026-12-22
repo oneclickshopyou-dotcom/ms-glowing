@@ -551,6 +551,7 @@ function removeCartItem(i){
 }
 
 // ========== MULTI-ITEM CHECKOUT ==========
+// ========== MULTI-ITEM → SINGLE ROW ==========
 async function submitOrder(){
   if (!cart.length){ toast('Cart is empty','error'); return; }
   const name = el('co_name').value.trim();
@@ -564,14 +565,13 @@ async function submitOrder(){
     toast('⚠️ Name, phone & address required','error'); return;
   }
 
-  const itemCount = cart.length;
   const cartSnapshot = cart.slice();
 
   try {
     const btn = document.querySelector('#cartBody .modal-btn.primary');
     if (btn){ btn.disabled = true; btn.textContent = 'Placing order...'; }
 
-    // Generate base order number from admin settings
+    // Generate order number
     let baseNum;
     try {
       const { data: cfg } = await sb.from('settings').select('*').eq('key','order_number').maybeSingle();
@@ -586,35 +586,40 @@ async function submitOrder(){
       baseNum = 'C' + Date.now().toString().slice(-8);
     }
 
-    const orderGroup = baseNum;
     const now = new Date().toISOString();
 
-    // Build N rows with ACTUAL VALUE auto-calculated
-    const rows = cartSnapshot.map((c, idx) => {
-      const suffix = itemCount > 1 ? '-' + (idx + 1) : '';
-      const lineTotal = num(c.price) * num(c.qty);
-      return {
-        order_number: baseNum + suffix,
-        order_group: orderGroup,
-        receiver_name: name,
-        receiver_phone: phone,
-        delivery_address: address,
-        district: district || null,
-        city: city || null,
-        description: c.name,
-        quantity: Math.max(1, num(c.qty)),
-        item_id: c.id,
-        actual_value: lineTotal,   // ✅ AUTO
-        cod: lineTotal,            // ✅ AUTO
-        status: 'customer_order',
-        source: 'customer',
-        notes: note || null,
-        created_at: now,
-        updated_at: now
-      };
-    });
+    // ✅ Combine ALL cart items into ONE description
+    const combinedDescription = cartSnapshot.map(c =>
+      (c.qty > 1 ? c.qty + 'x ' : '') + c.name
+    ).join(', ');
 
-    const { error } = await sb.from('orders').insert(rows);
+    // ✅ Total quantity (sum of all qty)
+    const totalQty = cartSnapshot.reduce((s, c) => s + num(c.qty), 0);
+
+    // ✅ Total COD (sum of price × qty)
+    const totalCod = cartSnapshot.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
+
+    // ✅ ONE SINGLE ROW for the whole order
+    const row = {
+      order_number: baseNum,
+      order_group: baseNum,
+      receiver_name: name,
+      receiver_phone: phone,
+      delivery_address: address,
+      district: district || null,
+      city: city || null,
+      description: combinedDescription,
+      quantity: totalQty,
+      actual_value: totalCod,
+      cod: totalCod,
+      status: 'customer_order',
+      source: 'customer',
+      notes: note || null,
+      created_at: now,
+      updated_at: now
+    };
+
+    const { error } = await sb.from('orders').insert(row);
     if (error) throw error;
 
     await sb.from('customers').upsert({
