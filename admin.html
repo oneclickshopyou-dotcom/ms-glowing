@@ -696,16 +696,27 @@ function showScreen(name){
   if (name==='admin'){ const active = document.querySelector('#screen-admin .chip.active'); switchAdminTab(active?active.id.replace('atab-',''):'items'); }
 }
 
+
 // ===== REALTIME =====
 let realtimeChannel = null;
+
 function setupRealtime(){
   if (realtimeChannel) return;
+  console.log('🔌 Setting up realtime...');
   realtimeChannel = sb
     .channel('ms-glowing-admin-changes')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+      console.log('📦 Realtime event:', payload.eventType, payload);
       handleOrderChange(payload);
     })
-    .subscribe((status) => { console.log('Realtime:', status); });
+    .subscribe((status, err) => {
+      console.log('🔌 Realtime status:', status);
+      if (status === 'SUBSCRIBED') {
+        console.log('✅ Realtime connected!');
+      } else if (status === 'CHANNEL_ERROR') {
+        console.error('❌ Realtime error:', err);
+      }
+    });
 }
 function handleOrderChange(payload){
   const ev = payload.eventType;
