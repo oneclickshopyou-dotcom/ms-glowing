@@ -552,6 +552,7 @@ function removeCartItem(i){
 
 // ========== MULTI-ITEM CHECKOUT ==========
 // ========== MULTI-ITEM → SINGLE ROW ==========
+// ========== MULTI-ITEM → SINGLE ROW (WITH DUPLICATE CHECK) ==========
 async function submitOrder(){
   if (!cart.length){ toast('Cart is empty','error'); return; }
   const name = el('co_name').value.trim();
@@ -571,38 +572,35 @@ async function submitOrder(){
     const btn = document.querySelector('#cartBody .modal-btn.primary');
     if (btn){ btn.disabled = true; btn.textContent = 'Placing order...'; }
 
-    // ✅ Generate order number — check for duplicates!
+    // ✅ Generate order number WITH duplicate check
     let baseNum = null;
-    let attempts = 0;
-    const cfg = await sb.from('settings').select('*').eq('key','order_number').maybeSingle();
     let prefix = '';
     let nextNum = 1000;
-    if (cfg.data && cfg.data.value){
-      prefix = cfg.data.value.prefix || '';
-      nextNum = num(cfg.data.value.next) || 1000;
-    }
-    
-    // Try up to 20 attempts to find a unique number
+    try {
+      const { data: cfg } = await sb.from('settings').select('*').eq('key','order_number').maybeSingle();
+      if (cfg && cfg.value){
+        prefix = cfg.value.prefix || '';
+        nextNum = num(cfg.value.next) || 1000;
+      }
+    } catch(e){ console.log('Settings fetch:', e); }
+
+    // Loop to find unique order number
+    let attempts = 0;
     while (attempts < 20){
       attempts++;
       const candidate = prefix + String(nextNum);
-      // Check if exists
       const { data: existing } = await sb
         .from('orders')
         .select('order_number')
         .eq('order_number', candidate)
         .maybeSingle();
-      
       if (!existing){
         baseNum = candidate;
         break;
       }
-      // Duplicate — increment
       nextNum++;
     }
-    
     if (!baseNum){
-      // Fallback: timestamp-based
       baseNum = 'C' + Date.now().toString().slice(-8);
     } else {
       // Update settings with next number
@@ -615,11 +613,10 @@ async function submitOrder(){
 
     const now = new Date().toISOString();
 
-    // Combine ALL cart items into ONE description
+    // Combine items into ONE description
     const combinedDescription = cartSnapshot.map(c =>
       (c.qty > 1 ? c.qty + 'x ' : '') + c.name
     ).join(', ');
-
     const totalQty = cartSnapshot.reduce((s, c) => s + num(c.qty), 0);
     const totalCod = cartSnapshot.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
 
@@ -669,7 +666,6 @@ async function submitOrder(){
     if (btn){ btn.disabled = false; btn.textContent = '📤 Place Order'; }
   }
 }
-
 function showSuccessScreen(){
   el('successRef').textContent = lastOrderRef + (lastOrderItems.length > 1 ? ' · ' + lastOrderItems.length + ' items' : '');
   el('successItems').innerHTML = lastOrderItems.map(c =>
