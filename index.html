@@ -156,9 +156,6 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
 .wa-float:hover{transform:scale(1.08);background:#1fb855}
 .wa-float svg{width:32px;height:32px;fill:#fff}
 @keyframes waPulse{0%,100%{box-shadow:0 8px 24px rgba(37,211,102,.45)}50%{box-shadow:0 8px 36px rgba(37,211,102,.75)}}
-.loader{display:flex;align-items:center;justify-content:center;padding:80px 20px;gap:12px;color:var(--muted)}
-.spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 .empty{text-align:center;padding:60px 20px;color:var(--muted)}
 .empty-icon{font-size:56px;margin-bottom:12px;opacity:.5}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:24px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transition:all .3s;z-index:2000;pointer-events:none;max-width:90%;text-align:center}
@@ -176,6 +173,7 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
 </style>
 </head>
 <body>
+
 <header class="hdr">
   <div class="hdr-inner">
     <a href="#" class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
@@ -190,6 +188,7 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
     </nav>
   </div>
 </header>
+
 <section class="hero">
   <div class="hero-inner">
     <div>
@@ -211,6 +210,7 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
     </div>
   </div>
 </section>
+
 <section class="section" id="products">
   <div class="section-head">
     <h2>Our Collection</h2>
@@ -224,6 +224,7 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
     <p>Our collection is being prepared. Check back shortly!</p>
   </div>
 </section>
+
 <section class="section about" id="about">
   <div class="about-content">
     <h2>Crafted With Love</h2>
@@ -235,6 +236,7 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
     </div>
   </div>
 </section>
+
 <section class="section" id="contact">
   <div class="section-head"><h2>Get In Touch</h2><p>We're here to help you</p></div>
   <div class="contact-grid">
@@ -248,6 +250,7 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
     </a>
   </div>
 </section>
+
 <footer>
   <div class="logo" style="justify-content:center;margin-bottom:10px;">
     <div class="logo-icon">👜</div>
@@ -257,21 +260,25 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
   <p style="margin-top:10px;">© <span id="year"></span> MS Glowing. All rights reserved.</p>
   <p class="credit">Developed by Prabhath Sudarsha · 071 342 2529</p>
 </footer>
+
 <a href="https://wa.me/94741107917?text=Hi%20MS%20Glowing!%20I%20want%20to%20know%20more%20about%20your%20bags." target="_blank" class="wa-float" title="Chat on WhatsApp">
   <svg viewBox="0 0 32 32"><path d="M16.004 0h-.008C7.174 0 0 7.176 0 16c0 3.5 1.128 6.744 3.046 9.378L1.054 31.29l6.118-1.958A15.914 15.914 0 0016.004 32C24.826 32 32 24.822 32 16S24.826 0 16.004 0zm9.31 22.594c-.39 1.1-2.28 2.094-3.15 2.22-.87.126-1.68.594-5.65-.98-4.78-1.892-7.82-6.766-8.06-7.08-.24-.314-1.94-2.582-1.94-4.924s1.23-3.492 1.66-3.97c.43-.478.94-.598 1.25-.598.31 0 .62.004.89.016.286.012.67-.108 1.05.802.39.94 1.32 3.234 1.436 3.47.116.236.194.514.038.828-.156.314-.234.51-.468.786-.234.276-.492.616-.702.828-.234.234-.478.488-.206.956.272.468 1.21 2.0 2.6 3.24 1.786 1.59 3.29 2.084 3.758 2.318.468.234.74.194 1.014-.116.272-.314 1.17-1.36 1.48-1.83.31-.47.62-.39 1.05-.234.43.156 2.72 1.282 3.19 1.516.47.234.78.352.89.546.116.194.116 1.126-.274 2.226z"/></svg>
 </a>
+
 <div id="productModal" class="modal-bg">
   <div class="modal">
     <button class="modal-close" onclick="closeProductModal()">×</button>
     <div class="modal-grid" id="productModalContent"></div>
   </div>
 </div>
+
 <div id="cartModal" class="modal-bg cart-modal">
   <div class="modal">
     <button class="modal-close" onclick="closeCart()">×</button>
     <div class="cart-body" id="cartBody"></div>
   </div>
 </div>
+
 <div id="successModal" class="modal-bg">
   <div class="modal" style="max-width:420px">
     <div class="success-body">
@@ -284,14 +291,19 @@ footer .credit{margin-top:16px;font-size:12px;color:#64748b}
     </div>
   </div>
 </div>
+
 <div class="toast" id="toast"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ========== SUPABASE CONFIG ==========
 const SUPABASE_URL = 'https://ytihobstbiztqrxhpmhe.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_pGOd1W4iSCR8Vk7fPT3BFw_oMoz8jwO';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const OWNER_WHATSAPP = '94741107917';
 const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Galle','Gampaha','Hambantota','Jaffna','Kalutara','Kandy','Kegalle','Kilinochchi','Kurunegala','Mannar','Matale','Matara','Monaragala','Mullaitivu','Nuwara Eliya','Polonnaruwa','Puttalam','Ratnapura','Trincomalee','Vavuniya'];
+
 let allItems = [];
 let filteredItems = [];
 let activeCategory = 'all';
@@ -300,19 +312,21 @@ let currentQty = 1;
 let cart = JSON.parse(localStorage.getItem('ms_cart') || '[]');
 let lastOrderRef = '';
 let lastOrderItems = [];
+
 const el = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const num = n => Number(n)||0;
 const fmtRs = n => 'Rs ' + num(n).toLocaleString('en-US');
+
 function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast', 2800); }
+
 function getProductPrice(p){
-  const webPrice = num(p.price);
-  if (p.offer_price && p.offer_price > 0 && p.offer_price < webPrice) return p.offer_price;
-  return webPrice;
+  return (p.offer_price && p.offer_price > 0 && p.offer_price < p.price) ? p.offer_price : p.price;
 }
 function getProductImages(p){
   return [p.image_url, p.image_url_2, p.image_url_3].filter(Boolean);
 }
+
 async function loadProducts(){
   try {
     const { data, error } = await sb.from('items').select('*').eq('active', true).order('name');
@@ -325,6 +339,7 @@ async function loadProducts(){
     el('emptyProducts').hidden = false;
   }
 }
+
 function buildCategories(){
   const cats = ['all', ...new Set(allItems.map(i=>i.category).filter(Boolean))];
   const box = el('categoryFilter');
@@ -335,10 +350,12 @@ function buildCategories(){
     btn.addEventListener('click', () => { activeCategory = btn.dataset.cat; buildCategories(); applyFilter(); });
   });
 }
+
 function applyFilter(){
   filteredItems = activeCategory === 'all' ? allItems : allItems.filter(i => i.category === activeCategory);
   renderProducts();
 }
+
 function renderProducts(){
   const grid = el('productGrid');
   const empty = el('emptyProducts');
@@ -373,6 +390,7 @@ function renderProducts(){
       </div>`;
   }).join('');
 }
+
 function openProduct(id){
   const item = allItems.find(i => String(i.id) === String(id));
   if (!item) return;
@@ -417,6 +435,7 @@ function openProduct(id){
   el('productModal').classList.add('show');
   document.body.style.overflow = 'hidden';
 }
+
 function switchProductImg(idx, thumbEl){
   const imgs = window._currentImages || [];
   if (!imgs[idx]) return;
@@ -425,8 +444,10 @@ function switchProductImg(idx, thumbEl){
   document.querySelectorAll('.modal-thumbs .thumb').forEach(t => t.classList.remove('active'));
   if (thumbEl) thumbEl.classList.add('active');
 }
+
 function closeProductModal(){ el('productModal').classList.remove('show'); document.body.style.overflow = ''; }
 function changeQty(d){ currentQty = Math.max(1, currentQty + d); const q = el('qtyDisplay'); if (q) q.textContent = currentQty; }
+
 function addToCartAndClose(){
   if (!currentProduct) return;
   const existing = cart.find(c => String(c.id) === String(currentProduct.id));
@@ -443,6 +464,7 @@ function addToCartAndClose(){
   closeProductModal();
   toast('✅ Added to cart');
 }
+
 function orderProductWhatsApp(){
   if (!currentProduct) return;
   const priceNow = getProductPrice(currentProduct);
@@ -453,8 +475,10 @@ function orderProductWhatsApp(){
     'Please confirm availability.';
   window.open('https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
 }
+
 function saveCart(){ localStorage.setItem('ms_cart', JSON.stringify(cart)); updateCartCount(); }
 function updateCartCount(){ el('cartCount').textContent = cart.reduce((s, c) => s + c.qty, 0); }
+
 function openCart(){
   closeProductModal();
   renderCart();
@@ -462,6 +486,7 @@ function openCart(){
   document.body.style.overflow = 'hidden';
 }
 function closeCart(){ el('cartModal').classList.remove('show'); document.body.style.overflow = ''; }
+
 function renderCart(){
   const box = el('cartBody');
   if (!cart.length){
@@ -497,11 +522,14 @@ function renderCart(){
     <button class="modal-btn primary" style="width:100%;margin-top:14px" onclick="submitOrder()">📤 Place Order (${cart.length} item${cart.length>1?'s':''})</button>
   `;
 }
+
 function removeCartItem(i){
   cart.splice(i, 1);
   saveCart();
   renderCart();
 }
+
+// ========== ATOMIC ORDER CREATION (via DB function) ==========
 async function submitOrder(){
   if (!cart.length){ toast('Cart is empty','error'); return; }
   const name = el('co_name').value.trim();
@@ -510,18 +538,24 @@ async function submitOrder(){
   const district = el('co_district').value;
   const city = el('co_city').value.trim();
   const note = el('co_note').value.trim();
+
   if (!name || !phone || !address){
     toast('⚠️ Name, phone & address required','error'); return;
   }
+
   const cartSnapshot = cart.slice();
   const btn = document.querySelector('#cartBody .modal-btn.primary');
   if (btn){ btn.disabled = true; btn.textContent = 'Placing order...'; }
+
   try {
+    // ✅ Combine items
     const combinedDescription = cartSnapshot.map(c =>
       (c.qty > 1 ? c.qty + 'x ' : '') + c.name
     ).join(', ');
     const totalQty = cartSnapshot.reduce((s, c) => s + num(c.qty), 0);
     const totalCod = cartSnapshot.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
+
+    // ✅ Call DB function — atomic, no duplicate!
     const { data, error } = await sb.rpc('create_order', {
       p_receiver_name: name,
       p_receiver_phone: phone,
@@ -542,9 +576,13 @@ async function submitOrder(){
       p_source: 'customer',
       p_waybill_id: null
     });
+
     if (error) throw error;
     if (!data) throw new Error('Order creation returned no data');
+
     const orderNum = data.order_number;
+
+    // Upsert customer (non-critical)
     try {
       await sb.from('customers').upsert({
         phone: phone, name: name, address: address,
@@ -552,8 +590,10 @@ async function submitOrder(){
         updated_at: new Date().toISOString()
       }, { onConflict: 'phone' });
     } catch(e){ console.log('Customer upsert skipped:', e.message); }
+
     lastOrderRef = orderNum;
     lastOrderItems = cartSnapshot;
+
     cart = [];
     saveCart();
     closeCart();
@@ -565,6 +605,7 @@ async function submitOrder(){
     if (btn){ btn.disabled = false; btn.textContent = '📤 Place Order'; }
   }
 }
+
 function showSuccessScreen(){
   el('successRef').textContent = lastOrderRef + (lastOrderItems.length > 1 ? ' · ' + lastOrderItems.length + ' items' : '');
   el('successItems').innerHTML = lastOrderItems.map(c =>
@@ -573,10 +614,13 @@ function showSuccessScreen(){
   el('successModal').classList.add('show');
   document.body.style.overflow = 'hidden';
 }
+
 function closeSuccessModal(){
   el('successModal').classList.remove('show');
   document.body.style.overflow = '';
 }
+
+// ========== BOOT ==========
 el('year').textContent = new Date().getFullYear();
 updateCartCount();
 loadProducts();
