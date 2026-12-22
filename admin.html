@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+  
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -172,6 +173,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   .bulk-bar{top:90px}
 }
 </style>
+<link rel="manifest" href="manifest.json">
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/service-worker.js')
+    .then(reg => console.log('SW registered'))
+    .catch(err => console.log('SW error:', err));
+}
+</script>
+  
 </head>
 <body>
 
@@ -685,6 +695,10 @@ function showScreen(name){
   if (name==='admin'){ const active = document.querySelector('#screen-admin .chip.active'); switchAdminTab(active?active.id.replace('atab-',''):'items'); }
 }
 async function initApp(){
+  // ✅ Ask for notification permission
+if ('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
   el('screen-login').classList.remove('active');
   el('mainHeader').hidden = false;
   el('bottomBar').hidden = false;
@@ -702,6 +716,60 @@ async function initApp(){
     populateAllSelects(); renderAll(); renderSettingsForm();
     showScreen('dashboard');
   } catch(e){ toast('Load error: '+e.message,'error'); }
+
+    // ===== REALTIME =====
+let realtimeChannel = null;
+
+function setupRealtime(){
+  if (realtimeChannel) return;
+  realtimeChannel = sb
+    .channel('ms-glowing-admin-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+      handleOrderChange(payload);
+    })
+    .subscribe((status) => { console.log('Realtime:', status); });
+}
+
+// ===== REALTIME (add after setupRealtime) =====
+function handleOrderChange(payload){
+  const ev = payload.eventType;
+  if (ev === 'INSERT'){
+    if (!state.orders.find(o=>o.id===payload.new.id)) state.orders.unshift(payload.new);
+    const isCustomer = payload.new.source === 'customer';
+    const title = isCustomer ? '🆕 New Customer Order' : '🔔 New Order';
+    const body = payload.new.receiver_name + ' - ' + payload.new.description + ' - Rs.' + payload.new.cod;
+    toast(title + ': ' + payload.new.receiver_name);
+    
+    // ✅ Browser Notification
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification(title, {
+          body: body,
+          icon: 'icon.svg',
+          badge: 'icon.svg',
+          tag: 'order-' + payload.new.id,
+          requireInteraction: true
+        });
+      } catch(e){ console.log('Notif error:', e); }
+    }
+    
+    // ✅ Sound + Vibration
+    try {
+      const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+      audio.volume = 0.5;
+      audio.play().catch(()=>{});
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    } catch(e){}
+  } else if (ev === 'UPDATE'){
+    const idx = state.orders.findIndex(o=>o.id===payload.new.id);
+    if (idx !== -1) state.orders[idx] = payload.new;
+    if (state.currentScreen === 'detail' && state.editingId === payload.new.id) openDetail(payload.new.id);
+  } else if (ev === 'DELETE'){
+    state.orders = state.orders.filter(o=>o.id!==payload.old.id);
+  }
+  renderAll();
+  if (state.currentScreen === 'export') renderExportPreview();
+}
   finally{ setLoading(false); }
 }
 async function refreshData(){
