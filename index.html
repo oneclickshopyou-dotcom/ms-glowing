@@ -329,7 +329,9 @@ const fmtRs = n => 'Rs ' + num(n).toLocaleString('en-US');
 function toast(msg, type){ const t=el('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast', 2800); }
 
 function getProductPrice(p){
-  return (p.offer_price && p.offer_price > 0 && p.offer_price < p.price) ? p.offer_price : p.price;
+  // Offer price තියෙනවා නම් ඒක, නැත්නම් customer_price, නැත්නම් price
+  if (p.offer_price && p.offer_price > 0 && p.offer_price < p.price) return p.offer_price;
+  return num(p.customer_price) || num(p.price);
 }
 function getProductImages(p){
   return [p.image_url, p.image_url_2, p.image_url_3].filter(Boolean);
@@ -370,8 +372,10 @@ function renderProducts(){
   if (!filteredItems.length){ grid.innerHTML = ''; empty.hidden = false; return; }
   empty.hidden = true;
   grid.innerHTML = filteredItems.map(item => {
-    const hasOffer = item.offer_price && item.offer_price > 0 && item.offer_price < item.price;
-    const priceNow = getProductPrice(item);
+const customerPrice = num(item.customer_price) || num(item.price);
+const hasOffer = item.offer_price && item.offer_price > 0 && item.offer_price < customerPrice;
+const priceNow = hasOffer ? item.offer_price : customerPrice;
+const priceOld = hasOffer ? customerPrice : null;    const priceNow = getProductPrice(item);
     const outOfStock = (item.stock || 0) <= 0;
     const imgs = getProductImages(item);
     const imgHtml = imgs.length ? '<img class="product-img" src="'+esc(imgs[0])+'" alt="'+esc(item.name)+'" loading="lazy">' : '<div class="product-placeholder">👜</div>';
