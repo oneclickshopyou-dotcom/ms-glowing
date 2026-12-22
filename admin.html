@@ -916,12 +916,29 @@ async function saveOrder(){
         status: 'pending', source: 'admin', created_by: state.user?.email||null,
         stock_deducted: false, created_at: now, updated_at: now
       };
-      const { error } = await sb.from('orders').insert(row);
-      if (error) throw error;
-      const cfg = state.settings.order_number||{next:1000,prefix:''};
-      const usedNum = parseInt(String(baseOrderNum).replace(/\D/g,''),10);
-      const nextNum = (!isNaN(usedNum) && usedNum >= num(cfg.next)) ? usedNum+1 : num(cfg.next)+1;
-      await saveSettings('order_number', { prefix:cfg.prefix||'', next:nextNum });
+const { data: insertedOrder, error } = await sb.rpc('create_order_with_waybill', {
+  p_receiver_name: name,
+  p_receiver_phone: phone,
+  p_delivery_address: row.delivery_address,
+  p_district: row.district,
+  p_city: row.city,
+  p_postal_code: row.postal_code,
+  p_description: row.description,
+  p_quantity: row.quantity,
+  p_actual_value: row.actual_value,
+  p_cod: row.cod,
+  p_courier: row.courier,
+  p_courier_charge: row.courier_charge,
+  p_item_id: row.item_id,
+  p_cost_price: row.cost_price,
+  p_notes: row.notes,
+  p_status: row.status,
+  p_source: row.source,
+  p_waybill_id: row.waybill_id,
+  p_extra_charge: row.extra_charge || 0
+});
+if (error) throw error;
+
       await upsertCustomer(row);
       await logActivity('order_create','Order '+baseOrderNum+' ('+combinedDescription+')');
       toast('✅ Saved: '+baseOrderNum);
@@ -932,22 +949,12 @@ async function saveOrder(){
   finally{ setLoading(false); }
 }
 async function getNextWaybill(rangeId){
-  let r = rangeId?state.ranges.find(x=>String(x.id)===String(rangeId)):state.ranges[0];
-  if (!r) throw new Error('No waybill range');
-  const m1 = r.start_code.match(/^(.*?)(\d+)$/), m2 = r.end_code.match(/^(.*?)(\d+)$/);
-  if (!m1||!m2) throw new Error('Invalid range');
-  const prefix=m1[1], startNum=parseInt(m1[2],10), endNum=parseInt(m2[2],10), pad=m1[2].length;
-  let maxUsed = null;
-  state.orders.forEach(o=>{
-    if (!o.waybill_id) return;
-    const info = o.waybill_id.match(/^(.*?)(\d+)$/); if (!info) return;
-    if (info[1].toLowerCase()!==prefix.toLowerCase()) return;
-    const n = parseInt(info[2],10);
-    if (n>=startNum && n<=endNum && (maxUsed===null||n>maxUsed)) maxUsed = n;
+  const { data, error } = await sb.rpc('get_next_waybill', {
+    p_range_id: rangeId || null
   });
-  const next = maxUsed===null?startNum:maxUsed+1;
-  if (next>endNum) throw new Error('Range exhausted');
-  return prefix + String(next).padStart(pad,'0');
+  if (error) throw error;
+  if (!data) throw new Error('No waybill available');
+  return data;
 }
 async function autoFillWaybill(){ if (!state.ranges.length) return; try { const wb = await getNextWaybill(el('f_rangeSelect').value); if (wb) el('f_waybillId').value = wb; } catch(e){} }
 async function nextWaybill(){ if (!state.ranges.length){ toast('Add waybill range first','error'); return; } try { const wb = await getNextWaybill(el('f_rangeSelect').value); el('f_waybillId').value = wb; toast('Waybill: '+wb); } catch(e){ toast(e.message,'error'); } }
