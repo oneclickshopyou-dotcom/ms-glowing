@@ -529,7 +529,7 @@ function removeCartItem(i){
   renderCart();
 }
 
-// ========== MULTI-ITEM → SINGLE ROW WITH DUPLICATE CHECK ==========
+// ========== ATOMIC ORDER CREATION (via DB function) ==========
 async function submitOrder(){
   if (!cart.length){ toast('Cart is empty','error'); return; }
   const name = el('co_name').value.trim();
@@ -544,87 +544,54 @@ async function submitOrder(){
   }
 
   const cartSnapshot = cart.slice();
+  const btn = document.querySelector('#cartBody .modal-btn.primary');
+  if (btn){ btn.disabled = true; btn.textContent = 'Placing order...'; }
 
   try {
-    const btn = document.querySelector('#cartBody .modal-btn.primary');
-    if (btn){ btn.disabled = true; btn.textContent = 'Placing order...'; }
-
-    // Generate order number with duplicate check
-    let baseNum = null;
-    let prefix = '';
-    let nextNum = 1000;
-    try {
-      const { data: cfg } = await sb.from('settings').select('*').eq('key','order_number').maybeSingle();
-      if (cfg && cfg.value){
-        prefix = cfg.value.prefix || '';
-        nextNum = num(cfg.value.next) || 1000;
-      }
-    } catch(e){ console.log('Settings fetch:', e); }
-
-    let attempts = 0;
-    while (attempts < 20){
-      attempts++;
-      const candidate = prefix + String(nextNum);
-      const { data: existing } = await sb
-        .from('orders')
-        .select('order_number')
-        .eq('order_number', candidate)
-        .maybeSingle();
-      if (!existing){
-        baseNum = candidate;
-        break;
-      }
-      nextNum++;
-    }
-    if (!baseNum){
-      baseNum = 'C' + Date.now().toString().slice(-8);
-    } else {
-      await sb.from('settings').upsert({
-        key: 'order_number',
-        value: { prefix: prefix, next: nextNum + 1 },
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'key' });
-    }
-
-    const now = new Date().toISOString();
+    // ✅ Combine items
     const combinedDescription = cartSnapshot.map(c =>
       (c.qty > 1 ? c.qty + 'x ' : '') + c.name
     ).join(', ');
     const totalQty = cartSnapshot.reduce((s, c) => s + num(c.qty), 0);
     const totalCod = cartSnapshot.reduce((s, c) => s + num(c.price) * num(c.qty), 0);
 
-    const row = {
-      order_number: baseNum,
-      order_group: baseNum,
-      receiver_name: name,
-      receiver_phone: phone,
-      delivery_address: address,
-      district: district || null,
-      city: city || null,
-      description: combinedDescription,
-      quantity: totalQty,
-      actual_value: totalCod,
-      cod: totalCod,
-      status: 'customer_order',
-      source: 'customer',
-      notes: note || null,
-      created_at: now,
-      updated_at: now
-    };
+    // ✅ Call DB function — atomic, no duplicate!
+    const { data, error } = await sb.rpc('create_order', {
+      p_receiver_name: name,
+      p_receiver_phone: phone,
+      p_delivery_address: address,
+      p_district: district || null,
+      p_city: city || null,
+      p_postal_code: null,
+      p_description: combinedDescription,
+      p_quantity: totalQty,
+      p_actual_value: totalCod,
+      p_cod: totalCod,
+      p_courier: null,
+      p_courier_charge: 0,
+      p_item_id: null,
+      p_cost_price: 0,
+      p_notes: note || null,
+      p_status: 'customer_order',
+      p_source: 'customer',
+      p_waybill_id: null
+    });
 
-    const { error } = await sb.from('orders').insert(row);
     if (error) throw error;
+    if (!data) throw new Error('Order creation returned no data');
 
-    await sb.from('customers').upsert({
-      phone: phone,
-      name: name,
-      address: address,
-      district: district || '',
-      city: city || '',
-      updated_at: now
-    }, { onConflict: 'phone' });
+    const orderNum = data.order_number;
 
-    lastOrderRef = baseNum;
+    // Upsert customer (non-critical)
+    try {
+      await sb.from('customers').upsert({
+        phone: phone, name: name, address: address,
+        district: district || '', city: city || '',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'phone' });
+    } catch(e){ console.log('Customer upsert skipped:', e.message); }
+
+    lastOrderRef = orderNum;
     lastOrderItems = cartSnapshot;
 
     cart = [];
@@ -634,7 +601,7 @@ async function submitOrder(){
   } catch(e){
     console.error(e);
     toast('❌ ' + (e.message || 'Order failed'), 'error');
-    const btn = document.querySelector('#cartBody .modal-btn.primary');
+  } finally {
     if (btn){ btn.disabled = false; btn.textContent = '📤 Place Order'; }
   }
 }
