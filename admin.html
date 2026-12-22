@@ -379,15 +379,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <div class="form-group"><label class="form-label">Category</label><input id="it_category" class="form-input" placeholder="e.g. Handbags"></div>
       <div class="form-group"><label class="form-label">Description</label><textarea id="it_description" class="form-textarea" rows="3"></textarea></div>
 
-      <!-- Website Price + Offer Price -->
+      <!-- ✅ හරි Fields ටික (Duplicate අයින් කරලා) -->
       <div class="row-inline" style="margin-bottom:12px">
-        <div style="flex:1"><label class="form-label">Website Price <span class="req">*</span> <span style="font-size:10px;color:var(--primary);font-weight:700">(Customer)</span></label><input id="it_website_price" class="form-input" type="number" placeholder="Customer ට පෙන්නන price"></div>
-        <div style="flex:1"><label class="form-label">Offer Price <span style="font-size:10px;color:var(--danger);font-weight:700">(Discount)</span></label><input id="it_offer" class="form-input" type="number" placeholder="Discount price"></div>
+        <div style="flex:1">
+          <label class="form-label">Website Price <span class="req">*</span> <span style="font-size:10px;color:var(--primary);font-weight:700">(Customer ට පෙන්නන මිල)</span></label>
+          <input id="it_website_price" class="form-input" type="number" placeholder="උදා: 1800">
+        </div>
+        <div style="flex:1">
+          <label class="form-label">Offer Price <span style="font-size:10px;color:var(--danger);font-weight:700">(Discount - optional)</span></label>
+          <input id="it_offer" class="form-input" type="number" placeholder="උදා: 999">
+        </div>
       </div>
       <div class="row-inline" style="margin-bottom:12px">
-        <div style="flex:1"><label class="form-label">Cost Price <span style="font-size:10px;color:var(--warning);font-weight:700">(Admin only)</span></label><input id="it_cost" class="form-input" type="number" placeholder="Your cost"></div>
-        <div style="flex:1"><label class="form-label">Stock</label><input id="it_stock" class="form-input" type="number"></div>
-        <div style="flex:1"><label class="form-label">Low Stock</label><input id="it_low" class="form-input" type="number" value="3"></div>
+        <div style="flex:1">
+          <label class="form-label">Cost Price <span style="font-size:10px;color:var(--warning);font-weight:700">(Admin ට විතරයි - ලාභය ගණන් හදන්න)</span></label>
+          <input id="it_cost" class="form-input" type="number" placeholder="උදා: 500">
+        </div>
+        <div style="flex:1">
+          <label class="form-label">Stock</label>
+          <input id="it_stock" class="form-input" type="number" placeholder="5">
+        </div>
+        <div style="flex:1">
+          <label class="form-label">Low Stock</label>
+          <input id="it_low" class="form-input" type="number" value="3">
+        </div>
       </div>
 
       <div class="form-group">
@@ -573,7 +588,6 @@ function openModal(title, bodyHtml, onSave, saveText){ el('modalTitle').textCont
 function closeModal(){ el('modalOverlay').hidden=true; modalOnSave=null; }
 async function modalSaveClick(){ if(typeof modalOnSave!=='function'){ closeModal(); return; } const btn=el('modalSaveBtn'); btn.disabled=true; try{ await modalOnSave(); } catch(e){ toast(e.message||'Error','error'); } finally{ btn.disabled=false; } }
 
-// ===== SUPABASE HELPERS =====
 async function fetchCoreData(){
   const [orders, items, ranges, couriers, customers] = await Promise.all([
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(500),
@@ -625,7 +639,6 @@ async function adjustStock(itemId, delta){
   item.stock = newStock;
 }
 
-// ===== AUTH =====
 async function checkSession(){
   const { data: { session } } = await sb.auth.getSession();
   if (session && session.user){
@@ -754,7 +767,6 @@ function setDistrictValue(val){
   if (match){ sel.value=match; o.hidden=true; o.value=''; } else { sel.value='__other__'; o.hidden=false; o.value=val; }
 }
 
-// ===== FORM CART =====
 function renderFormCart(){
   const box = el('formCartList'), badge = el('cartCountBadge');
   if (!box) return;
@@ -927,7 +939,6 @@ async function saveOrder(){
   finally{ setLoading(false); }
 }
 
-// ===== WAYBILL =====
 async function getNextWaybill(rangeId){
   let r = rangeId?state.ranges.find(x=>String(x.id)===String(rangeId)):state.ranges[0];
   if (!r) throw new Error('No waybill range');
@@ -949,11 +960,9 @@ async function getNextWaybill(rangeId){
 async function autoFillWaybill(){ if (!state.ranges.length) return; try { const wb = await getNextWaybill(el('f_rangeSelect').value); if (wb) el('f_waybillId').value = wb; } catch(e){} }
 async function nextWaybill(){ if (!state.ranges.length){ toast('Add waybill range first','error'); return; } try { const wb = await getNextWaybill(el('f_rangeSelect').value); el('f_waybillId').value = wb; toast('Waybill: '+wb); } catch(e){ toast(e.message,'error'); } }
 
-// ===== SCAN =====
 function startScan(targetId){ scanTarget=targetId; el('scanModal').hidden=false; if (typeof Html5Qrcode==='undefined'){ toast('Scanner not loaded','error'); stopScan(); return; } try { qrScanner = new Html5Qrcode("qrReader"); qrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:140}},(text)=>{ if (scanTarget){ const t=el(scanTarget); if (t){ t.value=text; if (scanTarget==='homeSearch') homeSearchRun(); if (scanTarget==='searchInput') onSearch(); } } stopScan(); toast('📷 '+text); },()=>{}).catch(err=>{ toast('Camera error','error'); stopScan(); }); } catch(e){ toast('Error','error'); stopScan(); } }
 function stopScan(){ if (qrScanner){ try { qrScanner.stop().then(()=>{ qrScanner.clear(); qrScanner=null; }).catch(()=>{ qrScanner=null; }); } catch(e){ qrScanner=null; } } el('scanModal').hidden=true; scanTarget=null; }
 
-// ===== HOME SEARCH =====
 function homeSearchRun(){
   const q = el('homeSearch').value.trim().toLowerCase();
   const box = el('homeSearchResults');
@@ -974,7 +983,6 @@ function homeSearchRun(){
     </div>`).join('');
 }
 
-// ===== WHATSAPP PARSER =====
 function parseWhatsAppOrder(raw){
   const text = String(raw||'').replace(/\r/g,'');
   const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
@@ -1027,7 +1035,6 @@ function openWhatsAppParser(){
     function(){ const text = el('waPaste').value; if (!text.trim()){ toast('Paste first','error'); return; } applyParsedOrder(parseWhatsAppOrder(text)); closeModal(); }, '🔎 Parse');
 }
 
-// ===== ORDER GROUPS =====
 function baseOrderNum(o){ if (!o) return ''; if (o.order_group) return o.order_group; return String(o.order_number||'').replace(/-\d+$/,''); }
 function getSiblings(o){ const base = baseOrderNum(o); return state.orders.filter(x=>baseOrderNum(x)===base); }
 
@@ -1285,7 +1292,6 @@ async function deleteOrder(id){
   try { const o = state.orders.find(x=>x.id===id); if (o && o.stock_deducted && o.item_id) await adjustStock(o.item_id, +num(o.quantity)); const { error } = await sb.from('orders').delete().eq('id',id); if (error) throw error; await logActivity('order_delete','Order '+(o?.order_number||id)); await fetchCoreData(); renderAll(); showScreen('orders'); toast('🗑 Deleted'); } catch(e){ toast(e.message,'error'); } finally{ setLoading(false); }
 }
 
-// ===== ADMIN TABS =====
 function switchAdminTab(tab){
   ['items','stock','ranges','couriers','users','customers','logs','settings'].forEach(t=>{
     const panel = el('admin-'+t); if (panel) panel.hidden = (t!==tab);
