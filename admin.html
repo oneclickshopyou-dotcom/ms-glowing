@@ -174,6 +174,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </style>
 </head>
 <body>
+
 <div class="header" id="mainHeader" hidden>
   <div class="header-top">
     <div>
@@ -187,6 +188,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
   </div>
 </div>
+
 <div id="screen-login" class="screen active">
   <div class="card login-card">
     <div style="text-align:center;margin-bottom:16px">
@@ -200,6 +202,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <button class="btn btn-primary" onclick="doLogin()">🔐 Login</button>
   </div>
 </div>
+
 <div id="screen-dashboard" class="screen">
   <div class="card" id="customerOrdersCard" hidden>
     <div class="card-title">🆕 Customer Orders (Pending Review) <span id="customerOrdersCount" style="background:var(--warning);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700"></span></div>
@@ -231,6 +234,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
   </div>
 </div>
+
 <div id="screen-form" class="screen">
   <div class="card">
     <div class="card-title" id="formTitle">➕ Add New Order</div>
@@ -262,6 +266,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
     <div class="form-group"><label class="form-label">City</label><input id="f_city" class="form-input"></div>
     <div class="form-group"><label class="form-label">Postal Code</label><input id="f_postalCode" class="form-input" inputmode="numeric"></div>
+
     <div class="card" style="background:var(--soft);margin:12px 0;padding:12px;border:1.5px dashed var(--border)">
       <div class="card-title" style="font-size:13px;margin-bottom:10px">🛍 Items <span id="cartCountBadge" class="badge badge-group">0</span></div>
       <div class="form-group">
@@ -276,12 +281,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <button type="button" class="btn btn-success" onclick="addFormItem()">➕ Add to Order</button>
       <div id="formCartList" class="cart-list" style="margin-top:10px"></div>
     </div>
+
     <div class="form-group">
       <label class="form-label">Courier</label>
       <input id="f_courier" class="form-input" list="courierList">
       <datalist id="courierList"></datalist>
     </div>
     <div class="form-group"><label class="form-label">Courier Charge</label><input id="f_courierCharge" class="form-input" type="number" oninput="recalcValues()"></div>
+    <div class="form-group"><label class="form-label">Extra Charge <span style="font-size:10px;color:var(--warning);font-weight:700">(Admin only)</span></label><input id="f_extraCharge" class="form-input" type="number" value="0" oninput="recalcValues()"></div>
     <div class="form-group"><label class="form-label">COD <span class="auto-badge">AUTO</span></label><input id="f_cod" class="form-input" type="number"></div>
     <div class="form-group"><label class="form-label">Actual Value <span class="auto-badge">AUTO</span></label><input id="f_actualValue" class="form-input" type="number"></div>
     <div class="action-group">
@@ -290,6 +297,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
   </div>
 </div>
+
 <div id="screen-orders" class="screen">
   <div class="search-box">
     <span class="search-icon">🔍</span>
@@ -316,7 +324,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   </div>
   <div id="ordersList"></div>
 </div>
+
 <div id="screen-detail" class="screen"><div id="detailContent"></div></div>
+
 <div id="screen-export" class="screen">
   <div class="card">
     <div class="card-title">📊 Export Courier Excel</div>
@@ -345,6 +355,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <button class="btn btn-purple" id="bulkCompleteBtn" onclick="bulkCompleteExported()">📦 Complete ALL Ready</button>
   </div>
 </div>
+
 <div id="screen-admin" class="screen">
   <div class="chips">
     <button class="chip active" id="atab-items" onclick="switchAdminTab('items')">📦 Items</button>
@@ -356,6 +367,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <button class="chip" id="atab-logs" onclick="switchAdminTab('logs')">📜 Logs</button>
     <button class="chip" id="atab-settings" onclick="switchAdminTab('settings')">⚙️ Settings</button>
   </div>
+
   <div id="admin-items">
     <div class="card">
       <div class="card-title" id="itemFormTitle">➕ Add New Item</div>
@@ -389,6 +401,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
     <div class="card"><div class="card-title">Items List</div><div id="adminItemsList"></div></div>
   </div>
+
   <div id="admin-stock" hidden>
     <div class="card">
       <div class="card-title">🔢 Stock Management</div>
@@ -397,6 +410,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <button class="btn btn-primary" style="margin-top:12px" onclick="saveAllStock()">💾 Save All Stock</button>
     </div>
   </div>
+
   <div id="admin-ranges" hidden>
     <div class="card">
       <div class="card-title">Add Waybill Range</div>
@@ -407,6 +421,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
     <div class="card"><div class="card-title">Ranges</div><div id="adminRangesList"></div></div>
   </div>
+
   <div id="admin-couriers" hidden>
     <div class="card">
       <div class="card-title">Add Courier</div>
@@ -417,6 +432,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
     <div class="card"><div class="card-title">Couriers</div><div id="adminCouriersList"></div></div>
   </div>
+
   <div id="admin-users" hidden>
     <div class="card">
       <div class="card-title">👤 Change My Password</div>
@@ -436,12 +452,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
     <div class="card"><div class="card-title">User Roles</div><div id="adminUsersList"></div></div>
   </div>
+
   <div id="admin-customers" hidden>
     <div class="card"><div class="card-title">Customers</div><div id="custList"></div></div>
   </div>
+
   <div id="admin-logs" hidden>
     <div class="card"><div class="card-title">Activity Logs</div><div id="logList"></div></div>
   </div>
+
   <div id="admin-settings" hidden>
     <div class="card">
       <div class="card-title">🔢 Order Number</div>
@@ -473,6 +492,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
   </div>
 </div>
+
 <div class="bottom-bar" id="bottomBar" hidden>
   <div class="nav">
     <button data-screen="dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Home</button>
@@ -483,14 +503,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   </div>
   <div class="credit-bar">Develop by Prabhath Sudarsha - 071 3422529</div>
 </div>
+
 <button class="fab" id="fab" hidden onclick="startAdd()">+</button>
 <div class="toast" id="toast"></div>
 <div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingText">Loading...</div></div>
+
 <div id="scanModal" style="position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px" hidden>
   <h3 style="color:#fff;margin-bottom:16px;font-size:16px">📷 Scan Barcode</h3>
   <div id="qrReader" style="width:100%;max-width:360px;border-radius:12px;overflow:hidden;background:#000"></div>
   <button class="btn btn-outline" style="margin-top:20px;max-width:280px" onclick="stopScan()">Cancel</button>
 </div>
+
 <div id="modalOverlay" class="modal-overlay" hidden>
   <div class="modal-card">
     <div class="modal-title" id="modalTitle"></div>
@@ -501,6 +524,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
   </div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -746,9 +770,10 @@ function removeFormItem(idx){ state.formCart.splice(idx,1); renderFormCart(); re
 function recalcValues(){
   if (!el('f_courierCharge')) return;
   const charge = parseFloat(el('f_courierCharge').value)||0;
+  const extraCharge = parseFloat(el('f_extraCharge')?.value)||0;
   const total = state.formCart.reduce((s,c)=>s+num(c.price)*num(c.qty),0);
   el('f_actualValue').value = total;
-  el('f_cod').value = total + charge;
+  el('f_cod').value = total + charge + extraCharge;
 }
 function onItemSelect(){
   const id = el('f_itemSelect').value; if (!id) return;
@@ -763,11 +788,12 @@ function onItemSelect(){
   }
 }
 function clearForm(){
-  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge','f_price'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  ['f_orderNumber','f_waybillId','f_receiverName','f_receiverPhone','f_deliveryAddress','f_city','f_postalCode','f_description','f_cod','f_actualValue','f_courier','f_courierCharge','f_extraCharge','f_price'].forEach(id=>{ if(el(id)) el(id).value=''; });
   if (el('f_itemSelect')) el('f_itemSelect').value='';
   if (el('f_quantity')) el('f_quantity').value='1';
   if (el('f_district')) el('f_district').value='';
   if (el('f_districtOther')){ el('f_districtOther').value=''; el('f_districtOther').hidden=true; }
+  if (el('f_extraCharge')) el('f_extraCharge').value = '0';
   state.formCart = [];
   renderFormCart();
 }
@@ -797,6 +823,7 @@ function startEdit(id){
   el('f_postalCode').value = o.postal_code||'';
   el('f_courier').value = o.courier||'';
   el('f_courierCharge').value = o.courier_charge||'';
+  if (el('f_extraCharge')) el('f_extraCharge').value = num(o.extra_charge) || 0;
   populateAllSelects();
   const qty = num(o.quantity)||1;
   const price = qty>0 ? num(o.actual_value)/qty : 0;
@@ -824,6 +851,7 @@ async function saveOrder(){
   }
   const baseOrderNum = el('f_orderNumber').value.trim() || previewNextOrderNumber();
   const charge = parseFloat(el('f_courierCharge').value)||0;
+  const extraCharge = parseFloat(el('f_extraCharge')?.value)||0;
   const now = new Date().toISOString();
   setLoading(true, state.editingId?'Updating...':'Saving...');
   try {
@@ -842,7 +870,8 @@ async function saveOrder(){
         postal_code: el('f_postalCode').value.trim()||null,
         description: c.description, quantity: newQty,
         courier: el('f_courier').value.trim()||null, courier_charge: charge,
-        actual_value: num(c.price)*newQty, cod: num(c.price)*newQty+charge,
+        extra_charge: extraCharge,
+        actual_value: num(c.price)*newQty, cod: num(c.price)*newQty+charge+extraCharge,
         item_id: c.item_id, cost_price: num(c.cost_price), updated_at: now
       };
       const { error } = await sb.from('orders').update(data).eq('id', state.editingId);
@@ -868,7 +897,8 @@ async function saveOrder(){
         postal_code: el('f_postalCode').value.trim()||null,
         description: combinedDescription, quantity: totalQty,
         courier: el('f_courier').value.trim()||null, courier_charge: charge,
-        actual_value: totalActual, cod: totalActual + charge,
+        extra_charge: extraCharge,
+        actual_value: totalActual, cod: totalActual + charge + extraCharge,
         item_id: primaryItemId, cost_price: totalCost,
         status: 'pending', source: 'admin', created_by: state.user?.email||null,
         stock_deducted: false, created_at: now, updated_at: now
@@ -1013,7 +1043,7 @@ function renderDashboard(){
   const badge = el('navOrdersBadge');
   if (badge){ if (customerOrders.length>0){ badge.hidden=false; badge.textContent=customerOrders.length; } else badge.hidden=true; }
   const totalCod = completed.reduce((s,x)=>s+num(x.cod),0);
-  const totalProfit = completed.reduce((s,x)=>s+(num(x.cod) - num(x.courier_charge) - num(x.cost_price)*num(x.quantity)),0);
+  const totalProfit = completed.reduce((s,x)=>s+(num(x.cod) - num(x.courier_charge) - num(x.extra_charge||0) - num(x.cost_price)*num(x.quantity)),0);
   el('mCod').textContent = fmtRs(totalCod);
   el('mProfit').textContent = fmtRs(totalProfit);
 }
@@ -1089,7 +1119,7 @@ function openDetail(id){
   const confirmMsg = fillTemplate(msgs.confirm||'Hi {name}, order {order_number}. COD Rs.{cod}. - {shop}', msgData);
   const dispatchMsg = fillTemplate(msgs.dispatch||'Hi {name}, order {order_number} dispatched. Waybill {waybill}. COD Rs.{cod}. - {shop}', msgData);
   const deliveredMsg = fillTemplate(msgs.delivered||'Hi {name}, order {order_number} delivered. - {shop}', msgData);
-  const profit = num(o.cod) - num(o.courier_charge) - num(o.cost_price);
+  const profit = num(o.cod) - num(o.courier_charge) - num(o.extra_charge||0) - num(o.cost_price);
   const statusOptions = ['customer_order','pending','ready','dispatched','completed','returned','cancelled'];
   const statusSelect = isCustomerOrder ? '' : '<div class="form-group" style="margin-top:10px"><label class="form-label">Change Status</label><select class="form-select" onchange="if(this.value&&this.value!==\''+o.status+'\') updateStatus(\''+o.id+'\',this.value)">'+statusOptions.map(s=>'<option value="'+s+'"'+(s===o.status?' selected':'')+'>'+s.replace('_',' ')+'</option>').join('')+'</select></div>';
   const btns = [];
@@ -1122,6 +1152,7 @@ function openDetail(id){
     +'<div class="card"><div class="detail-header"><div class="detail-avatar">'+esc(initials(o.receiver_name))+'</div><div style="flex:1"><div class="detail-name">'+esc(o.receiver_name)+'</div><div class="detail-order-num">'+esc(o.order_number)+(isMulti?' · '+myIndex+' / '+sibs.length:'')+'</div></div><span class="badge badge-'+o.status+'">'+o.status.replace('_',' ')+'</span></div>'
     +'<div class="detail-row"><div class="detail-label">Waybill</div><div class="detail-value">'+esc(o.waybill_id||'-')+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">Courier</div><div class="detail-value">'+esc(o.courier||'-')+(o.courier_charge?' ('+fmtRs(o.courier_charge)+')':'')+'</div></div>'
+    +(num(o.extra_charge) > 0 ? '<div class="detail-row"><div class="detail-label">Extra Charge</div><div class="detail-value" style="color:var(--warning);font-weight:700">'+fmtRs(o.extra_charge)+'</div></div>' : '')
     +'<div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value copyable" onclick="copyText(\''+esc(o.receiver_phone)+'\')">'+esc(o.receiver_phone)+' 📋</div></div>'
     +'<div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">'+esc(o.delivery_address||'-')+'</div></div>'
     +'<div class="detail-row"><div class="detail-label">District/City</div><div class="detail-value">'+esc(o.district||'-')+' / '+esc(o.city||'-')+'</div></div>'
@@ -1159,7 +1190,6 @@ async function approveGroup(id){
   try {
     const cfg = state.settings.courier || {};
     
-    // ✅ AUTO WAYBILL (එකම waybill එක ඔක්කොම items වලට)
     let autoWaybill = o.waybill_id || null;
     if (!autoWaybill && state.ranges.length > 0){
       try {
@@ -1189,7 +1219,7 @@ async function approveGroup(id){
         cod: actualVal + charge,
         updated_at: new Date().toISOString()
       };
-      if (autoWaybill) data.waybill_id = autoWaybill; // ✅ auto waybill
+      if (autoWaybill) data.waybill_id = autoWaybill;
       
       if (s.item_id && s.quantity > 0) await adjustStock(s.item_id, -num(s.quantity));
       const { error } = await sb.from('orders').update(data).eq('id', s.id);
@@ -1222,10 +1252,9 @@ async function approveCustomerOrder(id){
       data.courier_charge = cfg.default_charge || 0;
     }
 
-    // ✅ AUTO WAYBILL ASSIGN (if range exists & waybill not already set)
     if (!o.waybill_id && state.ranges.length > 0){
       try {
-        const wb = await getNextWaybill(); // range[0] හෝ select කරලා තියෙන range එක
+        const wb = await getNextWaybill();
         if (wb){
           data.waybill_id = wb;
           toast('📦 Auto Waybill: ' + wb);
