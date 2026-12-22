@@ -475,6 +475,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       <button class="btn btn-primary" onclick="saveCourierSettings()">💾 Save</button>
     </div>
     <div class="card">
+      <div class="card-title">💰 Default Extra Charge</div>
+      <div class="form-group">
+        <label class="form-label">Default Extra Charge (Rs.)</label>
+        <input id="set_extra_charge" class="form-input" type="number" placeholder="e.g. 100">
+        <div class="form-hint">අලුත් order එකකට auto-fill වෙනවා. ඕන නම් order එකේදී වෙනස් කරන්න පුළුවන්.</div>
+      </div>
+      <button class="btn btn-primary" onclick="saveExtraChargeSettings()">💾 Save</button>
+    </div>
+    <div class="card">
       <div class="card-title">💬 WhatsApp Templates</div>
       <div class="form-hint" style="margin-bottom:10px">Placeholders: {name}, {order_number}, {description}, {qty}, {cod}, {waybill}, {courier}, {shop}</div>
       <div class="form-group"><label class="form-label">Confirm</label><textarea id="set_msg_confirm" class="form-textarea" rows="3"></textarea></div>
@@ -538,7 +547,7 @@ const DISTRICTS = ['Ampara','Anuradhapura','Badulla','Batticaloa','Colombo','Gal
 const state = {
   user:null,
   orders:[], items:[], ranges:[], couriers:[], customers:[], logs:[], roles:[],
-  settings: { order_number:{next:1000,prefix:''}, courier:{default_name:'',default_charge:0}, messages:{confirm:'',dispatch:'',delivered:''} },
+  settings: { order_number:{next:1000,prefix:''}, courier:{default_name:'',default_charge:0}, messages:{confirm:'',dispatch:'',delivered:''}, extra_charge:{default:0} },
   filter:'all', search:'', editingId:null, loading:false, selectedPending:new Set(),
   currentScreen:'login', editingItemId:null, formCart:[], stockEdits:{}
 };
@@ -580,6 +589,7 @@ async function loadSettings(){
     if (s.key==='order_number') state.settings.order_number = s.value || { next:1000, prefix:'' };
     if (s.key==='courier') state.settings.courier = s.value || { default_name:'', default_charge:0 };
     if (s.key==='messages') state.settings.messages = s.value || { confirm:'', dispatch:'', delivered:'' };
+    if (s.key==='extra_charge') state.settings.extra_charge = s.value || { default:0 };
   });
 }
 async function saveSettings(key, value){
@@ -793,7 +803,7 @@ function clearForm(){
   if (el('f_quantity')) el('f_quantity').value='1';
   if (el('f_district')) el('f_district').value='';
   if (el('f_districtOther')){ el('f_districtOther').value=''; el('f_districtOther').hidden=true; }
-  if (el('f_extraCharge')) el('f_extraCharge').value = '0';
+  if (el('f_extraCharge')) el('f_extraCharge').value = state.settings.extra_charge?.default || 0;
   state.formCart = [];
   renderFormCart();
 }
@@ -806,9 +816,12 @@ function startAdd(){
   const cfg = state.settings.courier||{};
   if (cfg.default_name) el('f_courier').value = cfg.default_name;
   if (cfg.default_charge) el('f_courierCharge').value = cfg.default_charge;
+  const defExtra = state.settings.extra_charge?.default || 0;
+  if (el('f_extraCharge')) el('f_extraCharge').value = defExtra;
   el('f_orderNumber').value = previewNextOrderNumber();
   autoFillWaybill();
   renderFormCart();
+  recalcValues();
 }
 function startEdit(id){
   const o = state.orders.find(x=>x.id===id); if (!o) return;
@@ -1276,7 +1289,9 @@ async function approveCustomerOrder(id){
     data.actual_value = actualVal;
     data.cost_price = costVal;
     const charge = data.courier_charge !== undefined ? data.courier_charge : num(o.courier_charge);
-    data.cod = actualVal + charge;
+    const extraCharge = num(state.settings.extra_charge?.default || 0);
+    data.extra_charge = extraCharge;
+    data.cod = actualVal + charge + extraCharge;
     
     if (o.item_id && o.quantity > 0) await adjustStock(o.item_id, -num(o.quantity));
     
@@ -1519,6 +1534,7 @@ function renderSettingsForm(){
   const sc = el('set_courier_name');
   if (sc){ const cur = state.settings.courier?.default_name||''; sc.innerHTML = '<option value="">-- None --</option>' + state.couriers.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+' ('+fmtRs(c.charge||0)+')</option>').join(''); sc.value = cur; }
   if (el('set_courier_charge')) el('set_courier_charge').value = state.settings.courier?.default_charge||0;
+  if (el('set_extra_charge')) el('set_extra_charge').value = state.settings.extra_charge?.default||0;
   const m = state.settings.messages||{};
   if (el('set_msg_confirm')) el('set_msg_confirm').value = m.confirm||'';
   if (el('set_msg_dispatch')) el('set_msg_dispatch').value = m.dispatch||'';
@@ -1526,6 +1542,7 @@ function renderSettingsForm(){
 }
 async function saveOrderNumberSettings(){ try { await saveSettings('order_number', { prefix: el('set_ord_prefix').value.trim(), next: parseInt(el('set_ord_next').value,10)||1000 }); renderSettingsForm(); toast('✅ Saved'); } catch(e){ toast(e.message,'error'); } }
 async function saveCourierSettings(){ try { await saveSettings('courier', { default_name: el('set_courier_name').value, default_charge: parseFloat(el('set_courier_charge').value)||0 }); toast('✅ Saved'); } catch(e){ toast(e.message,'error'); } }
+async function saveExtraChargeSettings(){ try { await saveSettings('extra_charge', { default: parseFloat(el('set_extra_charge').value)||0 }); renderSettingsForm(); toast('✅ Saved'); } catch(e){ toast(e.message,'error'); } }
 async function saveMessagesSettings(){ try { await saveSettings('messages', { confirm: el('set_msg_confirm').value.trim(), dispatch: el('set_msg_dispatch').value.trim(), delivered: el('set_msg_delivered').value.trim() }); toast('✅ Saved'); } catch(e){ toast(e.message,'error'); } }
 function filterForExport(){
   let list = state.orders.slice();
